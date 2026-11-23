@@ -18,8 +18,7 @@
       <div class="min-w-0">
         <h1 class="text-sm sm:text-base font-extrabold text-slate-900 truncate">🛠️ Panel Superadmin Tepak Friendly</h1>
         <p class="text-[11px] text-slate-500 leading-snug">Kelola jadwal, ACC, peserta, kehadiran, rekap dana, voucher
-          &amp;
-          user</p>
+          &amp; user</p>
       </div>
       <div id="statusOnline"
         class="hidden flex items-center gap-1 bg-emerald-50 text-emerald-700 text-[10px] sm:text-[11px] font-bold px-2.5 py-1 rounded-full border border-emerald-200 shrink-0">
@@ -99,8 +98,7 @@
         <div class="grid grid-cols-2 gap-2.5">
           <div class="bg-blue-50/70 border border-blue-100 rounded-2xl p-3 text-center min-w-0">
             <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wide block mb-0.5 truncate">Total Dana
-              Masuk
-              (Lunas)</span>
+              Masuk (Lunas)</span>
             <span class="text-xs sm:text-base font-extrabold text-blue-700 tracking-tight block truncate"
               id="totalDanaLunas">Memuat...</span>
           </div>
@@ -365,8 +363,7 @@
         <button type="button" id="modalBtnCancel"
           class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs py-2.5 px-3 rounded-xl transition">Batal</button>
         <button type="button" id="modalBtnConfirm"
-          class="flex-1 font-bold text-xs py-2.5 px-3 rounded-xl transition text-white">Ya,
-          Lanjutkan</button>
+          class="flex-1 font-bold text-xs py-2.5 px-3 rounded-xl transition text-white">Ya, Lanjutkan</button>
       </div>
     </div>
   </div>
@@ -819,6 +816,20 @@
 
     document.addEventListener('DOMContentLoaded', () => { cekSesiLogin(); });
 
+    function getFreshGasUrl() {
+      const sep = GAS_URL.includes('?') ? '&' : '?';
+      return `${GAS_URL}${sep}_t=${Date.now()}`;
+    }
+
+    async function postGasAdmin_(payload) {
+      const res = await fetch(getFreshGasUrl(), {
+        method: 'POST',
+        cache: 'no-store',
+        body: JSON.stringify(payload)
+      });
+      return await res.json();
+    }
+
     function togglePassVisibility(inputId) {
       const el = document.getElementById(inputId);
       el.type = el.type === 'password' ? 'text' : 'password';
@@ -1010,11 +1021,7 @@
       if (!pass) return showCustomWarning("Perhatian", "Masukkan password terlebih dahulu!");
 
       try {
-        const res = await fetch(GAS_URL, {
-          method: 'POST',
-          body: JSON.stringify({ action: 'login_admin', userId: userId, password: pass })
-        });
-        const json = await res.json();
+        const json = await postGasAdmin_({ action: 'login_admin', userId: userId, password: pass });
         if (json.status === 'success') {
           const role = json.role || 'jadwal';
           const nama = json.nama || json.userId || userId;
@@ -1081,16 +1088,12 @@
       btn.disabled = true;
 
       try {
-        const res = await fetch(GAS_URL, {
-          method: 'POST',
-          body: JSON.stringify({
-            action: 'change_password',
-            userId: userId,
-            passwordLama: passwordLama,
-            passwordBaru: passwordBaru
-          })
+        const json = await postGasAdmin_({
+          action: 'change_password',
+          userId: userId,
+          passwordLama: passwordLama,
+          passwordBaru: passwordBaru
         });
-        const json = await res.json();
         if (json.status === 'success') {
           localStorage.setItem('tepak_admin_must_change_pass', 'false');
           tutupModalGantiPass();
@@ -1115,15 +1118,11 @@
       }
 
       try {
-        const res = await fetch(GAS_URL, {
-          method: 'POST',
-          body: JSON.stringify({
-            action: 'sync_payment_jadwal',
-            role: role,
-            jadwalId: jadwalId
-          })
+        const json = await postGasAdmin_({
+          action: 'sync_payment_jadwal',
+          role: role,
+          jadwalId: jadwalId
         });
-        const json = await res.json();
         await loadDataAdmin();
 
         if (json.status === 'success') {
@@ -1219,11 +1218,7 @@
       btn.disabled = true;
 
       try {
-        const res = await fetch(GAS_URL, {
-          method: 'POST',
-          body: JSON.stringify({ action: 'add_admin_user', roleCaller, userId, nama, passwordAwal, userRole })
-        });
-        const json = await res.json();
+        const json = await postGasAdmin_({ action: 'add_admin_user', roleCaller, userId, nama, passwordAwal, userRole });
         if (json.status === 'success') {
           tutupModalTambahUser();
           await loadDataAdmin();
@@ -1264,11 +1259,7 @@
       btn.disabled = true;
 
       try {
-        const res = await fetch(GAS_URL, {
-          method: 'POST',
-          body: JSON.stringify({ action: 'reset_admin_password', roleCaller, userId, passwordBaru })
-        });
-        const json = await res.json();
+        const json = await postGasAdmin_({ action: 'reset_admin_password', roleCaller, userId, passwordBaru });
         if (json.status === 'success') {
           tutupModalResetPassUser();
           await loadDataAdmin();
@@ -1286,21 +1277,14 @@
 
     async function toggleStatusUserAdmin(userId, statusBaru) {
       const roleCaller = localStorage.getItem('tepak_admin_role') || 'superadmin';
-      await fetch(GAS_URL, {
-        method: 'POST',
-        body: JSON.stringify({ action: 'toggle_admin_user', roleCaller, userId, statusBaru })
-      });
+      await postGasAdmin_({ action: 'toggle_admin_user', roleCaller, userId, statusBaru });
       await loadDataAdmin();
     }
 
     async function accJadwalMaster(jadwalId) {
       const role = localStorage.getItem('tepak_admin_role') || 'superadmin';
       showConfirmModal("ACC Jadwal", `Setujui jadwal "${jadwalId}" agar tampil di halaman Home?`, "Ya, ACC", "bg-blue-600 hover:bg-blue-700", async () => {
-        const res = await fetch(GAS_URL, {
-          method: 'POST',
-          body: JSON.stringify({ action: 'acc_jadwal', role, id: jadwalId })
-        });
-        const json = await res.json();
+        const json = await postGasAdmin_({ action: 'acc_jadwal', role, id: jadwalId });
         if (json.status === 'success') {
           await loadDataAdmin();
           showCustomWarning("Berhasil", "Jadwal telah di-ACC dan kini tampil di Home!");
@@ -1587,18 +1571,14 @@
         "bg-rose-600 hover:bg-rose-700",
         async () => {
           try {
-            const res = await fetch(GAS_URL, {
-              method: 'POST',
-              body: JSON.stringify({
-                action: 'hapus_pemakaian_voucher',
-                role: role,
-                kodeVoucher: kodeBersih,
-                rowIndex: parseInt(rowIndex, 10),
-                tagihanBaru: htmNormal,
-                kembalikanTagihan: true
-              })
+            const json = await postGasAdmin_({
+              action: 'hapus_pemakaian_voucher',
+              role: role,
+              kodeVoucher: kodeBersih,
+              rowIndex: parseInt(rowIndex, 10),
+              tagihanBaru: htmNormal,
+              kembalikanTagihan: true
             });
-            const json = await res.json();
             if (json.status === 'success') {
               await loadDataAdmin();
               showCustomWarning("Berhasil", `Pemakaian voucher "${kodeBersih}" untuk ${namaPeserta} berhasil dihapus.`);
@@ -1626,14 +1606,10 @@
             btn.disabled = true;
           }
           try {
-            const res = await fetch(GAS_URL, {
-              method: 'POST',
-              body: JSON.stringify({
-                action: 'sinkron_kuota_voucher',
-                role: role
-              })
+            const json = await postGasAdmin_({
+              action: 'sinkron_kuota_voucher',
+              role: role
             });
-            const json = await res.json();
             if (json.status === 'success') {
               await loadDataAdmin();
               showCustomWarning("Berhasil", json.message || "Kuota voucher berhasil disinkronkan.");
@@ -1661,8 +1637,7 @@
       document.getElementById('totalDanaPending').innerText = 'Memuat...';
 
       try {
-        const sep = GAS_URL.includes('?') ? '&' : '?';
-        const response = await fetch(`${GAS_URL}${sep}_t=${Date.now()}`, { cache: 'no-store' });
+        const response = await fetch(getFreshGasUrl(), { cache: 'no-store' });
         const data = await response.json();
         cachedDataAdmin = data;
 
@@ -1763,133 +1738,632 @@
             if (isLunas) totalEventLunas += nominalTagihan;
 
             const actionAccBtn = !isLunas
-              ? `<button type="button" onclick="bukaModalAcc(${p.rowIndex}, '${escapeHtml(p.nama)}')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[10px] px-2.5 py-1.5 rounded-lg transition shadow-2xs">ACC</button>`
-              : '';
+              ? `<button type="button" onclick="bukaModalAcc(${p.rowIndex}, '${escapeHtml(p.nama)}', '${escapeHtml(kodeBersih)}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold px-2.5 py-1 rounded-lg transition shadow-2xs">ACC</button>`
+              : `<button type="button" onclick="batalAccPemain(${p.rowIndex}, '${escapeHtml(p.nama)}')" class="bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-[10px] font-bold px-2 py-1 rounded-lg transition">Batal ACC</button>`;
 
-            let namaColorClass = isLunas ? 'text-emerald-700 font-bold' : (isMenunggu ? 'text-amber-600 font-bold' : 'text-slate-800');
-            const voucherBadgeHtml = hasVoucher
-              ? `<span class="inline-flex items-center gap-1 text-[10px] font-mono font-bold bg-blue-50 text-blue-700 px-2 py-0.5 rounded-md border border-blue-200 max-w-full break-all">🎟️ ${escapeHtml(kodeBersih)}</span>`
-              : '';
+            const badgeStatus = isLunas
+              ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">Lunas 🟢</span>`
+              : (isMenunggu
+                ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200">Pending 🟡</span>`
+                : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">${escapeHtml(p.status)}</span>`);
 
-            const labelTagihanHtml = hasVoucher
+            const nominalText = hasVoucher
               ? renderBadgePakaiVoucher_(nominalTagihan, true)
-              : `<span class="font-mono font-semibold text-slate-700 text-xs">${formatRp.format(nominalTagihan)}</span>`;
+              : `<span class="font-mono text-xs text-slate-700 font-semibold">${formatRp.format(nominalTagihan)}</span>`;
 
             listNamaHtml += `
-              <li class="p-3 border-b border-slate-100 last:border-b-0 space-y-2 hover:bg-slate-50/70 transition">
-                <div class="flex items-start justify-between gap-2">
-                  <span class="${namaColorClass} text-xs leading-snug break-words flex-1">${idx + 1}. ${escapeHtml(p.nama)}</span>
-                </div>
-                ${voucherBadgeHtml ? `<div>${voucherBadgeHtml}</div>` : ''}
-                <div class="flex items-center justify-between gap-2 pt-0.5">
-                  <div>${labelTagihanHtml}</div>
-                  <div class="flex items-center gap-1.5 shrink-0">
-                    ${actionAccBtn}
-                    <button type="button" onclick="bukaModalEditNominal(${p.rowIndex})" class="bg-slate-100 px-2.5 py-1.5 rounded-lg border hover:bg-slate-200 transition text-xs" title="Edit Nama, Tagihan &amp; Voucher">✏️</button>
-                    <button type="button" onclick="hapusPemain(${p.rowIndex})" class="bg-rose-50 text-rose-600 px-2.5 py-1.5 rounded-lg border hover:bg-rose-100 transition text-xs" title="Hapus">🗑️</button>
+              <li class="py-2.5 px-2.5 flex justify-between items-start sm:items-center gap-2 hover:bg-slate-50/70 transition rounded-lg">
+                <div class="min-w-0 flex-1 space-y-1">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="font-mono text-[10px] font-bold text-slate-400 w-4 shrink-0">${idx + 1}.</span>
+                    <span class="font-bold text-slate-900 text-xs break-words">${escapeHtml(p.nama)}</span>
+                    ${badgeStatus}
+                  </div>
+                  <div class="pl-5 sm:pl-6 flex flex-wrap items-center gap-1.5">
+                    ${nominalText}
                   </div>
                 </div>
-              </li>`;
+                <div class="flex items-center gap-1 shrink-0">
+                  ${actionAccBtn}
+                  <button type="button" onclick="bukaModalEditNominal(${p.rowIndex})" class="text-slate-400 hover:text-blue-600 text-xs font-bold p-1 transition" title="Edit Nama, Tagihan & Voucher">✏️</button>
+                  <button type="button" onclick="hapusPemain(${p.rowIndex})" class="text-slate-400 hover:text-rose-600 text-xs font-bold p-1 transition" title="Hapus Peserta">🗑️</button>
+                </div>
+              </li>
+            `;
           });
 
-          const displayTanggal = j.tanggal ? new Date(j.tanggal).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '-';
+          const displayTanggal = j.tanggal ? new Date(j.tanggal).toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) : '-';
           const jamBersih = formatJam(j.jam);
-          let bannerPreviewHtml = (j.bannerUrl && j.bannerUrl.trim() !== '') ? `<div class="mb-2"><img src="${j.bannerUrl}" class="w-full h-28 object-cover rounded-xl border"></div>` : '';
-          const pembuat = j.dibuatOleh || j.pembuat || '';
-          const badgePembuat = pembuat
-            ? `<span class="text-[10px] bg-slate-100 text-slate-600 font-semibold px-2 py-0.5 rounded-md border">✍️ ${escapeHtml(pembuat)}</span>`
+
+          const statusJadwalBadge = isNonaktif
+            ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200">Nonaktif</span>`
+            : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">Aktif</span>`;
+
+          const accJadwalBadge = isMenungguAcc
+            ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-300">⏳ Menunggu ACC</span>`
             : '';
-          const badgeAcc = isMenungguAcc
-            ? '<span class="text-[10px] bg-amber-50 text-amber-700 font-bold px-2 py-0.5 rounded-md border border-amber-200">⏳ Menunggu ACC</span>'
-            : '<span class="text-[10px] bg-emerald-50 text-emerald-700 font-bold px-2 py-0.5 rounded-md border border-emerald-200">✅ Tayang di Home</span>';
-          const accJadwalBtn = isMenungguAcc
-            ? `<button type="button" onclick="accJadwalMaster('${escapeHtml(j.id)}')" class="text-[10px] font-bold px-2.5 py-1.5 rounded-lg border bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100">✅ ACC Jadwal</button>`
+
+          const btnAccJadwalHtml = isMenungguAcc
+            ? `<button type="button" onclick="accJadwalMaster('${escapeHtml(j.id)}')" class="w-full sm:w-auto text-[11px] font-bold px-3 py-2 rounded-xl border bg-blue-600 hover:bg-blue-700 text-white border-blue-700 transition shadow-2xs text-center">✅ ACC Tampil di Home</button>`
+            : '';
+
+          const toggleStatusBtnText = isNonaktif ? 'Aktifkan Kembali' : 'Tutup Jadwal';
+          const toggleStatusBtnClass = isNonaktif
+            ? 'text-emerald-700 bg-emerald-50 border-emerald-200 hover:bg-emerald-100'
+            : 'text-rose-700 bg-rose-50 border-rose-200 hover:bg-rose-100';
+
+          const bannerThumbHtml = j.bannerUrl && j.bannerUrl.trim() !== ''
+            ? `<div class="mt-2"><img src="${escapeHtml(j.bannerUrl)}" alt="Banner" class="w-full h-24 object-cover rounded-xl border border-slate-200" onerror="this.style.display='none'"></div>`
             : '';
 
           const cardHtml = `
-            <div class="border ${isNonaktif ? 'border-slate-200 bg-slate-50/50' : 'border-emerald-100 bg-white shadow-sm'} rounded-2xl p-3.5 sm:p-4 space-y-3">
-              ${bannerPreviewHtml}
-              <div class="border-b border-slate-100 pb-3 space-y-2">
-                <div class="flex justify-between items-start sm:items-center gap-2 flex-wrap">
-                  <div class="flex items-center gap-1.5 flex-wrap min-w-0">
-                    <span class="text-[10px] bg-slate-100 text-slate-700 font-extrabold px-2 py-0.5 rounded-md border font-mono">${escapeHtml(j.id)}</span>
-                    ${badgePembuat}
-                    ${badgeAcc}
+            <div class="bg-white border border-slate-200 rounded-2xl p-3.5 sm:p-4 shadow-2xs space-y-3">
+              <div class="flex justify-between items-start gap-2 border-b border-slate-100 pb-3">
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-[10px] font-extrabold font-mono text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-200/70">[${escapeHtml(j.id)}]</span>
+                    ${statusJadwalBadge}
+                    ${accJadwalBadge}
                   </div>
-                  <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-100 shrink-0">Slot: ${pesertaJadwal.length}/${j.kuota}</span>
+                  <h3 class="font-extrabold text-sm text-slate-900 mt-1.5 break-words">${escapeHtml(j.infoRaw)}</h3>
+                  <p class="text-[11px] text-slate-500 mt-0.5 break-words">🗓️ ${displayTanggal} • 🕒 ${jamBersih}</p>
+                  <p class="text-[11px] text-slate-500 mt-0.5">HTM: <span class="font-bold text-slate-700">Rp ${parseInt(j.htm || 0).toLocaleString('id-ID')}</span> • Terisi: <span class="font-bold text-slate-800">${pesertaJadwal.length}/${j.kuota}</span></p>
+                  ${bannerThumbHtml}
                 </div>
-                <h3 class="font-bold text-sm text-slate-900 break-words">${escapeHtml(j.infoRaw)}</h3>
-                <div class="flex items-center gap-1.5 flex-wrap pt-1">
-                  ${accJadwalBtn}
-                  <button type="button" onclick="syncPaymentJadwal('${escapeHtml(j.id)}', this)" class="text-[10px] font-bold px-2.5 py-1.5 rounded-lg border bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100">🔄 Sync Payment</button>
-                  <button type="button" onclick="bukaModalAccMassal('${escapeHtml(j.id)}')" class="text-[10px] font-bold px-2.5 py-1.5 rounded-lg border bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100">⚡ ACC Massal</button>
-                  <button type="button" onclick="bukaModalBatalAccMassal('${escapeHtml(j.id)}')" class="text-[10px] font-bold px-2.5 py-1.5 rounded-lg border bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100">↩️ Batal ACC Massal</button>
-                  <button type="button" onclick="bukaModalHapusMassal('${escapeHtml(j.id)}')" class="text-[10px] font-bold px-2.5 py-1.5 rounded-lg border bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100">🗑️ Hapus Massal</button>
-                  <button type="button" onclick="bukaModalEditJadwal('${escapeHtml(j.id)}')" class="text-[10px] font-bold px-2.5 py-1.5 rounded-lg border bg-amber-50 text-amber-700 border-amber-200">✏️ Edit</button>
-                  <button type="button" onclick="hapusJadwalMaster('${escapeHtml(j.id)}')" class="text-[10px] font-bold px-2.5 py-1.5 rounded-lg border bg-rose-50 text-rose-700 border-rose-200">🗑️ Hapus</button>
-                  <button type="button" onclick="copyListKeWA('${escapeHtml(j.id)}')" class="text-[10px] font-bold px-2.5 py-1.5 rounded-lg border bg-emerald-50 text-emerald-700 border-emerald-200">📋 Copy WA</button>
-                  <button type="button" onclick="toggleStatusJadwal('${escapeHtml(j.id)}', '${isNonaktif ? 'Aktif' : 'Nonaktif'}', this)" class="text-[10px] font-bold px-2.5 py-1.5 rounded-lg border ${isNonaktif ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">${isNonaktif ? '🟢 Aktifkan' : '🔴 Nonaktifkan'}</button>
+                <div class="text-right bg-slate-50 border border-slate-200/80 px-2.5 py-2 rounded-xl shrink-0">
+                  <span class="text-[9px] font-bold text-slate-400 uppercase block">Terkumpul</span>
+                  <span class="text-xs font-extrabold text-emerald-700 font-mono block">${formatRp.format(totalEventLunas)}</span>
                 </div>
               </div>
-              <div class="text-xs text-slate-600 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 bg-slate-50 p-2.5 rounded-xl border">
-                <span class="leading-relaxed">🗓️ ${displayTanggal}<br>⏰ ${jamBersih}</span>
-                <div class="flex sm:flex-col items-center sm:items-end justify-between gap-1 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-200/70">
-                  <span class="font-medium text-slate-700">HTM: Rp ${parseInt(j.htm || 0).toLocaleString('id-ID')}</span>
-                  <span class="inline-flex items-center gap-1 whitespace-nowrap text-[11px] text-emerald-700 font-bold bg-emerald-100/70 px-2.5 py-1 rounded-md">💰 Terkumpul: ${formatRp.format(totalEventLunas)}</span>
-                </div>
-              </div>
-              <div class="rounded-xl border border-slate-200 overflow-hidden bg-white">
-                <div class="bg-slate-50 px-3 py-2 text-[11px] font-bold text-slate-700 border-b">Daftar Peserta:</div>
-                <ul class="divide-y divide-slate-100 max-h-72 overflow-y-auto">${listNamaHtml}</ul>
-              </div>
-            </div>`;
 
-          if (isNonaktif) { divNonaktif.innerHTML += cardHtml; countNonaktif++; }
-          else { divAktif.innerHTML += cardHtml; countAktif++; }
+              <div class="flex flex-wrap gap-1.5">
+                ${btnAccJadwalHtml}
+                <button type="button" onclick="bukaModalEditJadwal('${escapeHtml(j.id)}')" class="flex-1 sm:flex-initial text-[11px] font-bold px-2.5 py-1.5 rounded-lg border bg-white hover:bg-slate-50 text-slate-700 border-slate-200 transition text-center">✏️ Edit</button>
+                <button type="button" onclick="syncPaymentJadwal('${escapeHtml(j.id)}', this)" class="flex-1 sm:flex-initial text-[11px] font-bold px-2.5 py-1.5 rounded-lg border bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border-indigo-200 transition text-center">🔄 Sync Payment</button>
+                <button type="button" onclick="salinRekapWa('${escapeHtml(j.id)}')" class="flex-1 sm:flex-initial text-[11px] font-bold px-2.5 py-1.5 rounded-lg border bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border-emerald-200 transition text-center">📋 Rekap WA</button>
+                <button type="button" onclick="toggleStatusJadwal('${escapeHtml(j.id)}', '${isNonaktif ? 'Aktif' : 'Nonaktif'}')" class="w-full sm:w-auto text-[11px] font-bold px-2.5 py-1.5 rounded-lg border transition text-center ${toggleStatusBtnClass}">${toggleStatusBtnText}</button>
+              </div>
+
+              <div class="flex flex-wrap gap-1.5 pt-0.5">
+                <button type="button" onclick="bukaModalAccMassal('${escapeHtml(j.id)}')" class="flex-1 text-[11px] font-bold px-2.5 py-1.5 rounded-lg border bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-200 transition text-center">⚡ ACC Massal</button>
+                <button type="button" onclick="bukaModalBatalAccMassal('${escapeHtml(j.id)}')" class="flex-1 text-[11px] font-bold px-2.5 py-1.5 rounded-lg border bg-amber-50 hover:bg-amber-100 text-amber-800 border-amber-200 transition text-center">↩️ Batal ACC</button>
+                <button type="button" onclick="bukaModalHapusMassal('${escapeHtml(j.id)}')" class="flex-1 text-[11px] font-bold px-2.5 py-1.5 rounded-lg border bg-rose-50 hover:bg-rose-100 text-rose-700 border-rose-200 transition text-center">🗑️ Hapus Massal</button>
+              </div>
+
+              <div class="bg-slate-50/70 rounded-xl border border-slate-200/70 p-1.5">
+                <ul class="divide-y divide-slate-200/60">
+                  ${listNamaHtml}
+                </ul>
+              </div>
+            </div>
+          `;
+
+          if (isNonaktif) {
+            countNonaktif++;
+            divNonaktif.innerHTML += cardHtml;
+          } else {
+            countAktif++;
+            divAktif.innerHTML += cardHtml;
+          }
         });
 
         document.getElementById('badgeCountAktif').innerText = `(${countAktif})`;
         document.getElementById('badgeCountNonaktif').innerText = `(${countNonaktif})`;
 
-        if (countAktif === 0) divAktif.innerHTML = '<div class="text-center text-xs text-slate-400 py-4">Belum ada jadwal aktif.</div>';
-        if (countNonaktif === 0) divNonaktif.innerHTML = '<div class="text-center text-xs text-slate-400 py-4">Belum ada history jadwal.</div>';
-      } catch (error) {
-        document.getElementById('totalDanaLunas').innerText = 'Rp 0';
-        document.getElementById('totalDanaPending').innerText = 'Rp 0';
-        divAktif.innerHTML = '<div class="text-center text-rose-600 text-xs py-4">Gagal memuat data.</div>';
+        if (countAktif === 0) divAktif.innerHTML = '<div class="text-center text-xs text-slate-400 py-6 bg-slate-50 rounded-2xl border">Belum ada jadwal aktif.</div>';
+        if (countNonaktif === 0) divNonaktif.innerHTML = '<div class="text-center text-xs text-slate-400 py-6 bg-slate-50 rounded-2xl border">Belum ada riwayat jadwal.</div>';
+
+        gantiTabJadwal(currentTabJadwal);
+
+      } catch (e) {
+        divAktif.innerHTML = '<div class="text-center text-xs text-rose-500 py-4 bg-rose-50 rounded-2xl border">Gagal memuat data superadmin.</div>';
       }
     }
 
-    function fileToBase64(file, maxWidth = 1200, quality = 0.82) {
+    function bukaModalAccMassal(jadwalId) {
+      const j = (cachedDataAdmin.jadwal || []).find(item => String(item.id) === String(jadwalId));
+      const peserta = (cachedDataAdmin.pemain || []).filter(p => String(p.jadwalId) === String(jadwalId) && isPesertaAktif_(p));
+      const totalPeserta = peserta.length;
+
+      document.getElementById('accMassalJadwalId').value = jadwalId;
+      document.getElementById('accMassalJadwalLabel').innerText = `[${jadwalId}] ${j?.infoRaw || ''}`;
+      document.getElementById('accMassalInfoKuota').innerText = `Total peserta aktif saat ini: ${totalPeserta} orang (No. 1 s/d ${Math.max(1, totalPeserta)})`;
+
+      const dariInput = document.getElementById('inputAccDariNo');
+      const sampaiInput = document.getElementById('inputAccSampaiNo');
+      dariInput.max = Math.max(1, totalPeserta);
+      sampiInput.max = Math.max(1, totalPeserta);
+      dariInput.value = totalPeserta > 0 ? 1 : 0;
+      sampiInput.value = totalPeserta > 0 ? totalPeserta : 0;
+      document.getElementById('inputAccMassalVoucher').value = '';
+
+      document.getElementById('modalAccMassal').classList.remove('hidden');
+    }
+
+    function tutupModalAccMassal() {
+      document.getElementById('modalAccMassal').classList.add('hidden');
+    }
+
+    function setRentangSemuaAccMassal() {
+      const jadwalId = document.getElementById('accMassalJadwalId').value;
+      const totalPeserta = (cachedDataAdmin.pemain || []).filter(p => String(p.jadwalId) === String(jadwalId) && isPesertaAktif_(p)).length;
+      if (totalPeserta <= 0) return;
+      document.getElementById('inputAccDariNo').value = 1;
+      document.getElementById('inputAccSampaiNo').value = totalPeserta;
+    }
+
+    async function eksekusiAccMassal(btn) {
+      const jadwalId = document.getElementById('accMassalJadwalId').value;
+      const dariNo = parseInt(document.getElementById('inputAccDariNo').value, 10);
+      const sampaiNo = parseInt(document.getElementById('inputAccSampaiNo').value, 10);
+      const kodeVoucher = bersihkanKodeVoucher_(document.getElementById('inputAccMassalVoucher').value);
+      const role = localStorage.getItem('tepak_admin_role') || 'superadmin';
+
+      const peserta = (cachedDataAdmin.pemain || []).filter(p => String(p.jadwalId) === String(jadwalId) && isPesertaAktif_(p));
+      if (peserta.length === 0) {
+        return showCustomWarning("Kosong", "Belum ada peserta aktif di jadwal ini.");
+      }
+      if (!dariNo || !sampaiNo || dariNo < 1 || sampaiNo < 1) {
+        return showCustomWarning("Validasi", "Nomor awal dan akhir wajib diisi minimal 1.");
+      }
+      if (dariNo > sampaiNo) {
+        return showCustomWarning("Validasi", "Nomor 'Dari No.' tidak boleh lebih besar dari 'Sampai No.'.");
+      }
+      if (dariNo > peserta.length) {
+        return showCustomWarning("Validasi", `Nomor melebihi jumlah peserta aktif (${peserta.length}).`);
+      }
+
+      const targetSlice = peserta.slice(dariNo - 1, Math.min(sampaiNo, peserta.length));
+      const rowIndices = targetSlice.map(p => parseInt(p.rowIndex, 10)).filter(Boolean);
+
+      if (rowIndices.length === 0) {
+        return showCustomWarning("Kosong", "Tidak ada peserta yang cocok pada rentang nomor tersebut.");
+      }
+
+      const oldText = btn.innerText;
+      btn.innerText = 'Memproses...';
+      btn.disabled = true;
+
+      try {
+        const json = await postGasAdmin_({
+          action: 'acc_massal_peserta',
+          role: role,
+          jadwalId: jadwalId,
+          dariNo: dariNo,
+          sampaiNo: Math.min(sampaiNo, peserta.length),
+          rowIndices: rowIndices,
+          kodeVoucher: kodeVoucher
+        });
+
+        if (json.status === 'success') {
+          tutupModalAccMassal();
+          await loadDataAdmin();
+          showCustomWarning("Berhasil", json.message || `${rowIndices.length} peserta pada no. ${dariNo}-${Math.min(sampaiNo, peserta.length)} berhasil diproses ACC.`);
+        } else {
+          throw new Error(json.message || 'Gagal melakukan ACC massal.');
+        }
+      } catch (err) {
+        showCustomWarning("Gagal", err.message);
+      } finally {
+        btn.innerText = oldText;
+        btn.disabled = false;
+      }
+    }
+
+    function bukaModalBatalAccMassal(jadwalId) {
+      const j = (cachedDataAdmin.jadwal || []).find(item => String(item.id) === String(jadwalId));
+      const peserta = (cachedDataAdmin.pemain || []).filter(p => String(p.jadwalId) === String(jadwalId) && isPesertaAktif_(p));
+      const totalPeserta = peserta.length;
+
+      document.getElementById('batalAccMassalJadwalId').value = jadwalId;
+      document.getElementById('batalAccMassalJadwalLabel').innerText = `[${jadwalId}] ${j?.infoRaw || ''}`;
+      document.getElementById('batalAccMassalInfoKuota').innerText = `Total peserta aktif saat ini: ${totalPeserta} orang (No. 1 s/d ${Math.max(1, totalPeserta)})`;
+
+      const dariInput = document.getElementById('inputBatalAccDariNo');
+      const sampaiInput = document.getElementById('inputBatalAccSampaiNo');
+      dariInput.max = Math.max(1, totalPeserta);
+      sampiInput.max = Math.max(1, totalPeserta);
+      dariInput.value = totalPeserta > 0 ? 1 : 0;
+      sampiInput.value = totalPeserta > 0 ? totalPeserta : 0;
+      document.getElementById('chkResetTagihanHtm').checked = true;
+      document.getElementById('chkBatalkanVoucherMassal').checked = false;
+
+      document.getElementById('modalBatalAccMassal').classList.remove('hidden');
+    }
+
+    function tutupModalBatalAccMassal() {
+      document.getElementById('modalBatalAccMassal').classList.add('hidden');
+    }
+
+    function setRentangSemuaBatalAccMassal() {
+      const jadwalId = document.getElementById('batalAccMassalJadwalId').value;
+      const totalPeserta = (cachedDataAdmin.pemain || []).filter(p => String(p.jadwalId) === String(jadwalId) && isPesertaAktif_(p)).length;
+      if (totalPeserta <= 0) return;
+      document.getElementById('inputBatalAccDariNo').value = 1;
+      document.getElementById('inputBatalAccSampaiNo').value = totalPeserta;
+    }
+
+    async function eksekusiBatalAccMassal(btn) {
+      const jadwalId = document.getElementById('batalAccMassalJadwalId').value;
+      const dariNo = parseInt(document.getElementById('inputBatalAccDariNo').value, 10);
+      const sampaiNo = parseInt(document.getElementById('inputBatalAccSampaiNo').value, 10);
+      const kembalikanTagihan = document.getElementById('chkResetTagihanHtm').checked;
+      const batalkanVoucher = document.getElementById('chkBatalkanVoucherMassal').checked;
+      const role = localStorage.getItem('tepak_admin_role') || 'superadmin';
+
+      const j = (cachedDataAdmin.jadwal || []).find(item => String(item.id) === String(jadwalId));
+      const htmNormal = Math.max(0, parseInt(j?.htm || 0, 10) || 0);
+      const peserta = (cachedDataAdmin.pemain || []).filter(p => String(p.jadwalId) === String(jadwalId) && isPesertaAktif_(p));
+
+      if (peserta.length === 0) {
+        return showCustomWarning("Kosong", "Belum ada peserta aktif di jadwal ini.");
+      }
+      if (!dariNo || !sampaiNo || dariNo < 1 || sampaiNo < 1) {
+        return showCustomWarning("Validasi", "Nomor awal dan akhir wajib diisi minimal 1.");
+      }
+      if (dariNo > sampaiNo) {
+        return showCustomWarning("Validasi", "Nomor 'Dari No.' tidak boleh lebih besar dari 'Sampai No.'.");
+      }
+      if (dariNo > peserta.length) {
+        return showCustomWarning("Validasi", `Nomor melebihi jumlah peserta aktif (${peserta.length}).`);
+      }
+
+      const clampedSampai = Math.min(sampaiNo, peserta.length);
+      const targetSlice = peserta.slice(dariNo - 1, clampedSampai);
+      const rowIndices = targetSlice.map(p => parseInt(p.rowIndex, 10)).filter(Boolean);
+
+      if (rowIndices.length === 0) {
+        return showCustomWarning("Kosong", "Tidak ada peserta pada rentang tersebut.");
+      }
+
+      const oldText = btn.innerText;
+      btn.innerText = 'Memproses...';
+      btn.disabled = true;
+
+      try {
+        const json = await postGasAdmin_({
+          action: 'batal_acc_massal_peserta',
+          role: role,
+          jadwalId: jadwalId,
+          dariNo: dariNo,
+          sampaiNo: clampedSampai,
+          rowIndices: rowIndices,
+          kembalikanTagihan: kembalikanTagihan,
+          tagihanBaru: htmNormal,
+          batalkanVoucher: batalkanVoucher
+        });
+
+        if (json.status === 'success') {
+          tutupModalBatalAccMassal();
+          await loadDataAdmin();
+          showCustomWarning("Berhasil", json.message || `Status ACC peserta no. ${dariNo}-${clampedSampai} berhasil dibatalkan.`);
+        } else {
+          throw new Error(json.message || 'Gagal melakukan batal ACC massal.');
+        }
+      } catch (err) {
+        showCustomWarning("Gagal", err.message);
+      } finally {
+        btn.innerText = oldText;
+        btn.disabled = false;
+      }
+    }
+
+    function bukaModalHapusMassal(jadwalId) {
+      const j = (cachedDataAdmin.jadwal || []).find(item => String(item.id) === String(jadwalId));
+      const peserta = (cachedDataAdmin.pemain || []).filter(p => String(p.jadwalId) === String(jadwalId) && isPesertaAktif_(p));
+      const totalPeserta = peserta.length;
+
+      document.getElementById('hapusMassalJadwalId').value = jadwalId;
+      document.getElementById('hapusMassalJadwalLabel').innerText = `[${jadwalId}] ${j?.infoRaw || ''}`;
+      document.getElementById('hapusMassalInfoKuota').innerText = `Total peserta aktif saat ini: ${totalPeserta} orang (No. 1 s/d ${Math.max(1, totalPeserta)})`;
+
+      const dariInput = document.getElementById('inputHapusDariNo');
+      const sampaiInput = document.getElementById('inputHapusSampaiNo');
+      dariInput.max = Math.max(1, totalPeserta);
+      sampiInput.max = Math.max(1, totalPeserta);
+      dariInput.value = totalPeserta > 0 ? 1 : 0;
+      sampiInput.value = totalPeserta > 0 ? totalPeserta : 0;
+      document.getElementById('chkKembalikanKuotaVoucherHapus').checked = true;
+
+      document.getElementById('modalHapusMassal').classList.remove('hidden');
+    }
+
+    function tutupModalHapusMassal() {
+      document.getElementById('modalHapusMassal').classList.add('hidden');
+    }
+
+    function setRentangSemuaHapusMassal() {
+      const jadwalId = document.getElementById('hapusMassalJadwalId').value;
+      const totalPeserta = (cachedDataAdmin.pemain || []).filter(p => String(p.jadwalId) === String(jadwalId) && isPesertaAktif_(p)).length;
+      if (totalPeserta <= 0) return;
+      document.getElementById('inputHapusDariNo').value = 1;
+      document.getElementById('inputHapusSampaiNo').value = totalPeserta;
+    }
+
+    async function eksekusiHapusMassal(btn) {
+      const jadwalId = document.getElementById('hapusMassalJadwalId').value;
+      const dariNo = parseInt(document.getElementById('inputHapusDariNo').value, 10);
+      const sampaiNo = parseInt(document.getElementById('inputHapusSampaiNo').value, 10);
+      const kembalikanKuotaVoucher = document.getElementById('chkKembalikanKuotaVoucherHapus').checked;
+      const role = localStorage.getItem('tepak_admin_role') || 'superadmin';
+
+      const peserta = (cachedDataAdmin.pemain || []).filter(p => String(p.jadwalId) === String(jadwalId) && isPesertaAktif_(p));
+      if (peserta.length === 0) {
+        return showCustomWarning("Kosong", "Belum ada peserta aktif di jadwal ini.");
+      }
+      if (!dariNo || !sampaiNo || dariNo < 1 || sampaiNo < 1) {
+        return showCustomWarning("Validasi", "Nomor awal dan akhir wajib diisi minimal 1.");
+      }
+      if (dariNo > sampaiNo) {
+        return showCustomWarning("Validasi", "Nomor 'Dari No.' tidak boleh lebih besar dari 'Sampai No.'.");
+      }
+      if (dariNo > peserta.length) {
+        return showCustomWarning("Validasi", `Nomor melebihi jumlah peserta aktif (${peserta.length}).`);
+      }
+
+      const clampedSampai = Math.min(sampaiNo, peserta.length);
+      const targetSlice = peserta.slice(dariNo - 1, clampedSampai);
+      const rowIndices = targetSlice.map(p => parseInt(p.rowIndex, 10)).filter(Boolean);
+      const namaPreview = targetSlice.slice(0, 4).map(p => p.nama).join(', ') + (targetSlice.length > 4 ? `, +${targetSlice.length - 4} lainnya` : '');
+
+      tutupModalHapusMassal();
+
+      showConfirmModal(
+        "Konfirmasi Hapus Massal",
+        `Hapus ${rowIndices.length} peserta (No. ${dariNo}-${clampedSampai}: ${namaPreview}) dari jadwal [${jadwalId}]?`,
+        "Ya, Hapus",
+        "bg-rose-600 hover:bg-rose-700",
+        async () => {
+          try {
+            const json = await postGasAdmin_({
+              action: 'hapus_massal_peserta',
+              role: role,
+              jadwalId: jadwalId,
+              dariNo: dariNo,
+              sampaiNo: clampedSampai,
+              rowIndices: rowIndices,
+              kembalikanKuotaVoucher: kembalikanKuotaVoucher
+            });
+
+            if (json.status === 'success') {
+              await loadDataAdmin();
+              showCustomWarning("Berhasil", json.message || `${rowIndices.length} peserta berhasil dihapus dari jadwal.`);
+            } else {
+              throw new Error(json.message || 'Gagal menghapus peserta secara massal.');
+            }
+          } catch (err) {
+            showCustomWarning("Gagal", err.message);
+          }
+        }
+      );
+    }
+
+    function bukaModalAcc(rowIndex, namaPeserta, kodeVoucherSaatIni = '') {
+      document.getElementById('accRowIndexInput').value = rowIndex;
+      document.getElementById('accNamaPesertaLabel').innerText = `Peserta: ${namaPeserta}`;
+      document.getElementById('inputAccVoucher').value = bersihkanKodeVoucher_(kodeVoucherSaatIni);
+      document.getElementById('modalAccPembayaran').classList.remove('hidden');
+    }
+    function tutupModalAcc() { document.getElementById('modalAccPembayaran').classList.add('hidden'); }
+
+    async function eksekusiAccPemain(btn) {
+      const rowIndex = document.getElementById('accRowIndexInput').value;
+      const kodeVoucher = bersihkanKodeVoucher_(document.getElementById('inputAccVoucher').value);
+      const role = localStorage.getItem('tepak_admin_role') || 'superadmin';
+
+      const oldText = btn.innerText;
+      btn.innerText = 'Memproses...';
+      btn.disabled = true;
+
+      try {
+        const json = await postGasAdmin_({ action: 'update_status', role: role, rowIndex: parseInt(rowIndex), statusBaru: 'Lunas 🟢', kodeVoucher: kodeVoucher });
+        if (json.status === 'success') {
+          tutupModalAcc();
+          await loadDataAdmin();
+          showCustomWarning("Berhasil", "Pembayaran telah di-ACC & E-Ticket sudah dikirim!");
+        } else {
+          throw new Error(json.message || 'Gagal ACC pembayaran.');
+        }
+      } catch (err) {
+        showCustomWarning("Gagal ACC", err.message);
+      } finally {
+        btn.innerText = oldText;
+        btn.disabled = false;
+      }
+    }
+
+    async function batalAccPemain(rowIndex, namaPeserta) {
+      const role = localStorage.getItem('tepak_admin_role') || 'superadmin';
+      const p = (cachedDataAdmin.pemain || []).find(item => Number(item.rowIndex) === Number(rowIndex));
+      const j = p ? (cachedDataAdmin.jadwal || []).find(jd => String(jd.id) === String(p.jadwalId)) : null;
+      const htmNormal = j ? parseInt(j.htm || 0, 10) : parseInt(p?.tagihan || 0, 10);
+
+      showConfirmModal(
+        "Batalkan ACC Pembayaran",
+        `Kembalikan status ${namaPeserta} menjadi "Menunggu Konfirmasi 🟡" dan setel tagihan kembali ke HTM normal (${formatRp.format(htmNormal)})?`,
+        "Ya, Batalkan ACC",
+        "bg-amber-600 hover:bg-amber-700",
+        async () => {
+          try {
+            const json = await postGasAdmin_({
+              action: 'update_status',
+              role: role,
+              rowIndex: parseInt(rowIndex, 10),
+              statusBaru: 'Menunggu Konfirmasi 🟡',
+              tagihanBaru: htmNormal,
+              kembalikanTagihan: true
+            });
+            if (json.status === 'success') {
+              await loadDataAdmin();
+              showCustomWarning("Berhasil", `Status ${namaPeserta} dikembalikan ke Menunggu Konfirmasi 🟡.`);
+            } else {
+              throw new Error(json.message || 'Gagal membatalkan ACC.');
+            }
+          } catch (err) {
+            showCustomWarning("Gagal", err.message);
+          }
+        }
+      );
+    }
+
+    function bukaModalEditNominal(rowIndex) {
+      const p = (cachedDataAdmin.pemain || []).find(item => Number(item.rowIndex) === Number(rowIndex));
+      const kodeTerpakai = bersihkanKodeVoucher_(p?.voucher || '');
+      const hasVoucher = Boolean(kodeTerpakai);
+
+      document.getElementById('editRowIndexInput').value = rowIndex;
+      document.getElementById('editVoucherTerkunciInput').value = kodeTerpakai;
+      document.getElementById('editNamaPesertaLabel').innerText = `Peserta: ${p ? p.nama : '-'}`;
+      document.getElementById('inputNamaBaru').value = p ? p.nama : '';
+      document.getElementById('inputNominalBaru').value = p ? (parseInt(p.tagihan || 0, 10)) : 0;
+
+      const inputVoucher = document.getElementById('inputVoucherBaru');
+      const badgeVoucher = document.getElementById('badgeStatusVoucherEdit');
+      const helperVoucher = document.getElementById('helperVoucherEdit');
+      const boxBatalkanVoucher = document.getElementById('boxBatalkanVoucher');
+
+      inputVoucher.value = kodeTerpakai;
+      if (hasVoucher) {
+        inputVoucher.disabled = true;
+        badgeVoucher.classList.remove('hidden');
+        helperVoucher.innerText = `Kode voucher "${kodeTerpakai}" sudah tercatat dipakai. Gunakan tombol di bawah untuk membatalkannya.`;
+        boxBatalkanVoucher.classList.remove('hidden');
+      } else {
+        inputVoucher.disabled = false;
+        badgeVoucher.classList.add('hidden');
+        helperVoucher.innerText = 'Kosongkan jika peserta tidak memakai voucher.';
+        boxBatalkanVoucher.classList.add('hidden');
+      }
+
+      document.getElementById('modalEditNominal').classList.remove('hidden');
+    }
+
+    function tutupModalEditNominal() {
+      document.getElementById('modalEditNominal').classList.add('hidden');
+    }
+
+    async function batalkanVoucherPeserta(btn) {
+      const rowIndex = parseInt(document.getElementById('editRowIndexInput').value, 10);
+      const kodeVoucher = bersihkanKodeVoucher_(document.getElementById('editVoucherTerkunciInput').value);
+      const namaBaru = document.getElementById('inputNamaBaru').value.trim();
+      const role = localStorage.getItem('tepak_admin_role') || 'superadmin';
+
+      if (!rowIndex || !kodeVoucher) return;
+
+      const p = (cachedDataAdmin.pemain || []).find(item => Number(item.rowIndex) === rowIndex);
+      const j = p ? (cachedDataAdmin.jadwal || []).find(jd => String(jd.id) === String(p.jadwalId)) : null;
+      const htmNormal = j ? parseInt(j.htm || 0, 10) : parseInt(document.getElementById('inputNominalBaru').value || 0, 10);
+
+      showConfirmModal(
+        "Batalkan Pemakaian Voucher",
+        `Batalkan voucher "${kodeVoucher}" untuk ${namaBaru || p?.nama || 'peserta ini'}? Kuota terpakai akan dikembalikan dan tagihan dikembalikan ke HTM normal (${formatRp.format(htmNormal)}).`,
+        "Ya, Batalkan Voucher",
+        "bg-rose-600 hover:bg-rose-700",
+        async () => {
+          const oldText = btn.innerText;
+          btn.innerText = 'Membatalkan...';
+          btn.disabled = true;
+          try {
+            const json = await postGasAdmin_({
+              action: 'batalkan_voucher_peserta',
+              role: role,
+              rowIndex: rowIndex,
+              kodeVoucher: kodeVoucher,
+              namaBaru: namaBaru,
+              tagihanBaru: htmNormal,
+              kembalikanTagihan: true
+            });
+            if (json.status === 'success') {
+              tutupModalEditNominal();
+              await loadDataAdmin();
+              showCustomWarning("Berhasil", `Voucher "${kodeVoucher}" dibatalkan & tagihan dikembalikan ke ${formatRp.format(htmNormal)}.`);
+            } else {
+              throw new Error(json.message || 'Gagal membatalkan voucher.');
+            }
+          } catch (err) {
+            showCustomWarning("Gagal", err.message);
+          } finally {
+            btn.innerText = oldText;
+            btn.disabled = false;
+          }
+        }
+      );
+    }
+
+    async function simpanNominalBaru(btn) {
+      const rowIndex = parseInt(document.getElementById('editRowIndexInput').value, 10);
+      const p = (cachedDataAdmin.pemain || []).find(item => Number(item.rowIndex) === rowIndex);
+      const namaInput = document.getElementById('inputNamaBaru').value.trim();
+      const namaBaru = namaInput || (p ? p.nama : '');
+      const nominalBaru = parseInt(document.getElementById('inputNominalBaru').value, 10);
+      const kodeTerkunci = bersihkanKodeVoucher_(document.getElementById('editVoucherTerkunciInput').value);
+      const isVoucherTerkunci = Boolean(kodeTerkunci);
+      const kodeVoucherBaru = isVoucherTerkunci ? kodeTerkunci : bersihkanKodeVoucher_(document.getElementById('inputVoucherBaru').value);
+      const role = localStorage.getItem('tepak_admin_role') || 'superadmin';
+
+      if (isNaN(nominalBaru) || nominalBaru < 0) {
+        return showCustomWarning("Validasi", "Masukkan nominal tagihan yang valid!");
+      }
+
+      const oldText = btn.innerText;
+      btn.innerText = 'Menyimpan...';
+      btn.disabled = true;
+
+      try {
+        const json = await postGasAdmin_({
+          action: 'update_tagihan',
+          role: role,
+          rowIndex: rowIndex,
+          namaBaru: namaBaru,
+          tagihanBaru: nominalBaru,
+          kodeVoucher: kodeVoucherBaru,
+          voucherBaru: kodeVoucherBaru
+        });
+        if (json.status === 'success') {
+          tutupModalEditNominal();
+          await loadDataAdmin();
+          showCustomWarning("Berhasil", "Data peserta, tagihan & voucher berhasil diperbarui.");
+        } else {
+          throw new Error(json.message || 'Gagal menyimpan perubahan.');
+        }
+      } catch (err) {
+        showCustomWarning("Gagal", err.message);
+      } finally {
+        btn.innerText = oldText;
+        btn.disabled = false;
+      }
+    }
+
+    async function hapusPemain(rowIndex) {
+      const role = localStorage.getItem('tepak_admin_role') || 'superadmin';
+      showConfirmModal("Hapus Peserta", "Hapus peserta ini dari jadwal mabar?", "Ya, Hapus", "bg-rose-600 hover:bg-rose-700", async () => {
+        const json = await postGasAdmin_({ action: 'delete_pemain', role: role, rowIndex: parseInt(rowIndex, 10) });
+        if (json.status === 'success') {
+          await loadDataAdmin();
+          showCustomWarning("Berhasil", "Peserta berhasil dihapus.");
+        } else {
+          showCustomWarning("Gagal", json.message || "Gagal menghapus peserta.");
+        }
+      });
+    }
+
+    async function toggleStatusJadwal(jadwalId, statusBaru) {
+      const role = localStorage.getItem('tepak_admin_role') || 'superadmin';
+      await postGasAdmin_({ action: 'toggle_status_jadwal', role: role, id: jadwalId, statusBaru: statusBaru });
+      await loadDataAdmin();
+    }
+
+    function bacaFileBase64(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
-        reader.onload = (event) => {
-          const img = new Image();
-          img.onload = () => {
-            let width = img.width;
-            let height = img.height;
-            if (width > maxWidth) {
-              height = Math.round((height * maxWidth) / width);
-              width = maxWidth;
-            }
-            const canvas = document.createElement('canvas');
-            canvas.width = width;
-            canvas.height = height;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, width, height);
-            resolve(canvas.toDataURL('image/jpeg', quality));
-          };
-          img.onerror = reject;
-          img.src = event.target.result;
-        };
+        reader.onload = () => resolve(reader.result);
         reader.onerror = reject;
         reader.readAsDataURL(file);
       });
     }
 
     function bukaModalTambahJadwal() {
-      const nextNum = (cachedDataAdmin.jadwal || []).length + 1;
-      document.getElementById('addJadwalId').value = `MABAR-${String(nextNum).padStart(2, '0')}`;
+      document.getElementById('addJadwalId').value = '';
       document.getElementById('addJadwalTanggal').value = '';
       document.getElementById('addJadwalInfo').value = '';
       document.getElementById('addJadwalJam').value = '';
@@ -1906,16 +2380,15 @@
     async function simpanJadwalBaru(btn) {
       const id = document.getElementById('addJadwalId').value.trim().toUpperCase();
       const tanggal = document.getElementById('addJadwalTanggal').value;
-      const info = document.getElementById('addJadwalInfo').value.trim();
+      const infoRaw = document.getElementById('addJadwalInfo').value.trim();
       const jam = document.getElementById('addJadwalJam').value.trim();
-      const htm = parseInt(document.getElementById('addJadwalHtm').value) || 0;
-      const kuota = parseInt(document.getElementById('addJadwalKuota').value) || 12;
-      const bannerInput = document.getElementById('addJadwalBanner');
-      const dibuatOleh = localStorage.getItem('tepak_admin_nama') || localStorage.getItem('tepak_admin_user') || 'Superadmin';
+      const htm = parseInt(document.getElementById('addJadwalHtm').value || 0, 10);
+      const kuota = parseInt(document.getElementById('addJadwalKuota').value || 12, 10);
+      const fileBanner = document.getElementById('addJadwalBanner').files[0];
       const role = localStorage.getItem('tepak_admin_role') || 'superadmin';
 
-      if (!id || !tanggal || !info || !jam) {
-        return showCustomWarning("Validasi", "ID Jadwal, Tanggal, Lokasi/GOR, dan Jam Main wajib diisi!");
+      if (!id || !tanggal || !infoRaw) {
+        return showCustomWarning("Validasi", "ID Jadwal, Tanggal, dan Lokasi/GOR wajib diisi!");
       }
 
       const oldText = btn.innerText;
@@ -1925,27 +2398,28 @@
       try {
         let bannerBase64 = '';
         let bannerName = '';
-        if (bannerInput.files && bannerInput.files[0]) {
-          bannerBase64 = await fileToBase64(bannerInput.files[0]);
-          const baseName = bannerInput.files[0].name.replace(/\.[^/.]+$/, '');
-          bannerName = `${baseName}_banner.jpg`;
+        if (fileBanner) {
+          bannerBase64 = await bacaFileBase64(fileBanner);
+          bannerName = fileBanner.name;
         }
 
-        const res = await fetch(GAS_URL, {
-          method: 'POST',
-          body: JSON.stringify({
-            action: 'add_jadwal',
-            id, tanggal, info, jam, htm, kuota,
-            dibuatOleh, role,
-            bannerBase64, bannerName
-          })
+        const json = await postGasAdmin_({
+          action: 'add_jadwal',
+          role: role,
+          id: id,
+          tanggal: tanggal,
+          infoRaw: infoRaw,
+          jam: jam,
+          htm: htm,
+          kuota: kuota,
+          bannerBase64: bannerBase64,
+          bannerName: bannerName
         });
-        const json = await res.json();
+
         if (json.status === 'success') {
           tutupModalTambahJadwal();
-          gantiTabJadwal('aktif');
           await loadDataAdmin();
-          showCustomWarning("Berhasil", `Jadwal "${info}" berhasil ditambahkan!`);
+          showCustomWarning("Berhasil", "Jadwal baru berhasil ditambahkan!");
         } else {
           throw new Error(json.message || 'Gagal menambah jadwal.');
         }
@@ -1960,12 +2434,21 @@
     function bukaModalEditJadwal(jadwalId) {
       const j = (cachedDataAdmin.jadwal || []).find(item => String(item.id) === String(jadwalId));
       if (!j) return;
-
       document.getElementById('editJadwalId').value = j.id;
-      document.getElementById('editJadwalLabelId').innerText = j.id;
-      document.getElementById('editJadwalTanggal').value = j.tanggal || '';
+      document.getElementById('editJadwalLabelId').innerText = `ID Jadwal: ${j.id}`;
+
+      let tglFormatted = '';
+      if (j.tanggal) {
+        try {
+          const d = new Date(j.tanggal);
+          if (!isNaN(d.getTime())) {
+            tglFormatted = d.toISOString().split('T')[0];
+          }
+        } catch (e) { }
+      }
+      document.getElementById('editJadwalTanggal').value = tglFormatted;
       document.getElementById('editJadwalInfo').value = j.infoRaw || '';
-      document.getElementById('editJadwalJam').value = formatJam(j.jam);
+      document.getElementById('editJadwalJam').value = formatJam(j.jam) || '';
       document.getElementById('editJadwalHtm').value = j.htm || 0;
       document.getElementById('editJadwalKuota').value = j.kuota || 12;
       document.getElementById('editJadwalBanner').value = '';
@@ -1973,23 +2456,18 @@
       document.getElementById('modalEditJadwal').classList.remove('hidden');
     }
 
-    function tutupModalEditJadwal() {
-      document.getElementById('modalEditJadwal').classList.add('hidden');
-    }
+    function tutupModalEditJadwal() { document.getElementById('modalEditJadwal').classList.add('hidden'); }
 
     async function simpanEditJadwal(btn) {
       const id = document.getElementById('editJadwalId').value;
       const tanggal = document.getElementById('editJadwalTanggal').value;
-      const info = document.getElementById('editJadwalInfo').value.trim();
+      const infoRaw = document.getElementById('editJadwalInfo').value.trim();
       const jam = document.getElementById('editJadwalJam').value.trim();
-      const htm = parseInt(document.getElementById('editJadwalHtm').value) || 0;
-      const kuota = parseInt(document.getElementById('editJadwalKuota').value) || 12;
+      const htm = parseInt(document.getElementById('editJadwalHtm').value || 0, 10);
+      const kuota = parseInt(document.getElementById('editJadwalKuota').value || 12, 10);
+      const fileBanner = document.getElementById('editJadwalBanner').files[0];
       const hapusBanner = document.getElementById('editJadwalHapusBanner').checked;
-      const bannerInput = document.getElementById('editJadwalBanner');
-
-      if (!tanggal || !info || !jam) {
-        return showCustomWarning("Validasi", "Tanggal, Lokasi/GOR, dan Jam Main wajib diisi!");
-      }
+      const role = localStorage.getItem('tepak_admin_role') || 'superadmin';
 
       const oldText = btn.innerText;
       btn.innerText = 'Menyimpan...';
@@ -1998,25 +2476,28 @@
       try {
         let bannerBase64 = '';
         let bannerName = '';
-        if (!hapusBanner && bannerInput.files && bannerInput.files[0]) {
-          bannerBase64 = await fileToBase64(bannerInput.files[0]);
-          const baseName = bannerInput.files[0].name.replace(/\.[^/.]+$/, '');
-          bannerName = `${baseName}_banner.jpg`;
+        if (fileBanner) {
+          bannerBase64 = await bacaFileBase64(fileBanner);
+          bannerName = fileBanner.name;
         }
 
-        const res = await fetch(GAS_URL, {
-          method: 'POST',
-          body: JSON.stringify({
-            action: 'edit_jadwal',
-            id, tanggal, info, jam, htm, kuota,
-            hapusBanner, bannerBase64, bannerName
-          })
+        const json = await postGasAdmin_({
+          action: 'edit_jadwal',
+          role: role,
+          id: id,
+          tanggal: tanggal,
+          infoRaw: infoRaw,
+          jam: jam,
+          htm: htm,
+          kuota: kuota,
+          bannerBase64: bannerBase64,
+          bannerName: bannerName,
+          hapusBanner: hapusBanner
         });
-        const json = await res.json();
         if (json.status === 'success') {
           tutupModalEditJadwal();
           await loadDataAdmin();
-          showCustomWarning("Berhasil", "Jadwal mabar berhasil diperbarui!");
+          showCustomWarning("Berhasil", "Detail jadwal berhasil diperbarui.");
         } else {
           throw new Error(json.message || 'Gagal mengedit jadwal.');
         }
@@ -2028,429 +2509,69 @@
       }
     }
 
-    function hapusJadwalMaster(jadwalId) {
-      showConfirmModal("Hapus Jadwal", `Yakin ingin menghapus jadwal "${jadwalId}"?`, "Ya, Hapus", "bg-rose-600 hover:bg-rose-700", async () => {
-        await fetch(GAS_URL, { method: 'POST', body: JSON.stringify({ action: 'delete_jadwal', id: jadwalId }) });
-        await loadDataAdmin();
-        showCustomWarning("Berhasil", "Jadwal berhasil dihapus.");
-      });
-    }
-
-    function getPesertaAktifJadwal_(jadwalId) {
-      return (cachedDataAdmin.pemain || []).filter(
-        p => String(p.jadwalId) === String(jadwalId) && isPesertaAktif_(p)
-      );
-    }
-
-    function bukaModalAccMassal(jadwalId) {
+    function salinRekapWa(jadwalId) {
       const j = (cachedDataAdmin.jadwal || []).find(item => String(item.id) === String(jadwalId));
-      const peserta = getPesertaAktifJadwal_(jadwalId);
-      const totalPeserta = peserta.length;
+      const peserta = (cachedDataAdmin.pemain || []).filter(p => String(p.jadwalId) === String(jadwalId) && isPesertaAktif_(p));
+      if (!j) return;
 
-      if (totalPeserta === 0) {
-        return showCustomWarning("Info", "Belum ada peserta aktif pada jadwal ini.");
-      }
-
-      document.getElementById('accMassalJadwalId').value = jadwalId;
-      document.getElementById('accMassalJadwalLabel').innerText = `${j ? j.infoRaw : jadwalId} (${jadwalId})`;
-      document.getElementById('accMassalInfoKuota').innerText = `Jumlah peserta aktif saat ini: 1 s/d ${totalPeserta}`;
-      document.getElementById('inputAccDariNo').value = 1;
-      document.getElementById('inputAccSampaiNo').value = totalPeserta;
-      document.getElementById('inputAccMassalVoucher').value = '';
-      document.getElementById('modalAccMassal').classList.remove('hidden');
-    }
-
-    function tutupModalAccMassal() {
-      document.getElementById('modalAccMassal').classList.add('hidden');
-    }
-
-    function setRentangSemuaAccMassal() {
-      const jadwalId = document.getElementById('accMassalJadwalId').value;
-      const totalPeserta = getPesertaAktifJadwal_(jadwalId).length;
-      if (totalPeserta > 0) {
-        document.getElementById('inputAccDariNo').value = 1;
-        document.getElementById('inputAccSampaiNo').value = totalPeserta;
-      }
-    }
-
-    async function eksekusiAccMassal(btn) {
-      const jadwalId = document.getElementById('accMassalJadwalId').value;
-      const dariNo = parseInt(document.getElementById('inputAccDariNo').value, 10);
-      const sampaiNo = parseInt(document.getElementById('inputAccSampaiNo').value, 10);
-      const voucher = bersihkanKodeVoucher_(document.getElementById('inputAccMassalVoucher').value);
-      const role = localStorage.getItem('tepak_admin_role') || 'superadmin';
-
-      const peserta = getPesertaAktifJadwal_(jadwalId);
-      if (peserta.length === 0) {
-        return showCustomWarning("Info", "Tidak ada peserta aktif di jadwal ini.");
-      }
-      if (!dariNo || !sampaiNo || dariNo < 1 || sampaiNo < 1) {
-        return showCustomWarning("Validasi", "Nomor urut awal dan akhir harus lebih besar dari 0!");
-      }
-      if (dariNo > sampaiNo) {
-        return showCustomWarning("Validasi", "Nomor 'Dari No.' tidak boleh lebih besar dari 'Sampai No.'!");
-      }
-      if (sampaiNo > peserta.length) {
-        return showCustomWarning("Validasi", `Nomor 'Sampai No.' melebihi jumlah peserta aktif (${peserta.length} peserta).`);
-      }
-
-      const targetSlice = peserta.slice(dariNo - 1, sampaiNo).filter(p => {
-        const nominalTagihan = parseInt(p.tagihan || 0, 10);
-        const hasVoucher = Boolean(bersihkanKodeVoucher_(p.voucher));
-        const isLunas = String(p.status || '').includes('Lunas') || (nominalTagihan === 0 && hasVoucher);
-        return !isLunas;
-      });
-
-      if (targetSlice.length === 0) {
-        return showCustomWarning("Info", `Semua peserta pada nomor ${dariNo} s/d ${sampaiNo} sudah berstatus Lunas.`);
-      }
-
-      const oldText = btn.innerText;
-      btn.disabled = true;
-
-      let sukses = 0;
-      const gagalList = [];
-
+      const totalKuota = parseInt(j.kuota) || 12;
+      let displayTgl = j.tanggal || '-';
       try {
-        for (let i = 0; i < targetSlice.length; i++) {
-          const p = targetSlice[i];
-          btn.innerText = `ACC ${i + 1}/${targetSlice.length}...`;
-
-          try {
-            const res = await fetch(GAS_URL, {
-              method: 'POST',
-              body: JSON.stringify({
-                action: 'update_status',
-                role: role,
-                rowIndex: parseInt(p.rowIndex, 10),
-                voucher: voucher
-              })
-            });
-            const json = await res.json();
-            if (json.status === 'success') {
-              sukses++;
-            } else {
-              gagalList.push(`${p.nama}: ${json.message || 'Gagal'}`);
-            }
-          } catch (err) {
-            gagalList.push(`${p.nama}: ${err.message}`);
-          }
+        if (j.tanggal) {
+          displayTgl = new Date(j.tanggal).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
         }
+      } catch (e) { }
 
-        tutupModalAccMassal();
-        await loadDataAdmin();
+      let teks = `🏸 *PESERTA MABAR Tepak Friendly* 🏸\n`;
+      teks += `📍 *${j.infoRaw}* | 🗓️ *${displayTgl}*\n`;
+      if (j.jam) teks += `⏰ Jam: ${formatJam(j.jam)}\n`;
+      if (j.htm !== undefined && j.htm !== '') teks += `💰 HTM: Rp ${parseInt(j.htm).toLocaleString('id-ID')}\n`;
+      teks += `👥 Slot Terisi: ${peserta.length}/${totalKuota}\n\n`;
 
-        if (gagalList.length === 0) {
-          showCustomWarning("Berhasil", `${sukses} peserta (no. ${dariNo}–${sampaiNo}) berhasil di-ACC dan e-ticket telah diproses!`);
-        } else {
-          showCustomWarning(
-            "Selesai Sebagian",
-            `Berhasil ACC ${sukses} peserta, gagal ${gagalList.length}:\n• ${gagalList.join('\n• ')}`
-          );
-        }
-      } finally {
-        btn.innerText = oldText;
-        btn.disabled = false;
-      }
-    }
-
-    function bukaModalBatalAccMassal(jadwalId) {
-      const j = (cachedDataAdmin.jadwal || []).find(item => String(item.id) === String(jadwalId));
-      const peserta = getPesertaAktifJadwal_(jadwalId);
-      const totalPeserta = peserta.length;
-
-      if (totalPeserta === 0) {
-        return showCustomWarning("Info", "Belum ada peserta aktif pada jadwal ini.");
+      for (let i = 1; i <= totalKuota; i++) {
+        teks += `${i}. ${peserta[i - 1] ? peserta[i - 1].nama : '-'}\n`;
       }
 
-      document.getElementById('batalAccMassalJadwalId').value = jadwalId;
-      document.getElementById('batalAccMassalJadwalLabel').innerText = `${j ? j.infoRaw : jadwalId} (${jadwalId})`;
-      document.getElementById('batalAccMassalInfoKuota').innerText = `Jumlah peserta aktif saat ini: 1 s/d ${totalPeserta}`;
-      document.getElementById('inputBatalAccDariNo').value = 1;
-      document.getElementById('inputBatalAccSampaiNo').value = totalPeserta;
-      document.getElementById('chkResetTagihanHtm').checked = true;
-      document.getElementById('chkBatalkanVoucherMassal').checked = false;
-      document.getElementById('modalBatalAccMassal').classList.remove('hidden');
+      navigator.clipboard.writeText(teks).then(() => showCustomWarning("Berhasil", "Rekap WA berhasil disalin ke clipboard!"));
     }
 
-    function tutupModalBatalAccMassal() {
-      document.getElementById('modalBatalAccMassal').classList.add('hidden');
+    function bukaModalTambahVoucher() {
+      document.getElementById('addKodeVoucher').value = '';
+      document.getElementById('addTipeVoucher').value = 'nominal';
+      document.getElementById('addNilaiVoucher').value = '';
+      document.getElementById('addMulaiVoucher').value = '';
+      document.getElementById('addExpiredVoucher').value = '';
+      document.getElementById('addKuotaVoucher').value = '0';
+      document.getElementById('addPenerimaVoucher').value = '';
+      document.getElementById('modalTambahVoucher').classList.remove('hidden');
     }
 
-    function setRentangSemuaBatalAccMassal() {
-      const jadwalId = document.getElementById('batalAccMassalJadwalId').value;
-      const totalPeserta = getPesertaAktifJadwal_(jadwalId).length;
-      if (totalPeserta > 0) {
-        document.getElementById('inputBatalAccDariNo').value = 1;
-        document.getElementById('inputBatalAccSampaiNo').value = totalPeserta;
-      }
-    }
+    function tutupModalTambahVoucher() { document.getElementById('modalTambahVoucher').classList.add('hidden'); }
 
-    async function eksekusiBatalAccMassal(btn) {
-      const jadwalId = document.getElementById('batalAccMassalJadwalId').value;
-      const dariNo = parseInt(document.getElementById('inputBatalAccDariNo').value, 10);
-      const sampaiNo = parseInt(document.getElementById('inputBatalAccSampaiNo').value, 10);
-      const resetKeHtm = document.getElementById('chkResetTagihanHtm').checked;
-      const batalVoucher = document.getElementById('chkBatalkanVoucherMassal').checked;
+    async function simpanVoucherBaru(btn) {
+      const kode = bersihkanKodeVoucher_(document.getElementById('addKodeVoucher').value);
+      const tipe = document.getElementById('addTipeVoucher').value;
+      const nilai = parseInt(document.getElementById('addNilaiVoucher').value || 0, 10);
+      const mulai = document.getElementById('addMulaiVoucher').value;
+      const kadaluwarsa = document.getElementById('addExpiredVoucher').value;
+      const kuota = parseInt(document.getElementById('addKuotaVoucher').value || 0, 10);
+      const penerima = document.getElementById('addPenerimaVoucher').value.trim();
       const role = localStorage.getItem('tepak_admin_role') || 'superadmin';
 
-      const j = (cachedDataAdmin.jadwal || []).find(item => String(item.id) === String(jadwalId));
-      const htmNormal = parseInt(j?.htm || 0, 10);
-      const peserta = getPesertaAktifJadwal_(jadwalId);
-
-      if (peserta.length === 0) {
-        return showCustomWarning("Info", "Tidak ada peserta aktif di jadwal ini.");
-      }
-      if (!dariNo || !sampaiNo || dariNo < 1 || sampaiNo < 1) {
-        return showCustomWarning("Validasi", "Nomor urut awal dan akhir harus lebih besar dari 0!");
-      }
-      if (dariNo > sampaiNo) {
-        return showCustomWarning("Validasi", "Nomor 'Dari No.' tidak boleh lebih besar dari 'Sampai No.'!");
-      }
-      if (sampaiNo > peserta.length) {
-        return showCustomWarning("Validasi", `Nomor 'Sampai No.' melebihi jumlah peserta aktif (${peserta.length} peserta).`);
-      }
-
-      const targetSlice = peserta.slice(dariNo - 1, sampaiNo).filter(p => {
-        const statusStr = String(p.status || '');
-        const hasVoucher = Boolean(bersihkanKodeVoucher_(p.voucher));
-        return statusStr.includes('Lunas') || (batalVoucher && hasVoucher);
-      });
-
-      if (targetSlice.length === 0) {
-        return showCustomWarning("Info", `Tidak ada peserta berstatus Lunas pada nomor ${dariNo} s/d ${sampaiNo}.`);
-      }
+      if (!kode || !nilai) return showCustomWarning("Validasi", "Kode voucher dan nilai diskon wajib diisi!");
 
       const oldText = btn.innerText;
-      btn.disabled = true;
-
-      let sukses = 0;
-      const gagalList = [];
-
-      try {
-        for (let i = 0; i < targetSlice.length; i++) {
-          const p = targetSlice[i];
-          btn.innerText = `Batal ${i + 1}/${targetSlice.length}...`;
-
-          const kodeVoucherPeserta = bersihkanKodeVoucher_(p.voucher);
-          const tagihanTarget = resetKeHtm ? htmNormal : parseInt(p.tagihan || 0, 10);
-          const statusTarget = 'Menunggu Konfirmasi 🟡';
-
-          try {
-            if (batalVoucher && kodeVoucherPeserta) {
-              const resV = await fetch(GAS_URL, {
-                method: 'POST',
-                body: JSON.stringify({
-                  action: 'batalkan_voucher_peserta',
-                  role: role,
-                  rowIndex: parseInt(p.rowIndex, 10),
-                  kodeVoucher: kodeVoucherPeserta,
-                  tagihanBaru: tagihanTarget
-                })
-              });
-              const jsonV = await resV.json();
-              if (jsonV.status !== 'success') {
-                throw new Error(jsonV.message || 'Gagal membatalkan voucher');
-              }
-            }
-
-            const res = await fetch(GAS_URL, {
-              method: 'POST',
-              body: JSON.stringify({
-                action: 'update_tagihan',
-                role: role,
-                rowIndex: parseInt(p.rowIndex, 10),
-                namaBaru: String(p.nama || '').trim(),
-                tagihanBaru: tagihanTarget,
-                statusBaru: statusTarget,
-                voucher: (batalVoucher && kodeVoucherPeserta) ? '' : kodeVoucherPeserta
-              })
-            });
-            const json = await res.json();
-            if (json.status === 'success') {
-              sukses++;
-            } else {
-              gagalList.push(`${p.nama}: ${json.message || 'Gagal'}`);
-            }
-          } catch (err) {
-            gagalList.push(`${p.nama}: ${err.message}`);
-          }
-        }
-
-        tutupModalBatalAccMassal();
-        await loadDataAdmin();
-
-        if (gagalList.length === 0) {
-          showCustomWarning(
-            "Berhasil",
-            `ACC untuk ${sukses} peserta (no. ${dariNo}–${sampaiNo}) berhasil dibatalkan dan status diubah menjadi Menunggu Konfirmasi 🟡.`
-          );
-        } else {
-          showCustomWarning(
-            "Selesai Sebagian",
-            `Berhasil membatalkan ACC ${sukses} peserta, gagal ${gagalList.length}:\n• ${gagalList.join('\n• ')}`
-          );
-        }
-      } finally {
-        btn.innerText = oldText;
-        btn.disabled = false;
-      }
-    }
-
-    function bukaModalHapusMassal(jadwalId) {
-      const j = (cachedDataAdmin.jadwal || []).find(item => String(item.id) === String(jadwalId));
-      const peserta = getPesertaAktifJadwal_(jadwalId);
-      const totalPeserta = peserta.length;
-
-      if (totalPeserta === 0) {
-        return showCustomWarning("Info", "Belum ada peserta aktif pada jadwal ini.");
-      }
-
-      document.getElementById('hapusMassalJadwalId').value = jadwalId;
-      document.getElementById('hapusMassalJadwalLabel').innerText = `${j ? j.infoRaw : jadwalId} (${jadwalId})`;
-      document.getElementById('hapusMassalInfoKuota').innerText = `Jumlah peserta aktif saat ini: 1 s/d ${totalPeserta}`;
-      document.getElementById('inputHapusDariNo').value = 1;
-      document.getElementById('inputHapusSampaiNo').value = totalPeserta;
-      document.getElementById('chkKembalikanKuotaVoucherHapus').checked = true;
-      document.getElementById('modalHapusMassal').classList.remove('hidden');
-    }
-
-    function tutupModalHapusMassal() {
-      document.getElementById('modalHapusMassal').classList.add('hidden');
-    }
-
-    function setRentangSemuaHapusMassal() {
-      const jadwalId = document.getElementById('hapusMassalJadwalId').value;
-      const totalPeserta = getPesertaAktifJadwal_(jadwalId).length;
-      if (totalPeserta > 0) {
-        document.getElementById('inputHapusDariNo').value = 1;
-        document.getElementById('inputHapusSampaiNo').value = totalPeserta;
-      }
-    }
-
-    async function eksekusiHapusMassal(btn) {
-      const jadwalId = document.getElementById('hapusMassalJadwalId').value;
-      const dariNo = parseInt(document.getElementById('inputHapusDariNo').value, 10);
-      const sampaiNo = parseInt(document.getElementById('inputHapusSampaiNo').value, 10);
-      const kembalikanKuotaVoucher = document.getElementById('chkKembalikanKuotaVoucherHapus').checked;
-      const role = localStorage.getItem('tepak_admin_role') || 'superadmin';
-
-      const peserta = getPesertaAktifJadwal_(jadwalId);
-      if (peserta.length === 0) {
-        return showCustomWarning("Info", "Tidak ada peserta aktif di jadwal ini.");
-      }
-      if (!dariNo || !sampaiNo || dariNo < 1 || sampaiNo < 1) {
-        return showCustomWarning("Validasi", "Nomor urut awal dan akhir harus lebih besar dari 0!");
-      }
-      if (dariNo > sampaiNo) {
-        return showCustomWarning("Validasi", "Nomor 'Dari No.' tidak boleh lebih besar dari 'Sampai No.'!");
-      }
-      if (sampaiNo > peserta.length) {
-        return showCustomWarning("Validasi", `Nomor 'Sampai No.' melebihi jumlah peserta aktif (${peserta.length} peserta).`);
-      }
-
-      const targetSlice = peserta.slice(dariNo - 1, sampaiNo);
-      const oldText = btn.innerText;
-      btn.disabled = true;
-
-      let sukses = 0;
-      const gagalList = [];
-
-      try {
-        for (let i = 0; i < targetSlice.length; i++) {
-          const p = targetSlice[i];
-          btn.innerText = `Hapus ${i + 1}/${targetSlice.length}...`;
-
-          try {
-            const kodeVoucher = bersihkanKodeVoucher_(p.voucher);
-
-            if (kembalikanKuotaVoucher && kodeVoucher) {
-              const resV = await fetch(GAS_URL, {
-                method: 'POST',
-                body: JSON.stringify({
-                  action: 'batalkan_voucher_peserta',
-                  role: role,
-                  rowIndex: parseInt(p.rowIndex, 10),
-                  kodeVoucher: kodeVoucher
-                })
-              });
-              const jsonV = await resV.json();
-              if (jsonV.status !== 'success') {
-                throw new Error(jsonV.message || 'Gagal mengembalikan kuota voucher');
-              }
-            }
-
-            const res = await fetch(GAS_URL, {
-              method: 'POST',
-              body: JSON.stringify({
-                action: 'delete_row',
-                rowIndex: parseInt(p.rowIndex, 10)
-              })
-            });
-            const json = await res.json();
-            if (json.status === 'success') {
-              sukses++;
-            } else {
-              gagalList.push(`${p.nama}: ${json.message || 'Gagal'}`);
-            }
-          } catch (err) {
-            gagalList.push(`${p.nama}: ${err.message}`);
-          }
-        }
-
-        tutupModalHapusMassal();
-        await loadDataAdmin();
-
-        if (gagalList.length === 0) {
-          showCustomWarning(
-            "Berhasil",
-            `${sukses} peserta (no. ${dariNo}–${sampaiNo}) berhasil dihapus dari jadwal ini.`
-          );
-        } else {
-          showCustomWarning(
-            "Selesai Sebagian",
-            `Berhasil menghapus ${sukses} peserta, gagal ${gagalList.length}:\n• ${gagalList.join('\n• ')}`
-          );
-        }
-      } finally {
-        btn.innerText = oldText;
-        btn.disabled = false;
-      }
-    }
-
-    function bukaModalAcc(rowIndex, nama) {
-      document.getElementById('accRowIndexInput').value = rowIndex;
-      document.getElementById('accNamaPesertaLabel').innerText = `Peserta: ${nama}`;
-      document.getElementById('inputAccVoucher').value = '';
-      document.getElementById('modalAccPembayaran').classList.remove('hidden');
-    }
-
-    function tutupModalAcc() {
-      document.getElementById('modalAccPembayaran').classList.add('hidden');
-    }
-
-    async function eksekusiAccPemain(btn) {
-      const rowIndex = document.getElementById('accRowIndexInput').value;
-      const voucher = bersihkanKodeVoucher_(document.getElementById('inputAccVoucher').value);
-      const role = localStorage.getItem('tepak_admin_role') || 'superadmin';
-
-      const oldText = btn.innerText;
-      btn.innerText = 'Memproses...';
+      btn.innerText = 'Menyimpan...';
       btn.disabled = true;
 
       try {
-        const response = await fetch(GAS_URL, {
-          method: 'POST',
-          body: JSON.stringify({ action: 'update_status', role: role, rowIndex: parseInt(rowIndex), voucher: voucher })
-        });
-        const result = await response.json();
-
-        if (result.status === 'success') {
-          tutupModalAcc();
+        const json = await postGasAdmin_({ action: 'add_voucher', role, kode, tipe, nilai, mulai, kadaluwarsa, kuota, penerima });
+        if (json.status === 'success') {
+          tutupModalTambahVoucher();
           await loadDataAdmin();
-          showCustomWarning("Berhasil", "Pembayaran peserta berhasil di-ACC dan e-ticket terkirim!");
+          showCustomWarning("Berhasil", "Voucher baru berhasil dibuat!");
         } else {
-          throw new Error(result.message || 'Gagal memproses ACC.');
+          throw new Error(json.message || 'Gagal membuat voucher.');
         }
       } catch (err) {
         showCustomWarning("Gagal", err.message);
@@ -2460,306 +2581,63 @@
       }
     }
 
-    function bukaModalEditNominal(rowIndex) {
-      const p = (cachedDataAdmin.pemain || []).find(item => Number(item.rowIndex) === Number(rowIndex));
-      const namaAwal = p ? String(p.nama || '') : '';
-      const tagihanAwal = p ? parseInt(p.tagihan || 0) : 0;
-      const voucherSudahAda = p && p.voucher ? bersihkanKodeVoucher_(p.voucher) : '';
-
-      document.getElementById('editRowIndexInput').value = rowIndex;
-      document.getElementById('editNamaPesertaLabel').innerText = `Peserta: ${namaAwal || '-'}`;
-      document.getElementById('inputNamaBaru').value = namaAwal;
-      document.getElementById('inputNominalBaru').value = tagihanAwal;
-
-      const inputVoucher = document.getElementById('inputVoucherBaru');
-      const badgeVoucher = document.getElementById('badgeStatusVoucherEdit');
-      const helperVoucher = document.getElementById('helperVoucherEdit');
-      const hiddenVoucherTerkunci = document.getElementById('editVoucherTerkunciInput');
-      const boxBatalkanVoucher = document.getElementById('boxBatalkanVoucher');
-
-      if (voucherSudahAda) {
-        hiddenVoucherTerkunci.value = voucherSudahAda;
-        inputVoucher.value = voucherSudahAda;
-        inputVoucher.disabled = true;
-        badgeVoucher.classList.remove('hidden');
-        badgeVoucher.innerText = '🎟️ Pakai Voucher';
-        helperVoucher.innerText = `Peserta memakai voucher "${voucherSudahAda}". Klik tombol di bawah untuk membatalkannya.`;
-        boxBatalkanVoucher.classList.remove('hidden');
-      } else {
-        hiddenVoucherTerkunci.value = '';
-        inputVoucher.value = '';
-        inputVoucher.disabled = false;
-        badgeVoucher.classList.add('hidden');
-        helperVoucher.innerText = 'Peserta tidak memakai voucher. Isi jika ingin mencatat voucher.';
-        boxBatalkanVoucher.classList.add('hidden');
-      }
-
-      document.getElementById('modalEditNominal').classList.remove('hidden');
-    }
-
-    function tutupModalEditNominal() {
-      document.getElementById('modalEditNominal').classList.add('hidden');
-    }
-
-    async function batalkanVoucherPeserta(btn) {
-      const rowIndex = parseInt(document.getElementById('editRowIndexInput').value, 10);
-      const kodeLama = bersihkanKodeVoucher_(document.getElementById('editVoucherTerkunciInput').value);
-      const namaPeserta = document.getElementById('inputNamaBaru').value.trim();
-      const role = localStorage.getItem('tepak_admin_role') || 'superadmin';
-
-      const p = (cachedDataAdmin.pemain || []).find(item => Number(item.rowIndex) === rowIndex);
-      const j = p ? (cachedDataAdmin.jadwal || []).find(jd => String(jd.id) === String(p.jadwalId)) : null;
-      const htmNormal = j ? parseInt(j.htm || 0, 10) : parseInt(document.getElementById('inputNominalBaru').value || 0, 10);
-
-      showConfirmModal(
-        "Batalkan Voucher",
-        `Batalkan voucher "${kodeLama}" untuk ${namaPeserta} dan kembalikan tagihan ke HTM normal (${formatRp.format(htmNormal)})?`,
-        "Ya, Batalkan",
-        "bg-rose-600 hover:bg-rose-700",
-        async () => {
-          const oldText = btn.innerText;
-          btn.innerText = 'Membatalkan...';
-          btn.disabled = true;
-          try {
-            const res = await fetch(GAS_URL, {
-              method: 'POST',
-              body: JSON.stringify({
-                action: 'batalkan_voucher_peserta',
-                role: role,
-                rowIndex: rowIndex,
-                kodeVoucher: kodeLama,
-                tagihanBaru: htmNormal
-              })
-            });
-            const json = await res.json();
-            if (json.status === 'success') {
-              tutupModalEditNominal();
-              await loadDataAdmin();
-              showCustomWarning("Berhasil", `Voucher "${kodeLama}" berhasil dibatalkan.`);
-            } else {
-              throw new Error(json.message || 'Gagal membatalkan voucher.');
-            }
-          } catch (err) {
-            showCustomWarning("Gagal", err.message);
-          } finally {
-            btn.innerText = oldText;
-            btn.disabled = false;
-          }
-        }
-      );
-    }
-
-    async function simpanNominalBaru(btn) {
-      const rowIndex = document.getElementById('editRowIndexInput').value;
-      const namaBaru = document.getElementById('inputNamaBaru').value.trim().replace(/\s+/g, ' ');
-      const nominalBaru = document.getElementById('inputNominalBaru').value.trim();
-      const voucherTerkunci = bersihkanKodeVoucher_(document.getElementById('editVoucherTerkunciInput').value);
-      const voucherBaru = voucherTerkunci || bersihkanKodeVoucher_(document.getElementById('inputVoucherBaru').value);
-      const role = localStorage.getItem('tepak_admin_role') || 'superadmin';
-
-      if (!namaBaru) return showCustomWarning("Validasi", "Nama peserta wajib diisi!");
-      if (!nominalBaru || isNaN(nominalBaru)) return showCustomWarning("Validasi", "Masukkan nominal angka tagihan yang valid!");
-
-      const oldText = btn.innerText;
-      btn.innerText = 'Menyimpan...';
-      btn.disabled = true;
-
-      try {
-        const response = await fetch(GAS_URL, {
-          method: 'POST',
-          body: JSON.stringify({
-            action: 'update_tagihan',
-            role: role,
-            rowIndex: parseInt(rowIndex),
-            namaBaru: namaBaru,
-            tagihanBaru: parseInt(nominalBaru),
-            voucher: voucherBaru
-          })
-        });
-        const result = await response.json();
-        if (result.status === 'success') {
-          tutupModalEditNominal();
-          await loadDataAdmin();
-          showCustomWarning("Berhasil", "Nama, tagihan, dan catatan voucher berhasil diperbarui!");
-        } else { throw new Error(result.message || 'Gagal memperbarui data.'); }
-      } catch (err) { showCustomWarning("Gagal", err.message); }
-      finally { btn.innerText = oldText; btn.disabled = false; }
-    }
-
-    function bukaModalKirimVoucher(kode, kadaluwarsa) {
-      document.getElementById('labelKodeVoucher').innerText = kode;
-      document.getElementById('labelKadaluwarsa').innerText = kadaluwarsa;
-      document.getElementById('inputKodeTarget').value = kode;
-      document.getElementById('inputExpiredTarget').value = kadaluwarsa;
-      document.getElementById('inputListPenerima').value = '';
-      document.getElementById('counterPenerima').innerText = '0 penerima';
-      document.getElementById('modalKirimVoucher').classList.remove('hidden');
-    }
-    function tutupModalKirimVoucher() { document.getElementById('modalKirimVoucher').classList.add('hidden'); }
-    function bukaModalTambahVoucher() {
-      document.getElementById('addKodeVoucher').value = '';
-      document.getElementById('addNilaiVoucher').value = '';
-      document.getElementById('addMulaiVoucher').value = '';
-      document.getElementById('addKuotaVoucher').value = '0';
-      document.getElementById('addExpiredVoucher').value = '';
-      document.getElementById('addPenerimaVoucher').value = '';
-      document.getElementById('modalTambahVoucher').classList.remove('hidden');
-    }
-    function tutupModalTambahVoucher() { document.getElementById('modalTambahVoucher').classList.add('hidden'); }
-
-    function updateCounterPenerima() {
-      const rawText = document.getElementById('inputListPenerima').value.trim();
-      if (!rawText) {
-        document.getElementById('counterPenerima').innerText = '0 penerima';
-        return;
-      }
-      let validCount = 0;
-      rawText.split('\n').forEach(line => {
-        const parts = line.split(',');
-        if (parts.length >= 2 && parts[0].trim() && parts[1].includes('@')) validCount++;
-      });
-      document.getElementById('counterPenerima').innerText = `${validCount} penerima valid`;
-    }
-
-    async function prosesKirimVoucherBulk(btn) {
-      const kode = document.getElementById('inputKodeTarget').value;
-      const kadaluwarsa = document.getElementById('inputExpiredTarget').value;
-      const rawText = document.getElementById('inputListPenerima').value.trim();
-      const role = localStorage.getItem('tepak_admin_role') || 'superadmin';
-      if (!rawText) return showCustomWarning("Validasi", "Masukkan minimal satu nama dan email penerima!");
-
-      let listPenerima = [];
-      rawText.split('\n').forEach(line => {
-        let parts = line.split(',');
-        if (parts.length >= 2) listPenerima.push({ nama: parts[0].trim(), email: parts[1].trim() });
-      });
-
-      if (listPenerima.length === 0) return showCustomWarning("Format Salah", "Gunakan format: Nama, email@domain.com");
-
-      const oldText = btn.innerText;
-      btn.innerText = `Mengirim...`;
-      btn.disabled = true;
-
-      try {
-        const res = await fetch(GAS_URL, {
-          method: 'POST',
-          body: JSON.stringify({ action: 'kirim_voucher_bulk', role: role, kodeVoucher: kode, kadaluwarsa: kadaluwarsa, listPenerima: listPenerima })
-        });
-        const json = await res.json();
-        if (json.status === 'success') {
-          tutupModalKirimVoucher();
-          await loadDataAdmin();
-          showCustomWarning("Berhasil", json.message || "Voucher berhasil dikirim!");
-        } else { throw new Error(json.message); }
-      } catch (err) { showCustomWarning("Error", err.message); }
-      finally { btn.innerText = oldText; btn.disabled = false; }
-    }
-
-    async function simpanVoucherBaru(btn) {
-      const kode = bersihkanKodeVoucher_(document.getElementById('addKodeVoucher').value);
-      const tipe = document.getElementById('addTipeVoucher').value;
-      const nilai = document.getElementById('addNilaiVoucher').value;
-      const tanggalMulai = document.getElementById('addMulaiVoucher').value;
-      const tanggalSelesai = document.getElementById('addExpiredVoucher').value;
-      const kuota = document.getElementById('addKuotaVoucher').value;
-      const penerima = document.getElementById('addPenerimaVoucher').value.trim();
-      const role = localStorage.getItem('tepak_admin_role') || 'superadmin';
-
-      if (!kode || !nilai) return showCustomWarning("Validasi", "Kode dan Nilai Diskon wajib diisi!");
-      if (tanggalMulai && tanggalSelesai && tanggalSelesai < tanggalMulai) {
-        return showCustomWarning("Validasi", "Tanggal selesai tidak boleh lebih awal dari tanggal mulai!");
-      }
-
-      const oldText = btn.innerText;
-      btn.innerText = 'Menyimpan...';
-      btn.disabled = true;
-
-      try {
-        const res = await fetch(GAS_URL, {
-          method: 'POST',
-          body: JSON.stringify({
-            action: 'add_voucher',
-            role: role,
-            kode,
-            tipe,
-            nilai,
-            tanggalMulai,
-            tanggalSelesai,
-            kadaluwarsa: tanggalSelesai,
-            kuota,
-            penerima
-          })
-        });
-        const json = await res.json();
-        if (json.status === 'success') {
-          tutupModalTambahVoucher();
-          await loadDataAdmin();
-          showCustomWarning("Berhasil", "Voucher berhasil dibuat!");
-        } else { throw new Error(json.message || 'Gagal membuat voucher.'); }
-      } catch (err) { showCustomWarning("Gagal", err.message); }
-      finally { btn.innerText = oldText; btn.disabled = false; }
-    }
-
     async function hapusVoucherAdmin(kode) {
       const role = localStorage.getItem('tepak_admin_role') || 'superadmin';
       const kodeBersih = bersihkanKodeVoucher_(kode);
-      showConfirmModal("Hapus Voucher", `Yakin ingin menghapus voucher "${kodeBersih}"?`, "Ya, Hapus", "bg-rose-600 hover:bg-rose-700", async () => {
-        await fetch(GAS_URL, { method: 'POST', body: JSON.stringify({ action: 'delete_voucher', role: role, kode: kodeBersih }) });
-        loadDataAdmin();
+      showConfirmModal("Hapus Voucher", `Hapus voucher "${kodeBersih}" secara permanen?`, "Ya, Hapus", "bg-rose-600 hover:bg-rose-700", async () => {
+        await postGasAdmin_({ action: 'delete_voucher', role, kode: kodeBersih });
+        await loadDataAdmin();
       });
     }
 
-    async function hapusPemain(rowIndex) {
-      showConfirmModal("Hapus Peserta", "Yakin ingin menghapus peserta ini?", "Ya, Hapus", "bg-rose-600 hover:bg-rose-700", async () => {
-        await fetch(GAS_URL, { method: 'POST', body: JSON.stringify({ action: 'delete_row', rowIndex: rowIndex }) });
-        loadDataAdmin();
-      });
+    function bukaModalKirimVoucher(kode, kadaluwarsa) {
+      document.getElementById('inputKodeTarget').value = bersihkanKodeVoucher_(kode);
+      document.getElementById('inputExpiredTarget').value = kadaluwarsa;
+      document.getElementById('labelKodeVoucher').innerText = bersihkanKodeVoucher_(kode);
+      document.getElementById('labelKadaluwarsa').innerText = kadaluwarsa;
+      document.getElementById('inputListPenerima').value = '';
+      updateCounterPenerima();
+      document.getElementById('modalKirimVoucher').classList.remove('hidden');
     }
 
-    function copyListKeWA(jadwalId) {
-      const jadwalItem = (cachedDataAdmin.jadwal || []).find(j => String(j.id) === String(jadwalId));
-      if (!jadwalItem) return showCustomWarning("Error", "Data jadwal tidak ditemukan.");
+    function tutupModalKirimVoucher() { document.getElementById('modalKirimVoucher').classList.add('hidden'); }
 
-      const pesertaJadwal = (cachedDataAdmin.pemain || []).filter(p => String(p.jadwalId) === String(jadwalId) && isPesertaAktif_(p));
-      const totalKuota = parseInt(jadwalItem.kuota) || 12;
-
-      let displayTgl = jadwalItem.tanggal || '-';
-      try {
-        if (jadwalItem.tanggal) {
-          displayTgl = new Date(jadwalItem.tanggal).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-        }
-      } catch (e) { }
-
-      let teksWA = `🏸 *PESERTA MABAR Tepak Friendly* 🏸\n`;
-      teksWA += `📍 *${jadwalItem.infoRaw}* | 🗓️ *${displayTgl}*\n`;
-      if (jadwalItem.jam) {
-        teksWA += `⏰ Jam: ${formatJam(jadwalItem.jam)}\n`;
-      }
-      if (jadwalItem.htm !== undefined && jadwalItem.htm !== '') {
-        teksWA += `💰 HTM: Rp ${parseInt(jadwalItem.htm).toLocaleString('id-ID')}\n`;
-      }
-      teksWA += `👥 Slot Terisi: ${pesertaJadwal.length}/${totalKuota}\n\n`;
-
-      for (let i = 1; i <= totalKuota; i++) {
-        if (pesertaJadwal[i - 1]) {
-          teksWA += `${i}. ${pesertaJadwal[i - 1].nama}\n`;
-        } else {
-          teksWA += `${i}. -\n`;
-        }
-      }
-
-      const linkPendaftaran = `https://tepakfriendly.web.id/?jadwal=${jadwalId}`;
-      teksWA += `\nYuk amankan slotnya!\nKlik link di bawah untuk langsung mendaftar:\n${linkPendaftaran}`;
-
-      navigator.clipboard.writeText(teksWA).then(() => {
-        showCustomWarning("Berhasil", "Format rekap WA lengkap berhasil disalin ke clipboard!");
-      });
+    function updateCounterPenerima() {
+      const lines = document.getElementById('inputListPenerima').value.split('\n').filter(l => l.trim().includes(','));
+      document.getElementById('counterPenerima').innerText = `${lines.length} penerima`;
     }
 
-    async function toggleStatusJadwal(jadwalId, statusBaru, btn) {
+    async function prosesKirimVoucherBulk(btn) {
+      const kode = bersihkanKodeVoucher_(document.getElementById('inputKodeTarget').value);
+      const kadaluwarsa = document.getElementById('inputExpiredTarget').value;
+      const lines = document.getElementById('inputListPenerima').value.split('\n').filter(l => l.trim() !== '');
       const role = localStorage.getItem('tepak_admin_role') || 'superadmin';
-      await fetch(GAS_URL, { method: 'POST', body: JSON.stringify({ action: 'toggle_status_jadwal', role, jadwalId, statusBaru }) });
-      loadDataAdmin();
+
+      const daftarPenerima = lines.map(line => {
+        const parts = line.split(',');
+        return { nama: (parts[0] || '').trim(), email: (parts[1] || '').trim() };
+      }).filter(p => p.nama && p.email);
+
+      if (daftarPenerima.length === 0) return showCustomWarning("Validasi", "Format penerima tidak valid. Gunakan: Nama, Email");
+
+      const oldText = btn.innerText;
+      btn.innerText = 'Mengirim...';
+      btn.disabled = true;
+
+      try {
+        const json = await postGasAdmin_({ action: 'send_voucher_bulk', role, kode, kadaluwarsa, daftarPenerima });
+        if (json.status === 'success') {
+          tutupModalKirimVoucher();
+          showCustomWarning("Berhasil", `Voucher berhasil dikirim ke ${daftarPenerima.length} penerima!`);
+        } else {
+          throw new Error(json.message || 'Gagal mengirim voucher.');
+        }
+      } catch (err) {
+        showCustomWarning("Gagal", err.message);
+      } finally {
+        btn.innerText = oldText;
+        btn.disabled = false;
+      }
     }
   </script>
 </body>

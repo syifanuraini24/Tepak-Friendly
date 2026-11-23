@@ -462,8 +462,10 @@ ${listPemainHtml}
                 email: email,
                 jadwalId: jadwalDipilihGlobal.id,
                 jadwalInfo: jadwalDipilihGlobal.info,
-                htm: jadwalDipilihGlobal.htm,
-                rowIndex: null
+                htm: htmPerOrang,
+                kodeUnik: 0,
+                rowIndex: null,
+                rowIndices: []
             };
 
             const btn = document.getElementById('btnKirimDaftar');
@@ -481,28 +483,43 @@ ${listPemainHtml}
                         email: email,
                         jadwalId: jadwalDipilihGlobal.id,
                         jadwalInfo: jadwalDipilihGlobal.info,
-                        htm: jadwalDipilihGlobal.htm
+                        htm: htmPerOrang
                     })
                 });
 
                 const result = await response.json();
-                if (result && (result.rowIndex || result.row_index)) {
-                    pendaftaranAktifGlobal.rowIndex = parseInt(result.rowIndex || result.row_index, 10);
+                if (!result || result.status !== 'success') {
+                    throw new Error(result?.message || 'Pendaftaran ditolak server.');
                 }
+
+                if (Array.isArray(result.rowIndices)) {
+                    pendaftaranAktifGlobal.rowIndices = result.rowIndices;
+                    pendaftaranAktifGlobal.rowIndex = result.rowIndices[0] || null;
+                } else if (result.rowIndex || result.row_index) {
+                    const rIdx = parseInt(result.rowIndex || result.row_index, 10);
+                    pendaftaranAktifGlobal.rowIndex = rIdx;
+                    pendaftaranAktifGlobal.rowIndices = [rIdx];
+                }
+
+                rawTotalTagihanVal = parseInt(result.totalTagihan ?? htmDasarVoucher, 10) || 0;
+                pendaftaranAktifGlobal.kodeUnik = result.kodeUnik !== undefined
+                    ? parseInt(result.kodeUnik, 10)
+                    : Math.max(0, rawTotalTagihanVal - htmDasarVoucher);
+
                 tutupModalDaftar();
 
                 try {
                     if (typeof kirimTelegram === 'function') {
-                        await kirimTelegram(namaBersih, jadwalDipilihGlobal.info, (result ? result.totalTagihan : 0));
+                        await kirimTelegram(namaBersih, jadwalDipilihGlobal.info, rawTotalTagihanVal);
                     }
                 } catch (errTelegram) {
                     console.warn("Telegram warning:", errTelegram);
                 }
 
-                rawTotalTagihanVal = parseInt(result.totalTagihan ?? htmDasarVoucher, 10) || 0;
-
                 document.getElementById('inputVoucher').value = '';
                 document.getElementById('notifVoucher').innerText = '';
+                document.getElementById('inputVoucher').disabled = false;
+                document.getElementById('btnPakaiVoucher').disabled = false;
 
                 document.getElementById('invJudwalMabar').innerText = jadwalDipilihGlobal.info;
                 document.getElementById('invTotalTagihan').innerText = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(rawTotalTagihanVal);
@@ -510,26 +527,27 @@ ${listPemainHtml}
 
             } catch (e) {
                 console.error("Error kirimDaftarMabar:", e);
-                showCustomMsg("Error", "Gagal mendaftar mabar.");
+                showCustomMsg("Error", e.message || "Gagal mendaftar mabar.");
             } finally {
                 btn.innerText = oldText;
                 btn.disabled = false;
             }
         }
 
-        async function sinkronVoucherKeBackend_(kodeVoucher, tagihanBaru, diskon) {
+        async function sinkronVoucherKeBackend_(kodeVoucher) {
             const payload = {
                 action: 'apply_voucher',
                 nama: pendaftaranAktifGlobal?.nama || '',
                 email: pendaftaranAktifGlobal?.email || '',
                 jadwalId: pendaftaranAktifGlobal?.jadwalId || jadwalDipilihGlobal?.id || '',
                 jadwalInfo: pendaftaranAktifGlobal?.jadwalInfo || jadwalDipilihGlobal?.info || '',
+                htm: pendaftaranAktifGlobal?.htm ?? jadwalDipilihGlobal?.htm ?? 0,
+                kodeUnik: pendaftaranAktifGlobal?.kodeUnik || 0,
                 rowIndex: pendaftaranAktifGlobal?.rowIndex || null,
+                rowIndices: pendaftaranAktifGlobal?.rowIndices || [],
                 kodeVoucher: kodeVoucher,
-                voucher: kodeVoucher,
-                tagihanBaru: tagihanBaru,
-                totalTagihan: tagihanBaru,
-                diskon: diskon
+                kode: kodeVoucher,
+                voucher: kodeVoucher
             };
 
             const res = await fetch(getFreshGasUrl(), {
@@ -538,20 +556,27 @@ ${listPemainHtml}
                 body: JSON.stringify(payload)
             });
 
-            try {
-                return await res.json();
-            } catch (_) {
-                return { status: res.ok ? 'success' : 'error' };
+            const json = await res.json();
+            if (!json || json.status !== 'success') {
+                throw new Error(json?.message || 'Gagal menerapkan voucher di server.');
             }
+            return json;
         }
 
         async function terapkanVoucher() {
-            const kode = document.getElementById('inputVoucher').value.trim().toUpperCase();
+            const inputEl = document.getElementById('inputVoucher');
+            const kode = inputEl.value.trim().toUpperCase();
             const notif = document.getElementById('notifVoucher');
             const btnPakai = document.getElementById('btnPakaiVoucher');
 
             if (!kode) {
                 notif.innerText = "⚠️ Masukkan kode voucher.";
+                notif.className = "text-[10px] mt-1 font-medium text-amber-600";
+                return;
+            }
+
+            if (kodeVoucherTerpakai) {
+                notif.innerText = `⚠️ Voucher ${kodeVoucherTerpakai} sudah digunakan untuk transaksi ini.`;
                 notif.className = "text-[10px] mt-1 font-medium text-amber-600";
                 return;
             }
@@ -563,50 +588,28 @@ ${listPemainHtml}
             }
 
             try {
-                const res = await fetch(getFreshGasUrl(), { cache: 'no-store' });
-                const data = await res.json();
-                const found = (data.voucherList || []).find(v => String(v.kode || '').trim().toUpperCase() === kode && String(v.status || '').toLowerCase() === 'aktif');
+                const syncRes = await sinkronVoucherKeBackend_(kode);
 
-                if (found) {
-                    const dasarHtm = Math.max(0, htmDasarVoucher || 0);
-                    const persenVal = parseFloat(found.persen ?? (String(found.tipe || '').toLowerCase() === 'persen' ? found.nilai : 0) ?? 0) || 0;
-                    const nominalVal = parseInt(found.nominal ?? (String(found.tipe || '').toLowerCase() !== 'persen' ? found.nilai : 0) ?? 0, 10) || 0;
+                kodeVoucherTerpakai = kode;
+                rawTotalTagihanVal = parseInt(syncRes.totalTagihan ?? 0, 10);
 
-                    let diskon = 0;
-                    if (persenVal > 0) {
-                        diskon = Math.round((persenVal / 100) * dasarHtm);
-                    } else if (nominalVal > 0) {
-                        diskon = nominalVal;
-                    }
+                document.getElementById('invTotalTagihan').innerText = new Intl.NumberFormat('id-ID', {
+                    style: 'currency',
+                    currency: 'IDR',
+                    minimumFractionDigits: 0
+                }).format(rawTotalTagihanVal);
 
-                    if (diskon > dasarHtm) diskon = dasarHtm;
+                const diskonTxt = syncRes.diskon ? ` (Diskon Rp ${Number(syncRes.diskon).toLocaleString('id-ID')})` : '';
+                notif.innerText = `✅ Voucher ${kodeVoucherTerpakai} berhasil!${diskonTxt}`;
+                notif.className = "text-[10px] mt-1 font-medium text-emerald-600";
 
-                    kodeVoucherTerpakai = String(found.kode || kode).trim().toUpperCase();
-                    rawTotalTagihanVal = Math.max(0, dasarHtm - diskon);
-
-                    document.getElementById('invTotalTagihan').innerText = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(rawTotalTagihanVal);
-
-                    let infoPotongan = persenVal > 0 ? `${persenVal}%` : `Rp ${nominalVal.toLocaleString('id-ID')}`;
-
-                    try {
-                        await sinkronVoucherKeBackend_(kodeVoucherTerpakai, rawTotalTagihanVal, diskon);
-                        notif.innerText = `✅ Voucher ${kodeVoucherTerpakai} berhasil! Diskon ${infoPotongan} & tersimpan ke sistem.`;
-                        notif.className = "text-[10px] mt-1 font-medium text-emerald-600";
-                    } catch (errSync) {
-                        console.warn("Gagal sinkron voucher ke backend:", errSync);
-                        notif.innerText = `✅ Voucher ${kodeVoucherTerpakai} terpotong di layar (${infoPotongan}), tetapi gagal tersimpan ke sistem.`;
-                        notif.className = "text-[10px] mt-1 font-medium text-amber-600";
-                    }
-                } else {
-                    kodeVoucherTerpakai = '';
-                    notif.innerText = "❌ Kode voucher tidak valid / kedaluwarsa.";
-                    notif.className = "text-[10px] mt-1 font-medium text-rose-600";
-                }
+                inputEl.disabled = true;
+                if (btnPakai) btnPakai.disabled = true;
             } catch (e) {
-                console.error("Gagal cek voucher:", e);
-                notif.innerText = "❌ Gagal memvalidasi voucher.";
+                console.error("Gagal terapkan voucher:", e);
+                kodeVoucherTerpakai = '';
+                notif.innerText = `❌ ${e.message || 'Kode voucher tidak valid.'}`;
                 notif.className = "text-[10px] mt-1 font-medium text-rose-600";
-            } finally {
                 if (btnPakai) {
                     btnPakai.innerText = oldBtnText;
                     btnPakai.disabled = false;
