@@ -1277,7 +1277,10 @@
 
     async function toggleStatusUserAdmin(userId, statusBaru) {
       const roleCaller = localStorage.getItem('tepak_admin_role') || 'superadmin';
-      await postGasAdmin_({ action: 'toggle_admin_user', roleCaller, userId, statusBaru });
+      const json = await postGasAdmin_({ action: 'toggle_admin_user', roleCaller, userId, statusBaru });
+      if (json && json.status !== 'success') {
+        return showCustomWarning("Gagal", json.message || "Gagal mengubah status user.");
+      }
       await loadDataAdmin();
     }
 
@@ -2336,21 +2339,38 @@
 
     async function hapusPemain(rowIndex) {
       const role = localStorage.getItem('tepak_admin_role') || 'superadmin';
+      const idxNum = parseInt(rowIndex, 10);
       showConfirmModal("Hapus Peserta", "Hapus peserta ini dari jadwal mabar?", "Ya, Hapus", "bg-rose-600 hover:bg-rose-700", async () => {
-        const json = await postGasAdmin_({ action: 'delete_pemain', role: role, rowIndex: parseInt(rowIndex, 10) });
-        if (json.status === 'success') {
-          await loadDataAdmin();
-          showCustomWarning("Berhasil", "Peserta berhasil dihapus.");
-        } else {
-          showCustomWarning("Gagal", json.message || "Gagal menghapus peserta.");
+        try {
+          const json = await postGasAdmin_({
+            action: 'delete_pemain',
+            role: role,
+            rowIndex: idxNum,
+            rowIndices: [idxNum]
+          });
+          if (json.status === 'success') {
+            await loadDataAdmin();
+            showCustomWarning("Berhasil", "Peserta berhasil dihapus.");
+          } else {
+            throw new Error(json.message || "Gagal menghapus peserta.");
+          }
+        } catch (err) {
+          showCustomWarning("Gagal", err.message || "Terjadi kesalahan saat menghapus peserta.");
         }
       });
     }
 
     async function toggleStatusJadwal(jadwalId, statusBaru) {
       const role = localStorage.getItem('tepak_admin_role') || 'superadmin';
-      await postGasAdmin_({ action: 'toggle_status_jadwal', role: role, id: jadwalId, statusBaru: statusBaru });
-      await loadDataAdmin();
+      try {
+        const json = await postGasAdmin_({ action: 'toggle_status_jadwal', role: role, id: jadwalId, statusBaru: statusBaru });
+        if (json && json.status !== 'success') {
+          throw new Error(json.message || "Gagal mengubah status jadwal.");
+        }
+        await loadDataAdmin();
+      } catch (err) {
+        showCustomWarning("Gagal", err.message);
+      }
     }
 
     function bacaFileBase64(file) {
@@ -2585,8 +2605,15 @@
       const role = localStorage.getItem('tepak_admin_role') || 'superadmin';
       const kodeBersih = bersihkanKodeVoucher_(kode);
       showConfirmModal("Hapus Voucher", `Hapus voucher "${kodeBersih}" secara permanen?`, "Ya, Hapus", "bg-rose-600 hover:bg-rose-700", async () => {
-        await postGasAdmin_({ action: 'delete_voucher', role, kode: kodeBersih });
-        await loadDataAdmin();
+        try {
+          const json = await postGasAdmin_({ action: 'delete_voucher', role, kode: kodeBersih });
+          if (json && json.status !== 'success') {
+            throw new Error(json.message || "Gagal menghapus voucher.");
+          }
+          await loadDataAdmin();
+        } catch (err) {
+          showCustomWarning("Gagal", err.message);
+        }
       });
     }
 
