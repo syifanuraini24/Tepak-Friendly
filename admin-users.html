@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="logo.png">
+    <title>Kelola Users - Tepak Friendly</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-slate-100 min-h-screen p-2.5 sm:p-4 font-sans text-slate-800 antialiased pb-12 overflow-x-hidden">
+
+    <!-- Banner Indikator Sedang Diproses -->
+    <div id="prosesIndicatorBar"
+        class="fixed top-3 left-1/2 -translate-x-1/2 z-[10000] hidden items-center gap-2 bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg border border-slate-700 max-w-[92vw]">
+        <span
+            class="inline-block w-3.5 h-3.5 border-2 border-white/30 border-t-blue-400 rounded-full animate-spin shrink-0"></span>
+        <span id="prosesIndicatorText" class="truncate">Sedang memproses...</span>
+    </div>
+
+    <div class="max-w-2xl mx-auto bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5 sm:p-5 space-y-4">
+
+        <!-- Header Kelola Users -->
+        <div class="flex justify-between items-start sm:items-center gap-2 border-b border-slate-100 pb-3.5">
+            <div class="min-w-0">
+                <h1 class="text-sm sm:text-base font-extrabold text-slate-900 truncate">👥 Panel Kelola Users Tepak
+                    Friendly</h1>
+                <p class="text-[11px] text-slate-500 leading-snug">Buat akun admin/host baru, atur status aktif &amp;
+                    reset password awal</p>
+            </div>
+            <div id="statusOnline"
+                class="hidden flex items-center gap-1 bg-emerald-50 text-emerald-700 text-[10px] sm:text-[11px] font-bold px-2.5 py-1 rounded-full border border-emerald-200 shrink-0">
+                <span>Online 🟢</span>
+            </div>
+        </div>
+
+        <!-- Bagian Login -->
+        <div id="loginSection" class="max-w-sm mx-auto space-y-3 py-6">
+            <div>
+                <label for="userIdInput" class="block text-xs font-bold text-slate-600 mb-1">User ID</label>
+                <input type="text" id="userIdInput" placeholder="Masukkan User ID Anda..."
+                    onkeydown="if(event.key==='Enter') login(document.getElementById('btnLoginSubmit'))"
+                    class="w-full p-3 border border-slate-200 rounded-xl text-xs bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div>
+                <label for="passInput" class="block text-xs font-bold text-slate-600 mb-1">Password</label>
+                <div class="relative">
+                    <input type="password" id="passInput" placeholder="Masukkan password..."
+                        onkeydown="if(event.key==='Enter') login(document.getElementById('btnLoginSubmit'))"
+                        class="w-full p-3 pr-10 border border-slate-200 rounded-xl text-xs bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <button type="button" onclick="togglePassVisibility('passInput')"
+                        class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs font-bold p-1">
+                        👁️
+                    </button>
+                </div>
+            </div>
+            <button type="button" id="btnLoginSubmit" onclick="login(this)"
+                class="w-full bg-slate-900 hover:bg-slate-800 disabled:opacity-60 text-white font-bold text-xs py-3 rounded-xl transition shadow-sm">
+                Masuk Panel Users
+            </button>
+        </div>
+
+        <!-- Panel Utama Kelola Users -->
+        <div id="adminPanel" class="hidden space-y-4">
+
+            <!-- Bar Sesi Ringkas -->
+            <div
+                class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 bg-slate-50 px-3 py-2.5 rounded-xl border border-slate-200/80">
+                <span class="text-[11px] font-bold text-slate-600 truncate" id="labelSesiUser">Sesi Aktif
+                    Superadmin</span>
+                <div class="flex flex-wrap gap-1.5">
+                    <button type="button" onclick="bukaModalGantiPass()"
+                        class="flex-1 sm:flex-initial bg-amber-50 hover:bg-amber-100 text-amber-800 text-[11px] font-bold px-2.5 py-1.5 rounded-lg border border-amber-200 transition text-center">
+                        🔑 Ganti Pass
+                    </button>
+                    <button type="button" onclick="loadDataUsers(true, this)"
+                        class="flex-1 sm:flex-initial bg-white hover:bg-slate-100 disabled:opacity-60 text-slate-700 text-[11px] font-bold px-2.5 py-1.5 rounded-lg border border-slate-200 transition shadow-2xs text-center">
+                        🔄 Refresh
+                    </button>
+                    <button type="button" onclick="logout(true, this)"
+                        class="flex-1 sm:flex-initial bg-rose-50 hover:bg-rose-100 disabled:opacity-60 text-rose-700 text-[11px] font-bold px-2.5 py-1.5 rounded-lg border border-rose-200 transition text-center">
+                        🚪 Keluar
+                    </button>
+                </div>
+            </div>
+
+            <!-- Pill Bar Navigasi Multi-Page (Superadmin Only) -->
+            <nav id="pillNavUsers" data-role-only="superadmin" class="hidden items-center gap-1.5 overflow-x-auto pb-1">
+            </nav>
+
+            <!-- Header Aksi Kelola Users -->
+            <div
+                class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                <div>
+                    <h3 class="font-extrabold text-sm text-slate-900">👥 Kelola Akun Admin &amp; Host</h3>
+                    <p class="text-[11px] text-slate-500">Buat akun baru, atur status aktif, atau reset password awal.
+                    </p>
+                </div>
+                <button type="button" onclick="bukaModalTambahUser()"
+                    class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-3 py-2 rounded-xl transition shadow-xs shrink-0 text-center">
+                    ➕ Tambah User
+                </button>
+            </div>
+
+            <!-- Daftar Users -->
+            <div id="containerUsersList" class="space-y-2.5">
+                <div class="text-center text-xs text-slate-400 py-6 bg-slate-50 rounded-2xl border">Memuat daftar
+                    user...
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Modal Tambah User Admin -->
+    <div id="modalTambahUser"
+        class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-[9999] hidden p-3 sm:p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-4 sm:p-5 space-y-3 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-2">
+                <h3 class="font-bold text-sm text-slate-900">➕ Buat Akun Admin / Host</h3>
+                <button type="button" onclick="tutupModalTambahUser()"
+                    class="text-slate-400 hover:text-slate-700 text-sm font-bold p-1">✕</button>
+            </div>
+            <div class="space-y-2.5 text-xs">
+                <div>
+                    <label class="block font-bold text-slate-600 mb-1">User ID</label>
+                    <input type="text" id="addUserId" placeholder="Contoh: host_andi"
+                        class="w-full p-2.5 border border-slate-200 rounded-xl bg-slate-50 font-mono">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-600 mb-1">Nama Tampilan</label>
+                    <input type="text" id="addUserNama" placeholder="Contoh: Andi"
+                        class="w-full p-2.5 border border-slate-200 rounded-xl bg-slate-50">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-600 mb-1">Password Awal (Min. 6 karakter)</label>
+                    <input type="text" id="addUserPass" placeholder="Password sementara untuk user..."
+                        class="w-full p-2.5 border border-slate-200 rounded-xl bg-slate-50">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-600 mb-1">Role Akses</label>
+                    <select id="addUserRole" class="w-full p-2.5 border border-slate-200 rounded-xl bg-white">
+                        <option value="jadwal">Admin Jadwal / Host (admin-jadwal.html)</option>
+                        <option value="superadmin">Superadmin (admin.html)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="flex gap-2 pt-2">
+                <button type="button" onclick="tutupModalTambahUser()"
+                    class="flex-1 bg-slate-100 text-slate-700 font-bold text-xs py-2.5 rounded-xl">Batal</button>
+                <button type="button" onclick="simpanUserBaru(this)"
+                    class="flex-1 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-xs py-2.5 rounded-xl">Simpan
+                    User</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Reset Password User -->
+    <div id="modalResetPassUser"
+        class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-[9999] hidden p-3 sm:p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-4 sm:p-5 space-y-3 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-2">
+                <h3 class="font-bold text-sm text-slate-900">🔄 Reset Password Awal</h3>
+                <button type="button" onclick="tutupModalResetPassUser()"
+                    class="text-slate-400 hover:text-slate-700 text-sm font-bold p-1">✕</button>
+            </div>
+            <p class="text-xs text-slate-500" id="resetPassUserLabel">-</p>
+            <input type="hidden" id="resetPassTargetUserId">
+            <div class="text-xs">
+                <label class="block font-bold text-slate-600 mb-1">Password Awal Baru (Min. 6 karakter)</label>
+                <input type="text" id="resetPassBaruInput" placeholder="Masukkan password baru..."
+                    class="w-full p-2.5 border border-slate-200 rounded-xl bg-slate-50">
+                <span class="block text-[10px] text-slate-400 mt-1">User akan diminta mengganti password saat login
+                    berikutnya.</span>
+            </div>
+            <div class="flex gap-2 pt-2">
+                <button type="button" onclick="tutupModalResetPassUser()"
+                    class="flex-1 bg-slate-100 text-slate-700 font-bold text-xs py-2.5 rounded-xl">Batal</button>
+                <button type="button" onclick="eksekusiResetPassUser(this)"
+                    class="flex-1 bg-amber-600 hover:bg-amber-700 disabled:opacity-60 text-white font-bold text-xs py-2.5 rounded-xl">Reset</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Ganti Password -->
+    <div id="modalGantiPass"
+        class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-[9999] hidden p-3 sm:p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-4 sm:p-5 space-y-3 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-2">
+                <h3 class="font-bold text-sm text-slate-900">🔑 Ganti Password Akun</h3>
+                <button type="button" onclick="tutupModalGantiPass()"
+                    class="text-slate-400 hover:text-slate-700 text-sm font-bold p-1">✕</button>
+            </div>
+            <p id="infoWajibGantiPass"
+                class="hidden text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-2.5">
+                Kamu masih menggunakan password awal. Silakan ganti password terlebih dahulu.
+            </p>
+            <div class="space-y-2.5 text-xs">
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Password Saat Ini</label>
+                    <input type="password" id="oldPassInput" placeholder="Masukkan password lama..."
+                        class="w-full p-2.5 border border-slate-200 rounded-xl bg-slate-50">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Password Baru</label>
+                    <input type="password" id="newPassInput" placeholder="Minimal 6 karakter..."
+                        class="w-full p-2.5 border border-slate-200 rounded-xl bg-slate-50">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Konfirmasi Password Baru</label>
+                    <input type="password" id="confirmPassInput" placeholder="Ulangi password baru..."
+                        class="w-full p-2.5 border border-slate-200 rounded-xl bg-slate-50">
+                </div>
+            </div>
+            <div class="flex gap-2 pt-2">
+                <button type="button" onclick="tutupModalGantiPass()"
+                    class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs py-2.5 rounded-xl">Batal</button>
+                <button type="button" onclick="simpanPasswordBaru(this)"
+                    class="flex-1 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-xs py-2.5 rounded-xl">Simpan
+                    Password</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Konfirmasi / Notifikasi Custom -->
+    <div id="customModal"
+        class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-[9999] hidden p-3 sm:p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-4 sm:p-5 space-y-3 max-h-[90vh] overflow-y-auto">
+            <h3 id="modalTitle" class="font-bold text-sm text-slate-900">Konfirmasi Tindakan</h3>
+            <p id="modalDesc" class="text-xs text-slate-600 leading-relaxed">Apakah kamu yakin ingin melanjutkan
+                tindakan ini?
+            </p>
+            <div class="flex gap-2 pt-2">
+                <button type="button" id="modalBtnCancel"
+                    class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs py-2.5 px-3 rounded-xl transition">Batal</button>
+                <button type="button" id="modalBtnConfirm"
+                    class="flex-1 font-bold text-xs py-2.5 px-3 rounded-xl transition text-white">Ya, Lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="config.js"></script>
+    <script src="admin-auth.js"></script>
+    <script>
+        const GAS_URL = CONFIG.GAS_URL;
+        const SESSION_DURATION = 6 * 60 * 60 * 1000;
+        let prosesCounter = 0;
+
+        document.addEventListener('DOMContentLoaded', () => { cekSesiLogin(); });
+
+        function mulaiProses(pesan = 'Sedang memproses...') {
+            prosesCounter++;
+            const bar = document.getElementById('prosesIndicatorBar');
+            const txt = document.getElementById('prosesIndicatorText');
+            if (txt) txt.innerText = pesan;
+            if (bar) {
+                bar.classList.remove('hidden');
+                bar.classList.add('flex');
+            }
+        }
+
+        function selesaiProses() {
+            prosesCounter = Math.max(0, prosesCounter - 1);
+            if (prosesCounter === 0) {
+                const bar = document.getElementById('prosesIndicatorBar');
+                if (bar) {
+                    bar.classList.add('hidden');
+                    bar.classList.remove('flex');
+                }
+            }
+        }
+
+        async function jalankanDenganProses(btn, teksTombolProses, pesanBar, fn) {
+            const teksAsli = btn ? btn.innerText : '';
+            const disabledAsli = btn ? btn.disabled : false;
+            if (btn) {
+                btn.innerText = teksTombolProses;
+                btn.disabled = true;
+            }
+            mulaiProses(pesanBar);
+            try {
+                return await fn();
+            } finally {
+                selesaiProses();
+                if (btn) {
+                    btn.innerText = teksAsli;
+                    btn.disabled = disabledAsli;
+                }
+            }
+        }
+
+        function getFreshGasUrl() {
+            const sep = GAS_URL.includes('?') ? '&' : '?';
+            return `${GAS_URL}${sep}_t=${Date.now()}`;
+        }
+
+        async function postGasAdmin_(payload) {
+            const res = await fetch(getFreshGasUrl(), {
+                method: 'POST',
+                cache: 'no-store',
+                body: JSON.stringify(payload)
+            });
+            return await res.json();
+        }
+
+        function togglePassVisibility(inputId) {
+            const el = document.getElementById(inputId);
+            el.type = el.type === 'password' ? 'text' : 'password';
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function cekSesiLogin() {
+            const loginTime = parseInt(localStorage.getItem('tepak_admin_login_time') || '0', 10);
+            const role = localStorage.getItem('tepak_admin_role');
+            const nama = localStorage.getItem('tepak_admin_nama') || localStorage.getItem('tepak_admin_user') || 'Superadmin';
+            const wajibGanti = localStorage.getItem('tepak_admin_must_change_pass') === 'true';
+
+            if (loginTime && (Date.now() - loginTime) < SESSION_DURATION && role) {
+                if (role !== 'superadmin') {
+                    window.location.href = 'admin-jadwal.html';
+                    return;
+                }
+                document.getElementById('loginSection').classList.add('hidden');
+                document.getElementById('adminPanel').classList.remove('hidden');
+                document.getElementById('statusOnline').classList.remove('hidden');
+                document.getElementById('labelSesiUser').innerText = `👑 ${nama} • Superadmin`;
+                if (typeof renderPillNavAdmin === 'function') {
+                    renderPillNavAdmin('pillNavUsers', 'users', role);
+                }
+                loadDataUsers(false);
+                if (wajibGanti) {
+                    bukaModalGantiPass(true);
+                }
+            } else {
+                logout(false);
+            }
+        }
+
+        async function login(btn = null) {
+            const userId = document.getElementById('userIdInput').value.trim();
+            const pass = document.getElementById('passInput').value;
+            if (!userId) return showCustomWarning("Perhatian", "Masukkan User ID terlebih dahulu!");
+            if (!pass) return showCustomWarning("Perhatian", "Masukkan password terlebih dahulu!");
+
+            await jalankanDenganProses(btn, '⏳ Memproses...', 'Sedang memverifikasi login...', async () => {
+                try {
+                    const json = await postGasAdmin_({ action: 'login_admin', userId, password: pass });
+                    if (json.status === 'success') {
+                        const role = json.role || 'jadwal';
+                        const nama = json.nama || json.userId || userId;
+                        localStorage.setItem('tepak_admin_user', json.userId || userId);
+                        localStorage.setItem('tepak_admin_nama', nama);
+                        localStorage.setItem('tepak_admin_role', role);
+                        localStorage.setItem('tepak_admin_must_change_pass', json.mustChangePassword ? 'true' : 'false');
+                        localStorage.setItem('tepak_admin_login_time', Date.now().toString());
+                        document.getElementById('passInput').value = '';
+                        cekSesiLogin();
+                    } else {
+                        showCustomWarning("Login Gagal", json.message || "User ID atau password salah!");
+                    }
+                } catch (err) {
+                    showCustomWarning("Koneksi Error", "Terjadi kesalahan server: " + err.message);
+                }
+            });
+        }
+
+        function logout(pesanAlert = true, btn = null) {
+            if (btn) {
+                btn.innerText = '⏳ Keluar...';
+                btn.disabled = true;
+            }
+            localStorage.removeItem('tepak_admin_user');
+            localStorage.removeItem('tepak_admin_nama');
+            localStorage.removeItem('tepak_admin_role');
+            localStorage.removeItem('tepak_admin_must_change_pass');
+            localStorage.removeItem('tepak_admin_login_time');
+            const pillNav = document.getElementById('pillNavUsers');
+            if (pillNav) {
+                pillNav.classList.add('hidden');
+                pillNav.classList.remove('flex');
+            }
+            document.getElementById('adminPanel').classList.add('hidden');
+            document.getElementById('statusOnline').classList.add('hidden');
+            document.getElementById('loginSection').classList.remove('hidden');
+            document.getElementById('passInput').value = '';
+            if (btn) {
+                btn.innerText = '🚪 Keluar';
+                btn.disabled = false;
+            }
+            if (pesanAlert) showCustomWarning("Berhasil Keluar", "Berhasil keluar dari panel kelola users.");
+        }
+
+        function bukaModalGantiPass(wajib = false) {
+            document.getElementById('oldPassInput').value = '';
+            document.getElementById('newPassInput').value = '';
+            document.getElementById('confirmPassInput').value = '';
+            const info = document.getElementById('infoWajibGantiPass');
+            if (wajib) info.classList.remove('hidden');
+            else info.classList.add('hidden');
+            document.getElementById('modalGantiPass').classList.remove('hidden');
+        }
+
+        function tutupModalGantiPass() {
+            document.getElementById('modalGantiPass').classList.add('hidden');
+        }
+
+        async function simpanPasswordBaru(btn) {
+            const userId = localStorage.getItem('tepak_admin_user');
+            const passwordLama = document.getElementById('oldPassInput').value;
+            const passwordBaru = document.getElementById('newPassInput').value;
+            const konfirmasi = document.getElementById('confirmPassInput').value;
+
+            if (!passwordLama || !passwordBaru) {
+                return showCustomWarning("Validasi Gagal", "Password lama dan password baru wajib diisi!");
+            }
+            if (passwordBaru.length < 6) {
+                return showCustomWarning("Validasi Gagal", "Password baru minimal 6 karakter!");
+            }
+            if (passwordBaru !== konfirmasi) {
+                return showCustomWarning("Validasi Gagal", "Konfirmasi password baru tidak cocok!");
+            }
+
+            await jalankanDenganProses(btn, '⏳ Menyimpan...', 'Sedang mengganti password...', async () => {
+                try {
+                    const json = await postGasAdmin_({
+                        action: 'change_password',
+                        userId,
+                        passwordLama,
+                        passwordBaru
+                    });
+                    if (json.status === 'success') {
+                        localStorage.setItem('tepak_admin_must_change_pass', 'false');
+                        tutupModalGantiPass();
+                        showCustomWarning("Berhasil", "Password berhasil diperbarui!");
+                    } else {
+                        throw new Error(json.message || 'Gagal mengganti password.');
+                    }
+                } catch (err) {
+                    showCustomWarning("Gagal Ganti Password", err.message);
+                }
+            });
+        }
+
+        function showCustomWarning(title, desc) {
+            const modal = document.getElementById('customModal');
+            document.getElementById('modalTitle').innerText = title;
+            document.getElementById('modalDesc').innerText = desc;
+            const btnConfirm = document.getElementById('modalBtnConfirm');
+            btnConfirm.innerText = "OK";
+            const isGagal = /gagal|error|validasi/i.test(title);
+            btnConfirm.className = isGagal
+                ? "flex-1 font-bold text-xs py-2.5 px-3 rounded-xl transition text-white bg-rose-600 hover:bg-rose-700"
+                : "flex-1 font-bold text-xs py-2.5 px-3 rounded-xl transition text-white bg-blue-600 hover:bg-blue-700";
+            document.getElementById('modalBtnCancel').classList.add('hidden');
+            modal.classList.remove('hidden');
+
+            const newBtnConfirm = btnConfirm.cloneNode(true);
+            btnConfirm.parentNode.replaceChild(newBtnConfirm, btnConfirm);
+            newBtnConfirm.addEventListener('click', () => {
+                modal.classList.add('hidden');
+                document.getElementById('modalBtnCancel').classList.remove('hidden');
+            });
+        }
+
+        function renderUsersAdmin(usersList) {
+            const container = document.getElementById('containerUsersList');
+            if (!container) return;
+            if (!usersList || usersList.length === 0) {
+                container.innerHTML = '<div class="text-center text-xs text-slate-400 py-6 bg-slate-50 rounded-2xl border">Belum ada user terdaftar.</div>';
+                return;
+            }
+
+            container.innerHTML = usersList.map(u => {
+                const isAktif = String(u.status).toLowerCase() === 'aktif';
+                const statusBadge = isAktif
+                    ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">Aktif</span>'
+                    : '<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200">Nonaktif</span>';
+                const roleBadge = u.role === 'superadmin'
+                    ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-purple-50 text-purple-700 border border-purple-200">superadmin</span>'
+                    : '<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200">jadwal</span>';
+
+                return `
+          <div class="bg-white border border-slate-200 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2.5">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="font-extrabold text-xs text-slate-900">${escapeHtml(u.nama)}</span>
+                <span class="text-[11px] font-mono text-slate-500">@${escapeHtml(u.userId)}</span>
+                ${roleBadge}
+                ${statusBadge}
+              </div>
+              <p class="text-[10px] text-slate-400 mt-0.5">${u.wajibGantiPass ? 'Wajib ganti password saat login' : 'Password sudah diperbarui'}</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="bukaModalResetPassUser('${escapeHtml(u.userId)}', '${escapeHtml(u.nama)}')"
+                class="flex-1 sm:flex-initial text-[10px] font-bold px-2.5 py-1.5 rounded-lg border bg-amber-50 text-amber-700 border-amber-200 text-center">
+                🔄 Reset Pass
+              </button>
+              <button type="button" onclick="toggleStatusUserAdmin('${escapeHtml(u.userId)}', '${isAktif ? 'Nonaktif' : 'Aktif'}', this)"
+                class="flex-1 sm:flex-initial text-[10px] font-bold px-2.5 py-1.5 rounded-lg border disabled:opacity-60 text-center ${isAktif ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200'}">
+                ${isAktif ? 'Nonaktifkan' : 'Aktifkan'}
+              </button>
+            </div>
+          </div>
+        `;
+            }).join('');
+        }
+
+        async function loadDataUsers(showAlert = false, btn = null) {
+            const container = document.getElementById('containerUsersList');
+            await jalankanDenganProses(btn, '⏳ Memuat...', 'Sedang memuat daftar user...', async () => {
+                try {
+                    const response = await fetch(getFreshGasUrl(), { cache: 'no-store' });
+                    const data = await response.json();
+                    renderUsersAdmin(data.usersList || []);
+
+                    if (showAlert) {
+                        showCustomWarning("Berhasil Refresh", "Daftar akun user berhasil diperbarui.");
+                    }
+                } catch (e) {
+                    container.innerHTML = `<div class="text-center text-xs text-rose-500 py-4 bg-rose-50 rounded-2xl border">Gagal memuat daftar user: ${escapeHtml(e.message || '')}</div>`;
+                    if (showAlert) {
+                        showCustomWarning("Gagal Memuat Data", "Terjadi kesalahan saat memuat daftar user: " + (e.message || 'Server error'));
+                    }
+                }
+            });
+        }
+
+        function bukaModalTambahUser() {
+            document.getElementById('addUserId').value = '';
+            document.getElementById('addUserNama').value = '';
+            document.getElementById('addUserPass').value = '';
+            document.getElementById('addUserRole').value = 'jadwal';
+            document.getElementById('modalTambahUser').classList.remove('hidden');
+        }
+
+        function tutupModalTambahUser() {
+            document.getElementById('modalTambahUser').classList.add('hidden');
+        }
+
+        async function simpanUserBaru(btn) {
+            const userId = document.getElementById('addUserId').value.trim().toLowerCase();
+            const nama = document.getElementById('addUserNama').value.trim();
+            const passwordAwal = document.getElementById('addUserPass').value;
+            const userRole = document.getElementById('addUserRole').value;
+            const roleCaller = localStorage.getItem('tepak_admin_role') || 'superadmin';
+
+            if (!userId || !passwordAwal) {
+                return showCustomWarning("Validasi Gagal", "User ID dan password awal wajib diisi!");
+            }
+
+            await jalankanDenganProses(btn, '⏳ Menyimpan...', `Sedang membuat user @${userId}...`, async () => {
+                try {
+                    const json = await postGasAdmin_({ action: 'add_admin_user', roleCaller, userId, nama, passwordAwal, userRole });
+                    if (json.status === 'success') {
+                        tutupModalTambahUser();
+                        await loadDataUsers(false);
+                        showCustomWarning("Berhasil", `Akun "${userId}" berhasil dibuat! User bisa langsung login lalu ganti password.`);
+                    } else {
+                        throw new Error(json.message || 'Gagal membuat user.');
+                    }
+                } catch (err) {
+                    showCustomWarning("Gagal Buat User", err.message);
+                }
+            });
+        }
+
+        function bukaModalResetPassUser(userId, nama) {
+            document.getElementById('resetPassTargetUserId').value = userId;
+            document.getElementById('resetPassUserLabel').innerText = `Target akun: ${nama} (@${userId})`;
+            document.getElementById('resetPassBaruInput').value = '';
+            document.getElementById('modalResetPassUser').classList.remove('hidden');
+        }
+
+        function tutupModalResetPassUser() {
+            document.getElementById('modalResetPassUser').classList.add('hidden');
+        }
+
+        async function eksekusiResetPassUser(btn) {
+            const userId = document.getElementById('resetPassTargetUserId').value;
+            const passwordBaru = document.getElementById('resetPassBaruInput').value;
+            const roleCaller = localStorage.getItem('tepak_admin_role') || 'superadmin';
+
+            if (!passwordBaru || passwordBaru.length < 6) {
+                return showCustomWarning("Validasi Gagal", "Password baru minimal 6 karakter!");
+            }
+
+            await jalankanDenganProses(btn, '⏳ Mereset...', `Sedang mereset password @${userId}...`, async () => {
+                try {
+                    const json = await postGasAdmin_({ action: 'reset_admin_password', roleCaller, userId, passwordBaru });
+                    if (json.status === 'success') {
+                        tutupModalResetPassUser();
+                        await loadDataUsers(false);
+                        showCustomWarning("Berhasil", `Password untuk @${userId} berhasil direset.`);
+                    } else {
+                        throw new Error(json.message || 'Gagal mereset password.');
+                    }
+                } catch (err) {
+                    showCustomWarning("Gagal Reset Password", err.message);
+                }
+            });
+        }
+
+        async function toggleStatusUserAdmin(userId, statusBaru, btn = null) {
+            const roleCaller = localStorage.getItem('tepak_admin_role') || 'superadmin';
+            await jalankanDenganProses(btn, '⏳ Memproses...', `Sedang mengubah status @${userId}...`, async () => {
+                try {
+                    const json = await postGasAdmin_({ action: 'toggle_admin_user', roleCaller, userId, statusBaru });
+                    if (json && json.status === 'success') {
+                        await loadDataUsers(false);
+                        showCustomWarning("Berhasil", `Status akun @${userId} berhasil diubah menjadi ${statusBaru}.`);
+                    } else {
+                        throw new Error(json?.message || "Gagal mengubah status user.");
+                    }
+                } catch (err) {
+                    showCustomWarning("Gagal Ubah Status User", err.message);
+                }
+            });
+        }
+    </script>
+</body>
+
+</html>

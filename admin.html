@@ -83,6 +83,9 @@
         </div>
       </div>
 
+      <!-- Pill Bar Navigasi Multi-Page -->
+      <nav id="pillNavHub" class="hidden items-center gap-1.5 overflow-x-auto pb-1"></nav>
+
       <!-- Segmented Tab Utama -->
       <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200/70">
         <button type="button" onclick="switchTabMenu('jadwal')" id="btnTabJadwalMenu"
@@ -813,6 +816,7 @@
   </div>
 
   <script src="config.js"></script>
+  <script src="admin-auth.js"></script>
   <script>
     const GAS_URL = CONFIG.GAS_URL;
     const SESSION_DURATION = 6 * 60 * 60 * 1000;
@@ -1056,6 +1060,9 @@
         document.getElementById('adminPanel').classList.remove('hidden');
         document.getElementById('statusOnline').classList.remove('hidden');
         document.getElementById('labelSesiUser').innerText = `👑 ${nama} • Superadmin`;
+        if (typeof renderPillNavAdmin === 'function') {
+          renderPillNavAdmin('pillNavHub', 'hub', role);
+        }
         loadDataAdmin(false);
         if (wajibGanti) {
           bukaModalGantiPass(true);
@@ -1103,6 +1110,11 @@
       localStorage.removeItem('tepak_admin_role');
       localStorage.removeItem('tepak_admin_must_change_pass');
       localStorage.removeItem('tepak_admin_login_time');
+      const pillNav = document.getElementById('pillNavHub');
+      if (pillNav) {
+        pillNav.classList.add('hidden');
+        pillNav.classList.remove('flex');
+      }
       document.getElementById('adminPanel').classList.add('hidden');
       document.getElementById('statusOnline').classList.add('hidden');
       document.getElementById('loginSection').classList.remove('hidden');
