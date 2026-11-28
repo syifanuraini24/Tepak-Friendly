@@ -11,6 +11,28 @@
 
 <body class="bg-slate-100 min-h-screen p-2.5 sm:p-4 font-sans text-slate-800 antialiased pb-12 overflow-x-hidden">
 
+  <!-- Banner Indikator Proses Global (Floating) -->
+  <div id="globalLoadingBanner"
+    class="fixed top-3 left-1/2 -translate-x-1/2 z-[10000] hidden items-center gap-2 bg-slate-900/95 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg border border-slate-700 max-w-[92vw]">
+    <span
+      class="inline-block w-3.5 h-3.5 border-2 border-white/30 border-t-emerald-400 rounded-full animate-spin shrink-0"></span>
+    <span id="globalLoadingText" class="truncate">Sedang memproses aksi...</span>
+  </div>
+
+  <!-- Toast Notifikasi Cepat Berhasil / Gagal -->
+  <div id="toastNotif"
+    class="fixed bottom-4 right-4 z-[10000] hidden max-w-xs w-full sm:w-auto rounded-2xl shadow-xl border px-4 py-3 text-xs font-bold transition-all">
+    <div class="flex items-start gap-2.5">
+      <span id="toastIcon" class="text-base leading-none shrink-0">✅</span>
+      <div class="min-w-0 flex-1">
+        <div id="toastTitle" class="font-extrabold">Berhasil</div>
+        <div id="toastMessage" class="font-medium text-[11px] opacity-90 mt-0.5 break-words"></div>
+      </div>
+      <button type="button" onclick="hideToast()"
+        class="text-current opacity-60 hover:opacity-100 font-bold px-1">✕</button>
+    </div>
+  </div>
+
   <div class="max-w-2xl mx-auto bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5 sm:p-5 space-y-4">
 
     <!-- Header Superadmin -->
@@ -31,14 +53,14 @@
       <div>
         <label for="userIdInput" class="block text-xs font-bold text-slate-600 mb-1">User ID</label>
         <input type="text" id="userIdInput" placeholder="Masukkan User ID Anda..."
-          onkeydown="if(event.key==='Enter') login()"
+          onkeydown="if(event.key==='Enter') login(this)"
           class="w-full p-3 border border-slate-200 rounded-xl text-xs bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500">
       </div>
       <div>
         <label for="passInput" class="block text-xs font-bold text-slate-600 mb-1">Password</label>
         <div class="relative">
           <input type="password" id="passInput" placeholder="Masukkan password..."
-            onkeydown="if(event.key==='Enter') login()"
+            onkeydown="if(event.key==='Enter') login(this)"
             class="w-full p-3 pr-10 border border-slate-200 rounded-xl text-xs bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500">
           <button type="button" onclick="togglePassVisibility('passInput')"
             class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs font-bold p-1">
@@ -46,8 +68,8 @@
           </button>
         </div>
       </div>
-      <button type="button" onclick="login()"
-        class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs py-3 rounded-xl transition shadow-sm">
+      <button type="button" onclick="login(this)"
+        class="w-full bg-slate-900 hover:bg-slate-800 disabled:opacity-60 text-white font-bold text-xs py-3 rounded-xl transition shadow-sm">
         Masuk Dashboard
       </button>
     </div>
@@ -64,12 +86,12 @@
             class="flex-1 sm:flex-initial bg-amber-50 hover:bg-amber-100 text-amber-800 text-[11px] font-bold px-2.5 py-1.5 rounded-lg border border-amber-200 transition text-center">
             🔑 Ganti Pass
           </button>
-          <button type="button" onclick="loadDataAdmin()"
-            class="flex-1 sm:flex-initial bg-white hover:bg-slate-100 text-slate-700 text-[11px] font-bold px-2.5 py-1.5 rounded-lg border border-slate-200 transition shadow-2xs text-center">
+          <button type="button" id="btnRefreshData" onclick="refreshDataAdminManual(this)"
+            class="flex-1 sm:flex-initial bg-white hover:bg-slate-100 disabled:opacity-60 text-slate-700 text-[11px] font-bold px-2.5 py-1.5 rounded-lg border border-slate-200 transition shadow-2xs text-center">
             🔄 Refresh
           </button>
-          <button type="button" onclick="logout()"
-            class="flex-1 sm:flex-initial bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-bold px-2.5 py-1.5 rounded-lg border border-rose-200 transition text-center">
+          <button type="button" onclick="logout(true, this)"
+            class="flex-1 sm:flex-initial bg-rose-50 hover:bg-rose-100 disabled:opacity-60 text-rose-700 text-[11px] font-bold px-2.5 py-1.5 rounded-lg border border-rose-200 transition text-center">
             🚪 Keluar
           </button>
         </div>
@@ -147,8 +169,8 @@
                 class="flex-1 sm:flex-initial px-2.5 py-1.5 bg-white border border-slate-200 rounded-xl text-[11px] font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
                 <option value="">Semua Kode Voucher</option>
               </select>
-              <button type="button" onclick="copyDaftarPenggunaVoucher()"
-                class="bg-white hover:bg-blue-50 text-blue-700 border border-blue-200 font-bold text-[10px] px-2.5 py-1.5 rounded-xl transition shrink-0">
+              <button type="button" onclick="copyDaftarPenggunaVoucher(this)"
+                class="bg-white hover:bg-blue-50 disabled:opacity-60 text-blue-700 border border-blue-200 font-bold text-[10px] px-2.5 py-1.5 rounded-xl transition shrink-0">
                 📋 Copy
               </button>
             </div>
@@ -205,7 +227,7 @@
           </div>
           <div class="flex items-center gap-1.5 w-full sm:w-auto">
             <button type="button" onclick="sinkronKuotaVoucher(this)"
-              class="flex-1 sm:flex-initial bg-white hover:bg-slate-100 text-slate-700 font-bold text-xs px-3 py-2 rounded-xl border border-slate-200 transition text-center"
+              class="flex-1 sm:flex-initial bg-white hover:bg-slate-100 disabled:opacity-60 text-slate-700 font-bold text-xs px-3 py-2 rounded-xl border border-slate-200 transition text-center"
               title="Samakan Terpakai dengan pemakaian aktif di Data_Mabar">
               🔄 Sinkron
             </button>
@@ -280,7 +302,8 @@
         <button type="button" onclick="tutupModalTambahUser()"
           class="flex-1 bg-slate-100 text-slate-700 font-bold text-xs py-2.5 rounded-xl">Batal</button>
         <button type="button" onclick="simpanUserBaru(this)"
-          class="flex-1 bg-blue-600 text-white font-bold text-xs py-2.5 rounded-xl">Simpan User</button>
+          class="flex-1 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-xs py-2.5 rounded-xl">Simpan
+          User</button>
       </div>
     </div>
   </div>
@@ -307,7 +330,7 @@
         <button type="button" onclick="tutupModalResetPassUser()"
           class="flex-1 bg-slate-100 text-slate-700 font-bold text-xs py-2.5 rounded-xl">Batal</button>
         <button type="button" onclick="eksekusiResetPassUser(this)"
-          class="flex-1 bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs py-2.5 rounded-xl">Reset</button>
+          class="flex-1 bg-amber-600 hover:bg-amber-700 disabled:opacity-60 text-white font-bold text-xs py-2.5 rounded-xl">Reset</button>
       </div>
     </div>
   </div>
@@ -346,19 +369,25 @@
         <button type="button" onclick="tutupModalGantiPass()"
           class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs py-2.5 rounded-xl">Batal</button>
         <button type="button" onclick="simpanPasswordBaru(this)"
-          class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs py-2.5 rounded-xl">Simpan
+          class="flex-1 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-xs py-2.5 rounded-xl">Simpan
           Password</button>
       </div>
     </div>
   </div>
 
-  <!-- Modal Konfirmasi Custom -->
+  <!-- Modal Konfirmasi / Pop-up Notifikasi Custom -->
   <div id="customModal"
     class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-[9999] hidden p-3 sm:p-4">
     <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-4 sm:p-5 space-y-3 max-h-[90vh] overflow-y-auto">
-      <h3 id="modalTitle" class="font-bold text-sm text-slate-900">Konfirmasi Tindakan</h3>
-      <p id="modalDesc" class="text-xs text-slate-600 leading-relaxed">Apakah kamu yakin ingin melanjutkan tindakan ini?
-      </p>
+      <div class="flex items-start gap-2.5">
+        <span id="modalBadgeIcon" class="text-lg leading-none mt-0.5 shrink-0">ℹ️</span>
+        <div class="min-w-0 flex-1 space-y-1">
+          <h3 id="modalTitle" class="font-bold text-sm text-slate-900">Konfirmasi Tindakan</h3>
+          <p id="modalDesc" class="text-xs text-slate-600 leading-relaxed break-words">Apakah kamu yakin ingin
+            melanjutkan tindakan ini?</p>
+        </div>
+      </div>
+      <div id="modalStatusNote" class="hidden text-[11px] font-bold px-3 py-2 rounded-xl border"></div>
       <div class="flex gap-2 pt-2">
         <button type="button" id="modalBtnCancel"
           class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs py-2.5 px-3 rounded-xl transition">Batal</button>
@@ -424,7 +453,7 @@
         <button type="button" onclick="tutupModalTambahJadwal()"
           class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs py-2.5 rounded-xl">Batal</button>
         <button type="button" onclick="simpanJadwalBaru(this)"
-          class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs py-2.5 rounded-xl shadow-xs">Simpan
+          class="flex-1 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-xs py-2.5 rounded-xl shadow-xs">Simpan
           Jadwal</button>
       </div>
     </div>
@@ -475,7 +504,7 @@
         <button type="button" onclick="tutupModalAccMassal()"
           class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs py-2.5 rounded-xl">Batal</button>
         <button type="button" onclick="eksekusiAccMassal(this)"
-          class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-2.5 rounded-xl shadow-xs">Proses
+          class="flex-1 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-bold text-xs py-2.5 rounded-xl shadow-xs">Proses
           ACC</button>
       </div>
     </div>
@@ -530,7 +559,7 @@
         <button type="button" onclick="tutupModalBatalAccMassal()"
           class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs py-2.5 rounded-xl">Batal</button>
         <button type="button" onclick="eksekusiBatalAccMassal(this)"
-          class="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs py-2.5 rounded-xl shadow-xs">Proses
+          class="flex-1 bg-rose-600 hover:bg-rose-700 disabled:opacity-60 text-white font-bold text-xs py-2.5 rounded-xl shadow-xs">Proses
           Batal</button>
       </div>
     </div>
@@ -583,7 +612,7 @@
         <button type="button" onclick="tutupModalHapusMassal()"
           class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs py-2.5 rounded-xl">Batal</button>
         <button type="button" onclick="eksekusiHapusMassal(this)"
-          class="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs py-2.5 rounded-xl shadow-xs">Hapus
+          class="flex-1 bg-rose-600 hover:bg-rose-700 disabled:opacity-60 text-white font-bold text-xs py-2.5 rounded-xl shadow-xs">Hapus
           Peserta</button>
       </div>
     </div>
@@ -611,7 +640,7 @@
         <button type="button" onclick="tutupModalAcc()"
           class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs py-2.5 rounded-xl">Batal</button>
         <button type="button" onclick="eksekusiAccPemain(this)"
-          class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-2.5 rounded-xl shadow-xs">Ya,
+          class="flex-1 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-bold text-xs py-2.5 rounded-xl shadow-xs">Ya,
           ACC &amp; Kirim E-Ticket</button>
       </div>
     </div>
@@ -650,7 +679,7 @@
             peserta tidak memakai voucher.</span>
           <div id="boxBatalkanVoucher" class="hidden pt-1.5">
             <button type="button" id="btnBatalkanVoucherPeserta" onclick="batalkanVoucherPeserta(this)"
-              class="w-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-[11px] py-2 rounded-xl transition">
+              class="w-full bg-rose-50 hover:bg-rose-100 disabled:opacity-60 text-rose-700 border border-rose-200 font-bold text-[11px] py-2 rounded-xl transition">
               ❌ Batalkan Pemakaian Voucher
             </button>
           </div>
@@ -661,7 +690,7 @@
         <button type="button" onclick="tutupModalEditNominal()"
           class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs py-2.5 rounded-xl">Batal</button>
         <button type="button" onclick="simpanNominalBaru(this)"
-          class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs py-2.5 rounded-xl">Simpan</button>
+          class="flex-1 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-xs py-2.5 rounded-xl">Simpan</button>
       </div>
     </div>
   </div>
@@ -715,7 +744,7 @@
         <button type="button" onclick="tutupModalEditJadwal()"
           class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs py-2.5 rounded-xl">Batal</button>
         <button type="button" onclick="simpanEditJadwal(this)"
-          class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs py-2.5 rounded-xl shadow-xs">Simpan</button>
+          class="flex-1 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-xs py-2.5 rounded-xl shadow-xs">Simpan</button>
       </div>
     </div>
   </div>
@@ -742,7 +771,7 @@
         <button type="button" onclick="tutupModalKirimVoucher()"
           class="flex-1 bg-slate-100 text-slate-700 font-bold text-xs py-2.5 rounded-xl">Batal</button>
         <button type="button" onclick="prosesKirimVoucherBulk(this)"
-          class="flex-1 bg-blue-600 text-white font-bold text-xs py-2.5 rounded-xl">Kirim</button>
+          class="flex-1 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-xs py-2.5 rounded-xl">Kirim</button>
       </div>
     </div>
   </div>
@@ -798,7 +827,7 @@
         <button type="button" onclick="tutupModalTambahVoucher()"
           class="flex-1 bg-slate-100 text-slate-700 font-bold text-xs py-2.5 rounded-xl">Batal</button>
         <button type="button" onclick="simpanVoucherBaru(this)"
-          class="flex-1 bg-blue-600 text-white font-bold text-xs py-2.5 rounded-xl">Simpan</button>
+          class="flex-1 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-xs py-2.5 rounded-xl">Simpan</button>
       </div>
     </div>
   </div>
@@ -813,8 +842,80 @@
     let rekapKehadiranData = [];
     let penggunaVoucherData = [];
     let showAllKehadiran = false;
+    let activeProcessCount = 0;
+    let toastTimer = null;
 
     document.addEventListener('DOMContentLoaded', () => { cekSesiLogin(); });
+
+    function setProcessingState(isProcessing, message = 'Sedang memproses aksi...') {
+      const banner = document.getElementById('globalLoadingBanner');
+      const textEl = document.getElementById('globalLoadingText');
+      if (isProcessing) {
+        activeProcessCount++;
+        if (textEl) textEl.innerText = message;
+        if (banner) {
+          banner.classList.remove('hidden');
+          banner.classList.add('flex');
+        }
+      } else {
+        activeProcessCount = Math.max(0, activeProcessCount - 1);
+        if (activeProcessCount === 0 && banner) {
+          banner.classList.add('hidden');
+          banner.classList.remove('flex');
+        }
+      }
+    }
+
+    function showToast(type, title, message) {
+      const toast = document.getElementById('toastNotif');
+      const icon = document.getElementById('toastIcon');
+      const titleEl = document.getElementById('toastTitle');
+      const msgEl = document.getElementById('toastMessage');
+      if (!toast) return;
+
+      const isSuccess = type === 'success';
+      const isInfo = type === 'info';
+
+      toast.className = isSuccess
+        ? "fixed bottom-4 right-4 z-[10000] max-w-xs w-full sm:w-auto rounded-2xl shadow-xl border px-4 py-3 text-xs font-bold transition-all bg-emerald-50 text-emerald-900 border-emerald-300"
+        : (isInfo
+          ? "fixed bottom-4 right-4 z-[10000] max-w-xs w-full sm:w-auto rounded-2xl shadow-xl border px-4 py-3 text-xs font-bold transition-all bg-blue-50 text-blue-900 border-blue-300"
+          : "fixed bottom-4 right-4 z-[10000] max-w-xs w-full sm:w-auto rounded-2xl shadow-xl border px-4 py-3 text-xs font-bold transition-all bg-rose-50 text-rose-900 border-rose-300");
+
+      if (icon) icon.innerText = isSuccess ? '✅' : (isInfo ? '⏳' : '❌');
+      if (titleEl) titleEl.innerText = title || (isSuccess ? 'Berhasil' : 'Gagal');
+      if (msgEl) msgEl.innerText = message || '';
+
+      toast.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        hideToast();
+      }, 3600);
+    }
+
+    function hideToast() {
+      const toast = document.getElementById('toastNotif');
+      if (toast) toast.classList.add('hidden');
+    }
+
+    async function setButtonBusy(btn, busyText, fn, processLabel = 'Sedang memproses ke server...') {
+      const oldText = btn ? btn.innerText : '';
+      const oldDisabled = btn ? btn.disabled : false;
+      if (btn) {
+        btn.innerText = busyText;
+        btn.disabled = true;
+      }
+      setProcessingState(true, processLabel);
+      try {
+        return await fn();
+      } finally {
+        setProcessingState(false);
+        if (btn) {
+          btn.innerText = oldText;
+          btn.disabled = oldDisabled;
+        }
+      }
+    }
 
     function getFreshGasUrl() {
       const sep = GAS_URL.includes('?') ? '&' : '?';
@@ -827,6 +928,9 @@
         cache: 'no-store',
         body: JSON.stringify(payload)
       });
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}: Gagal menghubungi server.`);
+      }
       return await res.json();
     }
 
@@ -1005,7 +1109,7 @@
         document.getElementById('adminPanel').classList.remove('hidden');
         document.getElementById('statusOnline').classList.remove('hidden');
         document.getElementById('labelSesiUser').innerText = `👑 ${nama} • Superadmin`;
-        loadDataAdmin();
+        loadDataAdmin(false);
         if (wajibGanti) {
           bukaModalGantiPass(true);
         }
@@ -1014,33 +1118,40 @@
       }
     }
 
-    async function login() {
+    async function login(btn) {
       const userId = document.getElementById('userIdInput').value.trim();
       const pass = document.getElementById('passInput').value;
-      if (!userId) return showCustomWarning("Perhatian", "Masukkan User ID terlebih dahulu!");
-      if (!pass) return showCustomWarning("Perhatian", "Masukkan password terlebih dahulu!");
+      if (!userId) return showCustomWarning("Perhatian", "Masukkan User ID terlebih dahulu!", "warning");
+      if (!pass) return showCustomWarning("Perhatian", "Masukkan password terlebih dahulu!", "warning");
 
-      try {
-        const json = await postGasAdmin_({ action: 'login_admin', userId: userId, password: pass });
-        if (json.status === 'success') {
-          const role = json.role || 'jadwal';
-          const nama = json.nama || json.userId || userId;
-          localStorage.setItem('tepak_admin_user', json.userId || userId);
-          localStorage.setItem('tepak_admin_nama', nama);
-          localStorage.setItem('tepak_admin_role', role);
-          localStorage.setItem('tepak_admin_must_change_pass', json.mustChangePassword ? 'true' : 'false');
-          localStorage.setItem('tepak_admin_login_time', Date.now().toString());
-          document.getElementById('passInput').value = '';
-          cekSesiLogin();
-        } else {
-          showCustomWarning("Login Gagal", json.message || "User ID atau password salah!");
+      await setButtonBusy(btn, '⏳ Memverifikasi...', async () => {
+        try {
+          const json = await postGasAdmin_({ action: 'login_admin', userId: userId, password: pass });
+          if (json.status === 'success') {
+            const role = json.role || 'jadwal';
+            const nama = json.nama || json.userId || userId;
+            localStorage.setItem('tepak_admin_user', json.userId || userId);
+            localStorage.setItem('tepak_admin_nama', nama);
+            localStorage.setItem('tepak_admin_role', role);
+            localStorage.setItem('tepak_admin_must_change_pass', json.mustChangePassword ? 'true' : 'false');
+            localStorage.setItem('tepak_admin_login_time', Date.now().toString());
+            document.getElementById('passInput').value = '';
+            showToast('success', 'Login Berhasil', `Selamat datang, ${nama}!`);
+            cekSesiLogin();
+          } else {
+            showCustomWarning("Login Gagal", json.message || "User ID atau password salah!", "error");
+          }
+        } catch (err) {
+          showCustomWarning("Koneksi Error", "Terjadi kesalahan server: " + err.message, "error");
         }
-      } catch (err) {
-        showCustomWarning("Koneksi Error", "Terjadi kesalahan server.");
-      }
+      }, 'Sedang memproses login...');
     }
 
-    function logout(pesanAlert = true) {
+    function logout(pesanAlert = true, btn = null) {
+      if (btn) {
+        btn.innerText = '⏳ Keluar...';
+        btn.disabled = true;
+      }
       localStorage.removeItem('tepak_admin_user');
       localStorage.removeItem('tepak_admin_nama');
       localStorage.removeItem('tepak_admin_role');
@@ -1050,7 +1161,14 @@
       document.getElementById('statusOnline').classList.add('hidden');
       document.getElementById('loginSection').classList.remove('hidden');
       document.getElementById('passInput').value = '';
-      if (pesanAlert) showCustomWarning("Keluar Sesi", "Berhasil keluar dari dashboard superadmin.");
+      if (btn) {
+        btn.innerText = '🚪 Keluar';
+        btn.disabled = false;
+      }
+      if (pesanAlert) {
+        showToast('success', 'Keluar Sesi', 'Berhasil keluar dari dashboard superadmin.');
+        showCustomWarning("Keluar Sesi", "Berhasil keluar dari dashboard superadmin.", "success");
+      }
     }
 
     function bukaModalGantiPass(wajib = false) {
@@ -1074,77 +1192,62 @@
       const konfirmasi = document.getElementById('confirmPassInput').value;
 
       if (!passwordLama || !passwordBaru) {
-        return showCustomWarning("Validasi", "Password lama dan password baru wajib diisi!");
+        return showCustomWarning("Validasi", "Password lama dan password baru wajib diisi!", "warning");
       }
       if (passwordBaru.length < 6) {
-        return showCustomWarning("Validasi", "Password baru minimal 6 karakter!");
+        return showCustomWarning("Validasi", "Password baru minimal 6 karakter!", "warning");
       }
       if (passwordBaru !== konfirmasi) {
-        return showCustomWarning("Validasi", "Konfirmasi password baru tidak cocok!");
+        return showCustomWarning("Validasi", "Konfirmasi password baru tidak cocok!", "warning");
       }
 
-      const oldText = btn.innerText;
-      btn.innerText = 'Menyimpan...';
-      btn.disabled = true;
-
-      try {
-        const json = await postGasAdmin_({
-          action: 'change_password',
-          userId: userId,
-          passwordLama: passwordLama,
-          passwordBaru: passwordBaru
-        });
-        if (json.status === 'success') {
-          localStorage.setItem('tepak_admin_must_change_pass', 'false');
-          tutupModalGantiPass();
-          showCustomWarning("Berhasil", "Password berhasil diperbarui!");
-        } else {
-          throw new Error(json.message || 'Gagal mengganti password.');
+      await setButtonBusy(btn, '⏳ Menyimpan...', async () => {
+        try {
+          const json = await postGasAdmin_({
+            action: 'change_password',
+            userId: userId,
+            passwordLama: passwordLama,
+            passwordBaru: passwordBaru
+          });
+          if (json.status === 'success') {
+            localStorage.setItem('tepak_admin_must_change_pass', 'false');
+            tutupModalGantiPass();
+            showToast('success', 'Password Diperbarui', 'Password baru berhasil disimpan.');
+            showCustomWarning("Berhasil", "Password berhasil diperbarui!", "success");
+          } else {
+            throw new Error(json.message || 'Gagal mengganti password.');
+          }
+        } catch (err) {
+          showCustomWarning("Gagal Ganti Password", err.message, "error");
         }
-      } catch (err) {
-        showCustomWarning("Gagal", err.message);
-      } finally {
-        btn.innerText = oldText;
-        btn.disabled = false;
-      }
+      }, 'Sedang memperbarui password...');
     }
 
     async function syncPaymentJadwal(jadwalId, btn) {
       const role = localStorage.getItem('tepak_admin_role') || 'superadmin';
-      const oldText = btn ? btn.innerText : '';
-      if (btn) {
-        btn.innerText = '⏳ Sync...';
-        btn.disabled = true;
-      }
+      await setButtonBusy(btn, '⏳ Syncing...', async () => {
+        try {
+          const json = await postGasAdmin_({
+            action: 'sync_payment_jadwal',
+            role: role,
+            jadwalId: jadwalId
+          });
+          await loadDataAdmin(false);
 
-      try {
-        const json = await postGasAdmin_({
-          action: 'sync_payment_jadwal',
-          role: role,
-          jadwalId: jadwalId
-        });
-        await loadDataAdmin();
-
-        if (json.status === 'success') {
-          showCustomWarning(
-            "Sync Payment Selesai",
-            json.message || `Status pembayaran & peserta untuk jadwal "${jadwalId}" berhasil diselaraskan. Perubahan akan otomatis tampil di index.html.`
-          );
-        } else {
-          showCustomWarning(
-            "Data Disegarkan",
-            json.message || `Data jadwal "${jadwalId}" telah dimuat ulang dari server.`
-          );
+          if (json.status === 'success') {
+            showToast('success', 'Sync Payment Berhasil', json.message || `Jadwal ${jadwalId} tersinkron.`);
+            showCustomWarning(
+              "Sync Payment Berhasil",
+              json.message || `Status pembayaran & peserta untuk jadwal "${jadwalId}" berhasil diselaraskan. Perubahan akan otomatis tampil di index.html.`,
+              "success"
+            );
+          } else {
+            throw new Error(json.message || `Gagal menyelaraskan data jadwal "${jadwalId}".`);
+          }
+        } catch (err) {
+          showCustomWarning("Gagal Sync Payment", err.message, "error");
         }
-      } catch (err) {
-        await loadDataAdmin();
-        showCustomWarning("Info Sync", `Data jadwal "${jadwalId}" sudah dimuat ulang. (${err.message})`);
-      } finally {
-        if (btn) {
-          btn.innerText = oldText || '🔄 Sync Payment';
-          btn.disabled = false;
-        }
-      }
+      }, `Sedang menyelaraskan pembayaran jadwal ${jadwalId}...`);
     }
 
     function renderUsersAdmin(usersList) {
@@ -1180,8 +1283,8 @@
                 class="flex-1 sm:flex-initial text-[10px] font-bold px-2.5 py-1.5 rounded-lg border bg-amber-50 text-amber-700 border-amber-200 text-center">
                 🔄 Reset Pass
               </button>
-              <button type="button" onclick="toggleStatusUserAdmin('${escapeHtml(u.userId)}', '${isAktif ? 'Nonaktif' : 'Aktif'}')"
-                class="flex-1 sm:flex-initial text-[10px] font-bold px-2.5 py-1.5 rounded-lg border text-center ${isAktif ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200'}">
+              <button type="button" onclick="toggleStatusUserAdmin('${escapeHtml(u.userId)}', '${isAktif ? 'Nonaktif' : 'Aktif'}', this)"
+                class="flex-1 sm:flex-initial text-[10px] font-bold px-2.5 py-1.5 rounded-lg border disabled:opacity-60 text-center ${isAktif ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200'}">
                 ${isAktif ? 'Nonaktifkan' : 'Aktifkan'}
               </button>
             </div>
@@ -1210,28 +1313,24 @@
       const roleCaller = localStorage.getItem('tepak_admin_role') || 'superadmin';
 
       if (!userId || !passwordAwal) {
-        return showCustomWarning("Validasi", "User ID dan password awal wajib diisi!");
+        return showCustomWarning("Validasi", "User ID dan password awal wajib diisi!", "warning");
       }
 
-      const oldText = btn.innerText;
-      btn.innerText = 'Menyimpan...';
-      btn.disabled = true;
-
-      try {
-        const json = await postGasAdmin_({ action: 'add_admin_user', roleCaller, userId, nama, passwordAwal, userRole });
-        if (json.status === 'success') {
-          tutupModalTambahUser();
-          await loadDataAdmin();
-          showCustomWarning("Berhasil", `Akun "${userId}" berhasil dibuat! User bisa langsung login lalu ganti password.`);
-        } else {
-          throw new Error(json.message || 'Gagal membuat user.');
+      await setButtonBusy(btn, '⏳ Menyimpan...', async () => {
+        try {
+          const json = await postGasAdmin_({ action: 'add_admin_user', roleCaller, userId, nama, passwordAwal, userRole });
+          if (json.status === 'success') {
+            tutupModalTambahUser();
+            await loadDataAdmin(false);
+            showToast('success', 'User Dibuat', `Akun @${userId} berhasil ditambahkan.`);
+            showCustomWarning("Berhasil", `Akun "${userId}" berhasil dibuat! User bisa langsung login lalu ganti password.`, "success");
+          } else {
+            throw new Error(json.message || 'Gagal membuat user.');
+          }
+        } catch (err) {
+          showCustomWarning("Gagal Membuat User", err.message, "error");
         }
-      } catch (err) {
-        showCustomWarning("Gagal", err.message);
-      } finally {
-        btn.innerText = oldText;
-        btn.disabled = false;
-      }
+      }, `Sedang membuat akun @${userId}...`);
     }
 
     function bukaModalResetPassUser(userId, nama) {
@@ -1251,56 +1350,85 @@
       const roleCaller = localStorage.getItem('tepak_admin_role') || 'superadmin';
 
       if (!passwordBaru || passwordBaru.length < 6) {
-        return showCustomWarning("Validasi", "Password baru minimal 6 karakter!");
+        return showCustomWarning("Validasi", "Password baru minimal 6 karakter!", "warning");
       }
 
-      const oldText = btn.innerText;
-      btn.innerText = 'Mereset...';
-      btn.disabled = true;
-
-      try {
-        const json = await postGasAdmin_({ action: 'reset_admin_password', roleCaller, userId, passwordBaru });
-        if (json.status === 'success') {
-          tutupModalResetPassUser();
-          await loadDataAdmin();
-          showCustomWarning("Berhasil", `Password untuk @${userId} berhasil direset.`);
-        } else {
-          throw new Error(json.message || 'Gagal mereset password.');
+      await setButtonBusy(btn, '⏳ Mereset...', async () => {
+        try {
+          const json = await postGasAdmin_({ action: 'reset_admin_password', roleCaller, userId, passwordBaru });
+          if (json.status === 'success') {
+            tutupModalResetPassUser();
+            await loadDataAdmin(false);
+            showToast('success', 'Password Direset', `Password @${userId} berhasil direset.`);
+            showCustomWarning("Berhasil", `Password untuk @${userId} berhasil direset.`, "success");
+          } else {
+            throw new Error(json.message || 'Gagal mereset password.');
+          }
+        } catch (err) {
+          showCustomWarning("Gagal Reset Password", err.message, "error");
         }
-      } catch (err) {
-        showCustomWarning("Gagal", err.message);
-      } finally {
-        btn.innerText = oldText;
-        btn.disabled = false;
-      }
+      }, `Sedang mereset password @${userId}...`);
     }
 
-    async function toggleStatusUserAdmin(userId, statusBaru) {
+    async function toggleStatusUserAdmin(userId, statusBaru, btn = null) {
       const roleCaller = localStorage.getItem('tepak_admin_role') || 'superadmin';
-      const json = await postGasAdmin_({ action: 'toggle_admin_user', roleCaller, userId, statusBaru });
-      if (json && json.status !== 'success') {
-        return showCustomWarning("Gagal", json.message || "Gagal mengubah status user.");
-      }
-      await loadDataAdmin();
-    }
-
-    async function accJadwalMaster(jadwalId) {
-      const role = localStorage.getItem('tepak_admin_role') || 'superadmin';
-      showConfirmModal("ACC Jadwal", `Setujui jadwal "${jadwalId}" agar tampil di halaman Home?`, "Ya, ACC", "bg-blue-600 hover:bg-blue-700", async () => {
-        const json = await postGasAdmin_({ action: 'acc_jadwal', role, id: jadwalId });
-        if (json.status === 'success') {
-          await loadDataAdmin();
-          showCustomWarning("Berhasil", "Jadwal telah di-ACC dan kini tampil di Home!");
-        } else {
-          showCustomWarning("Gagal", json.message || "Gagal meng-ACC jadwal.");
+      await setButtonBusy(btn, '⏳ Proses...', async () => {
+        try {
+          const json = await postGasAdmin_({ action: 'toggle_admin_user', roleCaller, userId, statusBaru });
+          if (json && json.status === 'success') {
+            await loadDataAdmin(false);
+            showToast('success', 'Status User Diubah', `Akun @${userId} sekarang ${statusBaru}.`);
+            showCustomWarning("Berhasil", `Status akun @${userId} berhasil diubah menjadi ${statusBaru}.`, "success");
+          } else {
+            throw new Error(json?.message || "Gagal mengubah status user.");
+          }
+        } catch (err) {
+          showCustomWarning("Gagal Ubah Status User", err.message, "error");
         }
-      });
+      }, `Sedang mengubah status @${userId}...`);
     }
 
-    function showConfirmModal(title, desc, confirmButtonText, confirmButtonClass, onConfirm) {
+    async function accJadwalMaster(jadwalId, btn = null) {
+      const role = localStorage.getItem('tepak_admin_role') || 'superadmin';
+      showConfirmModal(
+        "ACC Jadwal",
+        `Setujui jadwal "${jadwalId}" agar tampil di halaman Home?`,
+        "Ya, ACC",
+        "bg-blue-600 hover:bg-blue-700",
+        async () => {
+          await setButtonBusy(btn, '⏳ Meng-ACC...', async () => {
+            try {
+              const json = await postGasAdmin_({ action: 'acc_jadwal', role, id: jadwalId });
+              if (json.status === 'success') {
+                await loadDataAdmin(false);
+                showToast('success', 'Jadwal Di-ACC', `Jadwal ${jadwalId} tampil di Home.`);
+                showCustomWarning("Berhasil", `Jadwal "${jadwalId}" telah di-ACC dan kini tampil di Home!`, "success");
+              } else {
+                throw new Error(json.message || "Gagal meng-ACC jadwal.");
+              }
+            } catch (err) {
+              showCustomWarning("Gagal ACC Jadwal", err.message, "error");
+            }
+          }, `Sedang meng-ACC jadwal ${jadwalId}...`);
+        }
+      );
+    }
+
+    function showConfirmModal(title, desc, confirmButtonText, confirmButtonClass, onConfirm, type = 'confirm') {
       const modal = document.getElementById('customModal');
+      const iconEl = document.getElementById('modalBadgeIcon');
+      const noteEl = document.getElementById('modalStatusNote');
       document.getElementById('modalTitle').innerText = title;
       document.getElementById('modalDesc').innerText = desc;
+
+      if (iconEl) {
+        iconEl.innerText = type === 'danger' ? '🗑️' : (type === 'warning' ? '⚠️' : '❓');
+      }
+      if (noteEl) {
+        noteEl.classList.add('hidden');
+        noteEl.innerText = '';
+      }
+
       const btnConfirm = document.getElementById('modalBtnConfirm');
       btnConfirm.innerText = confirmButtonText;
       btnConfirm.className = "flex-1 font-bold text-xs py-2.5 px-3 rounded-xl transition text-white " + confirmButtonClass;
@@ -1313,16 +1441,51 @@
       document.getElementById('modalBtnCancel').parentNode.replaceChild(newBtnCancel, document.getElementById('modalBtnCancel'));
 
       newBtnConfirm.addEventListener('click', () => { modal.classList.add('hidden'); onConfirm(); });
-      newBtnCancel.addEventListener('click', () => { modal.classList.add('hidden'); });
+      newBtnCancel.addEventListener('click', () => {
+        modal.classList.add('hidden');
+        showToast('info', 'Dibatalkan', 'Aksi dibatalkan oleh admin.');
+      });
     }
 
-    function showCustomWarning(title, desc) {
+    function showCustomWarning(title, desc, type = 'info') {
       const modal = document.getElementById('customModal');
+      const iconEl = document.getElementById('modalBadgeIcon');
+      const noteEl = document.getElementById('modalStatusNote');
       document.getElementById('modalTitle').innerText = title;
       document.getElementById('modalDesc').innerText = desc;
+
+      const isSuccess = type === 'success';
+      const isError = type === 'error';
+      const isWarning = type === 'warning';
+
+      if (iconEl) {
+        iconEl.innerText = isSuccess ? '✅' : (isError ? '❌' : (isWarning ? '⚠️' : 'ℹ️'));
+      }
+      if (noteEl) {
+        noteEl.classList.remove('hidden');
+        if (isSuccess) {
+          noteEl.className = "text-[11px] font-bold px-3 py-2 rounded-xl border bg-emerald-50 text-emerald-800 border-emerald-200";
+          noteEl.innerText = "Status: Berhasil diproses";
+        } else if (isError) {
+          noteEl.className = "text-[11px] font-bold px-3 py-2 rounded-xl border bg-rose-50 text-rose-800 border-rose-200";
+          noteEl.innerText = "Status: Gagal diproses";
+        } else if (isWarning) {
+          noteEl.className = "text-[11px] font-bold px-3 py-2 rounded-xl border bg-amber-50 text-amber-800 border-amber-200";
+          noteEl.innerText = "Status: Perlu perhatian";
+        } else {
+          noteEl.className = "text-[11px] font-bold px-3 py-2 rounded-xl border bg-blue-50 text-blue-800 border-blue-200";
+          noteEl.innerText = "Informasi";
+        }
+      }
+
       const btnConfirm = document.getElementById('modalBtnConfirm');
       btnConfirm.innerText = "OK";
-      btnConfirm.className = "flex-1 font-bold text-xs py-2.5 px-3 rounded-xl transition text-white bg-blue-600 hover:bg-blue-700";
+      btnConfirm.className = isSuccess
+        ? "flex-1 font-bold text-xs py-2.5 px-3 rounded-xl transition text-white bg-emerald-600 hover:bg-emerald-700"
+        : (isError
+          ? "flex-1 font-bold text-xs py-2.5 px-3 rounded-xl transition text-white bg-rose-600 hover:bg-rose-700"
+          : "flex-1 font-bold text-xs py-2.5 px-3 rounded-xl transition text-white bg-blue-600 hover:bg-blue-700");
+
       document.getElementById('modalBtnCancel').classList.add('hidden');
       modal.classList.remove('hidden');
 
@@ -1507,24 +1670,30 @@
       }).join('');
     }
 
-    function copyDaftarPenggunaVoucher() {
+    async function copyDaftarPenggunaVoucher(btn = null) {
       const activeKode = document.getElementById('filterKodeVoucher')?.value || '';
       const filtered = activeKode
         ? penggunaVoucherData.filter(item => item.kode === activeKode)
         : penggunaVoucherData;
 
       if (filtered.length === 0) {
-        return showCustomWarning("Kosong", "Tidak ada data pengguna voucher untuk disalin.");
+        return showCustomWarning("Kosong", "Tidak ada data pengguna voucher untuk disalin.", "warning");
       }
 
-      const totalSpentFiltered = filtered.reduce((acc, item) => acc + (item.spent || 0), 0);
-      const judul = activeKode ? `🎟️ *PENGGUNA VOUCHER: ${activeKode}*` : `🎟️ *REKAP PENGGUNA VOUCHER*`;
-      const lines = filtered.map((item, idx) => `${idx + 1}. ${item.nama} — ${item.kode} (${item.jadwalLabel}) [Spent: ${formatRp.format(item.spent)}]`);
-      const text = `${judul}\nTotal Pemakai: ${filtered.length} | Total Spent: ${formatRp.format(totalSpentFiltered)}\n\n${lines.join('\n')}`;
+      await setButtonBusy(btn, '⏳ Menyalin...', async () => {
+        try {
+          const totalSpentFiltered = filtered.reduce((acc, item) => acc + (item.spent || 0), 0);
+          const judul = activeKode ? `🎟️ *PENGGUNA VOUCHER: ${activeKode}*` : `🎟️ *REKAP PENGGUNA VOUCHER*`;
+          const lines = filtered.map((item, idx) => `${idx + 1}. ${item.nama} — ${item.kode} (${item.jadwalLabel}) [Spent: ${formatRp.format(item.spent)}]`);
+          const text = `${judul}\nTotal Pemakai: ${filtered.length} | Total Spent: ${formatRp.format(totalSpentFiltered)}\n\n${lines.join('\n')}`;
 
-      navigator.clipboard.writeText(text).then(() => {
-        showCustomWarning("Berhasil", "Daftar pengguna voucher berhasil disalin ke clipboard!");
-      });
+          await navigator.clipboard.writeText(text);
+          showToast('success', 'Tersalin', 'Daftar pengguna voucher disalin ke clipboard.');
+          showCustomWarning("Berhasil", "Daftar pengguna voucher berhasil disalin ke clipboard!", "success");
+        } catch (err) {
+          showCustomWarning("Gagal Menyalin", "Tidak dapat menyalin ke clipboard: " + err.message, "error");
+        }
+      }, 'Menyalin daftar pengguna voucher...');
     }
 
     function renderDaftarPemakaiVoucherKartu(v, spentInfo) {
@@ -1551,8 +1720,8 @@
               <div class="text-[10px] text-slate-500 truncate">${escapeHtml(p.jadwalInfo || p.jadwalId || '-')}</div>
             </div>
             <button type="button"
-              onclick="hapusPemakaianVoucher('${escapeHtml(kodeBersih)}', ${p.rowIndex}, '${escapeHtml(p.nama || 'Peserta')}')"
-              class="shrink-0 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-[10px] px-2.5 py-1 rounded-lg transition">
+              onclick="hapusPemakaianVoucher('${escapeHtml(kodeBersih)}', ${p.rowIndex}, '${escapeHtml(p.nama || 'Peserta')}', this)"
+              class="shrink-0 bg-rose-50 hover:bg-rose-100 disabled:opacity-60 text-rose-700 border border-rose-200 font-bold text-[10px] px-2.5 py-1 rounded-lg transition">
               Hapus
             </button>
           </div>
@@ -1560,7 +1729,7 @@
       }).join('');
     }
 
-    async function hapusPemakaianVoucher(kodeVoucher, rowIndex, namaPeserta) {
+    async function hapusPemakaianVoucher(kodeVoucher, rowIndex, namaPeserta, btn = null) {
       const role = localStorage.getItem('tepak_admin_role') || 'superadmin';
       const kodeBersih = bersihkanKodeVoucher_(kodeVoucher);
       const p = (cachedDataAdmin.pemain || []).find(item => Number(item.rowIndex) === Number(rowIndex));
@@ -1573,25 +1742,29 @@
         "Ya, Hapus",
         "bg-rose-600 hover:bg-rose-700",
         async () => {
-          try {
-            const json = await postGasAdmin_({
-              action: 'hapus_pemakaian_voucher',
-              role: role,
-              kodeVoucher: kodeBersih,
-              rowIndex: parseInt(rowIndex, 10),
-              tagihanBaru: htmNormal,
-              kembalikanTagihan: true
-            });
-            if (json.status === 'success') {
-              await loadDataAdmin();
-              showCustomWarning("Berhasil", `Pemakaian voucher "${kodeBersih}" untuk ${namaPeserta} berhasil dihapus.`);
-            } else {
-              throw new Error(json.message || 'Gagal menghapus pemakaian voucher.');
+          await setButtonBusy(btn, '⏳ Menghapus...', async () => {
+            try {
+              const json = await postGasAdmin_({
+                action: 'hapus_pemakaian_voucher',
+                role: role,
+                kodeVoucher: kodeBersih,
+                rowIndex: parseInt(rowIndex, 10),
+                tagihanBaru: htmNormal,
+                kembalikanTagihan: true
+              });
+              if (json.status === 'success') {
+                await loadDataAdmin(false);
+                showToast('success', 'Pemakaian Dihapus', `Voucher ${kodeBersih} untuk ${namaPeserta} dihapus.`);
+                showCustomWarning("Berhasil", `Pemakaian voucher "${kodeBersih}" untuk ${namaPeserta} berhasil dihapus.`, "success");
+              } else {
+                throw new Error(json.message || 'Gagal menghapus pemakaian voucher.');
+              }
+            } catch (err) {
+              showCustomWarning("Gagal Hapus Pemakaian Voucher", err.message, "error");
             }
-          } catch (err) {
-            showCustomWarning("Gagal", err.message);
-          }
-        }
+          }, `Sedang menghapus pemakaian voucher ${kodeBersih}...`);
+        },
+        'danger'
       );
     }
 
@@ -1603,44 +1776,47 @@
         "Ya, Sinkronkan",
         "bg-blue-600 hover:bg-blue-700",
         async () => {
-          const oldText = btn ? btn.innerText : '';
-          if (btn) {
-            btn.innerText = 'Menyinkronkan...';
-            btn.disabled = true;
-          }
-          try {
-            const json = await postGasAdmin_({
-              action: 'sinkron_kuota_voucher',
-              role: role
-            });
-            if (json.status === 'success') {
-              await loadDataAdmin();
-              showCustomWarning("Berhasil", json.message || "Kuota voucher berhasil disinkronkan.");
-            } else {
-              throw new Error(json.message || 'Gagal menyinkronkan kuota.');
+          await setButtonBusy(btn, '⏳ Menyinkronkan...', async () => {
+            try {
+              const json = await postGasAdmin_({
+                action: 'sinkron_kuota_voucher',
+                role: role
+              });
+              if (json.status === 'success') {
+                await loadDataAdmin(false);
+                showToast('success', 'Kuota Tersinkron', 'Kuota voucher berhasil disinkronkan.');
+                showCustomWarning("Berhasil", json.message || "Kuota voucher berhasil disinkronkan.", "success");
+              } else {
+                throw new Error(json.message || 'Gagal menyinkronkan kuota.');
+              }
+            } catch (err) {
+              showCustomWarning("Gagal Sinkron Kuota", err.message, "error");
             }
-          } catch (err) {
-            showCustomWarning("Gagal", err.message);
-          } finally {
-            if (btn) {
-              btn.innerText = oldText;
-              btn.disabled = false;
-            }
-          }
+          }, 'Sedang menyinkronkan kuota voucher...');
         }
       );
     }
 
-    async function loadDataAdmin() {
+    async function refreshDataAdminManual(btn) {
+      await setButtonBusy(btn, '⏳ Memuat...', async () => {
+        await loadDataAdmin(true);
+      }, 'Sedang memuat ulang data dari server...');
+    }
+
+    async function loadDataAdmin(showFeedback = false) {
       const divAktif = document.getElementById('containerJadwalAktif');
       const divNonaktif = document.getElementById('containerJadwalNonaktif');
       const divVoucherList = document.getElementById('containerVoucherAdminList');
 
       document.getElementById('totalDanaLunas').innerText = 'Memuat...';
       document.getElementById('totalDanaPending').innerText = 'Memuat...';
+      setProcessingState(true, 'Sedang memuat data dashboard...');
 
       try {
         const response = await fetch(getFreshGasUrl(), { cache: 'no-store' });
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}: Gagal mengambil data.`);
+        }
         const data = await response.json();
         cachedDataAdmin = data;
 
@@ -1688,7 +1864,7 @@
                   <span class="text-[10px] font-bold px-2 py-0.5 rounded-md border ${statusBadgeClass}">${escapeHtml(v.status)}</span>
                   <h4 class="font-extrabold text-sm text-slate-900 mt-1 font-mono tracking-wider break-all">${escapeHtml(kodeBersih)}</h4>
                 </div>
-                <button type="button" onclick="hapusVoucherAdmin('${escapeHtml(kodeBersih)}')" class="text-slate-400 hover:text-rose-600 text-xs p-1.5 shrink-0">🗑️</button>
+                <button type="button" onclick="hapusVoucherAdmin('${escapeHtml(kodeBersih)}', this)" class="text-slate-400 hover:text-rose-600 disabled:opacity-50 text-xs p-1.5 shrink-0">🗑️</button>
               </div>
               <div class="bg-slate-50 rounded-xl p-2.5 text-xs space-y-1 border border-slate-100 text-slate-600">
                 <div class="flex justify-between gap-2"><span>Diskon:</span><span class="font-bold text-slate-800">${v.tipe === 'persen' ? v.persen + '%' : 'Rp ' + Number(v.nilai).toLocaleString('id-ID')}</span></div>
@@ -1742,7 +1918,7 @@
 
             const actionAccBtn = !isLunas
               ? `<button type="button" onclick="bukaModalAcc(${p.rowIndex}, '${escapeHtml(p.nama)}', '${escapeHtml(kodeBersih)}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold px-2.5 py-1 rounded-lg transition shadow-2xs">ACC</button>`
-              : `<button type="button" onclick="batalAccPemain(${p.rowIndex}, '${escapeHtml(p.nama)}')" class="bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-[10px] font-bold px-2 py-1 rounded-lg transition">Batal ACC</button>`;
+              : `<button type="button" onclick="batalAccPemain(${p.rowIndex}, '${escapeHtml(p.nama)}', this)" class="bg-amber-50 hover:bg-amber-100 disabled:opacity-60 text-amber-700 border border-amber-200 text-[10px] font-bold px-2 py-1 rounded-lg transition">Batal ACC</button>`;
 
             const badgeStatus = isLunas
               ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">Lunas 🟢</span>`
@@ -1769,7 +1945,7 @@
                 <div class="flex items-center gap-1 shrink-0">
                   ${actionAccBtn}
                   <button type="button" onclick="bukaModalEditNominal(${p.rowIndex})" class="text-slate-400 hover:text-blue-600 text-xs font-bold p-1 transition" title="Edit Nama, Tagihan & Voucher">✏️</button>
-                  <button type="button" onclick="hapusPemain(${p.rowIndex})" class="text-slate-400 hover:text-rose-600 text-xs font-bold p-1 transition" title="Hapus Peserta">🗑️</button>
+                  <button type="button" onclick="hapusPemain(${p.rowIndex}, '${escapeHtml(p.nama)}', this)" class="text-slate-400 hover:text-rose-600 disabled:opacity-50 text-xs font-bold p-1 transition" title="Hapus Peserta">🗑️</button>
                 </div>
               </li>
             `;
@@ -1787,7 +1963,7 @@
             : '';
 
           const btnAccJadwalHtml = isMenungguAcc
-            ? `<button type="button" onclick="accJadwalMaster('${escapeHtml(j.id)}')" class="w-full sm:w-auto text-[11px] font-bold px-3 py-2 rounded-xl border bg-blue-600 hover:bg-blue-700 text-white border-blue-700 transition shadow-2xs text-center">✅ ACC Tampil di Home</button>`
+            ? `<button type="button" onclick="accJadwalMaster('${escapeHtml(j.id)}', this)" class="w-full sm:w-auto text-[11px] font-bold px-3 py-2 rounded-xl border bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white border-blue-700 transition shadow-2xs text-center">✅ ACC Tampil di Home</button>`
             : '';
 
           const toggleStatusBtnText = isNonaktif ? 'Aktifkan Kembali' : 'Tutup Jadwal';
@@ -1822,9 +1998,9 @@
               <div class="flex flex-wrap gap-1.5">
                 ${btnAccJadwalHtml}
                 <button type="button" onclick="bukaModalEditJadwal('${escapeHtml(j.id)}')" class="flex-1 sm:flex-initial text-[11px] font-bold px-2.5 py-1.5 rounded-lg border bg-white hover:bg-slate-50 text-slate-700 border-slate-200 transition text-center">✏️ Edit</button>
-                <button type="button" onclick="syncPaymentJadwal('${escapeHtml(j.id)}', this)" class="flex-1 sm:flex-initial text-[11px] font-bold px-2.5 py-1.5 rounded-lg border bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border-indigo-200 transition text-center">🔄 Sync Payment</button>
-                <button type="button" onclick="salinRekapWa('${escapeHtml(j.id)}')" class="flex-1 sm:flex-initial text-[11px] font-bold px-2.5 py-1.5 rounded-lg border bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border-emerald-200 transition text-center">📋 Rekap WA</button>
-                <button type="button" onclick="toggleStatusJadwal('${escapeHtml(j.id)}', '${isNonaktif ? 'Aktif' : 'Nonaktif'}')" class="w-full sm:w-auto text-[11px] font-bold px-2.5 py-1.5 rounded-lg border transition text-center ${toggleStatusBtnClass}">${toggleStatusBtnText}</button>
+                <button type="button" onclick="syncPaymentJadwal('${escapeHtml(j.id)}', this)" class="flex-1 sm:flex-initial text-[11px] font-bold px-2.5 py-1.5 rounded-lg border bg-indigo-50 hover:bg-indigo-100 disabled:opacity-60 text-indigo-700 border-indigo-200 transition text-center">🔄 Sync Payment</button>
+                <button type="button" onclick="salinRekapWa('${escapeHtml(j.id)}', this)" class="flex-1 sm:flex-initial text-[11px] font-bold px-2.5 py-1.5 rounded-lg border bg-emerald-50 hover:bg-emerald-100 disabled:opacity-60 text-emerald-700 border-emerald-200 transition text-center">📋 Rekap WA</button>
+                <button type="button" onclick="toggleStatusJadwal('${escapeHtml(j.id)}', '${isNonaktif ? 'Aktif' : 'Nonaktif'}', this)" class="w-full sm:w-auto text-[11px] font-bold px-2.5 py-1.5 rounded-lg border disabled:opacity-60 transition text-center ${toggleStatusBtnClass}">${toggleStatusBtnText}</button>
               </div>
 
               <div class="flex flex-wrap gap-1.5 pt-0.5">
@@ -1858,8 +2034,19 @@
 
         gantiTabJadwal(currentTabJadwal);
 
+        if (showFeedback) {
+          showToast('success', 'Data Diperbarui', 'Data jadwal, peserta, dan voucher berhasil dimuat ulang.');
+          showCustomWarning("Berhasil Refresh", "Data terbaru berhasil dimuat dari server.", "success");
+        }
+
       } catch (e) {
         divAktif.innerHTML = '<div class="text-center text-xs text-rose-500 py-4 bg-rose-50 rounded-2xl border">Gagal memuat data superadmin.</div>';
+        showToast('error', 'Gagal Memuat Data', e.message || 'Terjadi kesalahan saat mengambil data.');
+        if (showFeedback) {
+          showCustomWarning("Gagal Memuat Data", e.message || "Terjadi kesalahan saat memuat data dari server.", "error");
+        }
+      } finally {
+        setProcessingState(false);
       }
     }
 
@@ -1875,9 +2062,9 @@
       const dariInput = document.getElementById('inputAccDariNo');
       const sampaiInput = document.getElementById('inputAccSampaiNo');
       dariInput.max = Math.max(1, totalPeserta);
-      sampiInput.max = Math.max(1, totalPeserta);
+      sampaiInput.max = Math.max(1, totalPeserta);
       dariInput.value = totalPeserta > 0 ? 1 : 0;
-      sampiInput.value = totalPeserta > 0 ? totalPeserta : 0;
+      sampaiInput.value = totalPeserta > 0 ? totalPeserta : 0;
       document.getElementById('inputAccMassalVoucher').value = '';
 
       document.getElementById('modalAccMassal').classList.remove('hidden');
@@ -1904,53 +2091,50 @@
 
       const peserta = (cachedDataAdmin.pemain || []).filter(p => String(p.jadwalId) === String(jadwalId) && isPesertaAktif_(p));
       if (peserta.length === 0) {
-        return showCustomWarning("Kosong", "Belum ada peserta aktif di jadwal ini.");
+        return showCustomWarning("Kosong", "Belum ada peserta aktif di jadwal ini.", "warning");
       }
       if (!dariNo || !sampaiNo || dariNo < 1 || sampaiNo < 1) {
-        return showCustomWarning("Validasi", "Nomor awal dan akhir wajib diisi minimal 1.");
+        return showCustomWarning("Validasi", "Nomor awal dan akhir wajib diisi minimal 1.", "warning");
       }
       if (dariNo > sampaiNo) {
-        return showCustomWarning("Validasi", "Nomor 'Dari No.' tidak boleh lebih besar dari 'Sampai No.'.");
+        return showCustomWarning("Validasi", "Nomor 'Dari No.' tidak boleh lebih besar dari 'Sampai No.'.", "warning");
       }
       if (dariNo > peserta.length) {
-        return showCustomWarning("Validasi", `Nomor melebihi jumlah peserta aktif (${peserta.length}).`);
+        return showCustomWarning("Validasi", `Nomor melebihi jumlah peserta aktif (${peserta.length}).`, "warning");
       }
 
       const targetSlice = peserta.slice(dariNo - 1, Math.min(sampaiNo, peserta.length));
       const rowIndices = targetSlice.map(p => parseInt(p.rowIndex, 10)).filter(Boolean);
 
       if (rowIndices.length === 0) {
-        return showCustomWarning("Kosong", "Tidak ada peserta yang cocok pada rentang nomor tersebut.");
+        return showCustomWarning("Kosong", "Tidak ada peserta yang cocok pada rentang nomor tersebut.", "warning");
       }
 
-      const oldText = btn.innerText;
-      btn.innerText = 'Memproses...';
-      btn.disabled = true;
+      await setButtonBusy(btn, '⏳ Memproses ACC...', async () => {
+        try {
+          const json = await postGasAdmin_({
+            action: 'acc_massal_peserta',
+            role: role,
+            jadwalId: jadwalId,
+            dariNo: dariNo,
+            sampaiNo: Math.min(sampaiNo, peserta.length),
+            rowIndices: rowIndices,
+            kodeVoucher: kodeVoucher
+          });
 
-      try {
-        const json = await postGasAdmin_({
-          action: 'acc_massal_peserta',
-          role: role,
-          jadwalId: jadwalId,
-          dariNo: dariNo,
-          sampaiNo: Math.min(sampaiNo, peserta.length),
-          rowIndices: rowIndices,
-          kodeVoucher: kodeVoucher
-        });
-
-        if (json.status === 'success') {
-          tutupModalAccMassal();
-          await loadDataAdmin();
-          showCustomWarning("Berhasil", json.message || `${rowIndices.length} peserta pada no. ${dariNo}-${Math.min(sampaiNo, peserta.length)} berhasil diproses ACC.`);
-        } else {
-          throw new Error(json.message || 'Gagal melakukan ACC massal.');
+          if (json.status === 'success') {
+            tutupModalAccMassal();
+            await loadDataAdmin(false);
+            const msg = json.message || `${rowIndices.length} peserta pada no. ${dariNo}-${Math.min(sampaiNo, peserta.length)} berhasil diproses ACC.`;
+            showToast('success', 'ACC Massal Berhasil', msg);
+            showCustomWarning("Berhasil", msg, "success");
+          } else {
+            throw new Error(json.message || 'Gagal melakukan ACC massal.');
+          }
+        } catch (err) {
+          showCustomWarning("Gagal ACC Massal", err.message, "error");
         }
-      } catch (err) {
-        showCustomWarning("Gagal", err.message);
-      } finally {
-        btn.innerText = oldText;
-        btn.disabled = false;
-      }
+      }, `Sedang memproses ACC massal (${rowIndices.length} peserta)...`);
     }
 
     function bukaModalBatalAccMassal(jadwalId) {
@@ -1965,9 +2149,9 @@
       const dariInput = document.getElementById('inputBatalAccDariNo');
       const sampaiInput = document.getElementById('inputBatalAccSampaiNo');
       dariInput.max = Math.max(1, totalPeserta);
-      sampiInput.max = Math.max(1, totalPeserta);
+      sampaiInput.max = Math.max(1, totalPeserta);
       dariInput.value = totalPeserta > 0 ? 1 : 0;
-      sampiInput.value = totalPeserta > 0 ? totalPeserta : 0;
+      sampaiInput.value = totalPeserta > 0 ? totalPeserta : 0;
       document.getElementById('chkResetTagihanHtm').checked = true;
       document.getElementById('chkBatalkanVoucherMassal').checked = false;
 
@@ -1999,16 +2183,16 @@
       const peserta = (cachedDataAdmin.pemain || []).filter(p => String(p.jadwalId) === String(jadwalId) && isPesertaAktif_(p));
 
       if (peserta.length === 0) {
-        return showCustomWarning("Kosong", "Belum ada peserta aktif di jadwal ini.");
+        return showCustomWarning("Kosong", "Belum ada peserta aktif di jadwal ini.", "warning");
       }
       if (!dariNo || !sampaiNo || dariNo < 1 || sampaiNo < 1) {
-        return showCustomWarning("Validasi", "Nomor awal dan akhir wajib diisi minimal 1.");
+        return showCustomWarning("Validasi", "Nomor awal dan akhir wajib diisi minimal 1.", "warning");
       }
       if (dariNo > sampaiNo) {
-        return showCustomWarning("Validasi", "Nomor 'Dari No.' tidak boleh lebih besar dari 'Sampai No.'.");
+        return showCustomWarning("Validasi", "Nomor 'Dari No.' tidak boleh lebih besar dari 'Sampai No.'.", "warning");
       }
       if (dariNo > peserta.length) {
-        return showCustomWarning("Validasi", `Nomor melebihi jumlah peserta aktif (${peserta.length}).`);
+        return showCustomWarning("Validasi", `Nomor melebihi jumlah peserta aktif (${peserta.length}).`, "warning");
       }
 
       const clampedSampai = Math.min(sampaiNo, peserta.length);
@@ -2016,39 +2200,36 @@
       const rowIndices = targetSlice.map(p => parseInt(p.rowIndex, 10)).filter(Boolean);
 
       if (rowIndices.length === 0) {
-        return showCustomWarning("Kosong", "Tidak ada peserta pada rentang tersebut.");
+        return showCustomWarning("Kosong", "Tidak ada peserta pada rentang tersebut.", "warning");
       }
 
-      const oldText = btn.innerText;
-      btn.innerText = 'Memproses...';
-      btn.disabled = true;
+      await setButtonBusy(btn, '⏳ Membatalkan...', async () => {
+        try {
+          const json = await postGasAdmin_({
+            action: 'batal_acc_massal_peserta',
+            role: role,
+            jadwalId: jadwalId,
+            dariNo: dariNo,
+            sampaiNo: clampedSampai,
+            rowIndices: rowIndices,
+            kembalikanTagihan: kembalikanTagihan,
+            tagihanBaru: htmNormal,
+            batalkanVoucher: batalkanVoucher
+          });
 
-      try {
-        const json = await postGasAdmin_({
-          action: 'batal_acc_massal_peserta',
-          role: role,
-          jadwalId: jadwalId,
-          dariNo: dariNo,
-          sampaiNo: clampedSampai,
-          rowIndices: rowIndices,
-          kembalikanTagihan: kembalikanTagihan,
-          tagihanBaru: htmNormal,
-          batalkanVoucher: batalkanVoucher
-        });
-
-        if (json.status === 'success') {
-          tutupModalBatalAccMassal();
-          await loadDataAdmin();
-          showCustomWarning("Berhasil", json.message || `Status ACC peserta no. ${dariNo}-${clampedSampai} berhasil dibatalkan.`);
-        } else {
-          throw new Error(json.message || 'Gagal melakukan batal ACC massal.');
+          if (json.status === 'success') {
+            tutupModalBatalAccMassal();
+            await loadDataAdmin(false);
+            const msg = json.message || `Status ACC peserta no. ${dariNo}-${clampedSampai} berhasil dibatalkan.`;
+            showToast('success', 'Batal ACC Berhasil', msg);
+            showCustomWarning("Berhasil", msg, "success");
+          } else {
+            throw new Error(json.message || 'Gagal melakukan batal ACC massal.');
+          }
+        } catch (err) {
+          showCustomWarning("Gagal Batal ACC Massal", err.message, "error");
         }
-      } catch (err) {
-        showCustomWarning("Gagal", err.message);
-      } finally {
-        btn.innerText = oldText;
-        btn.disabled = false;
-      }
+      }, `Sedang membatalkan ACC massal (${rowIndices.length} peserta)...`);
     }
 
     function bukaModalHapusMassal(jadwalId) {
@@ -2063,9 +2244,9 @@
       const dariInput = document.getElementById('inputHapusDariNo');
       const sampaiInput = document.getElementById('inputHapusSampaiNo');
       dariInput.max = Math.max(1, totalPeserta);
-      sampiInput.max = Math.max(1, totalPeserta);
+      sampaiInput.max = Math.max(1, totalPeserta);
       dariInput.value = totalPeserta > 0 ? 1 : 0;
-      sampiInput.value = totalPeserta > 0 ? totalPeserta : 0;
+      sampaiInput.value = totalPeserta > 0 ? totalPeserta : 0;
       document.getElementById('chkKembalikanKuotaVoucherHapus').checked = true;
 
       document.getElementById('modalHapusMassal').classList.remove('hidden');
@@ -2092,16 +2273,16 @@
 
       const peserta = (cachedDataAdmin.pemain || []).filter(p => String(p.jadwalId) === String(jadwalId) && isPesertaAktif_(p));
       if (peserta.length === 0) {
-        return showCustomWarning("Kosong", "Belum ada peserta aktif di jadwal ini.");
+        return showCustomWarning("Kosong", "Belum ada peserta aktif di jadwal ini.", "warning");
       }
       if (!dariNo || !sampaiNo || dariNo < 1 || sampaiNo < 1) {
-        return showCustomWarning("Validasi", "Nomor awal dan akhir wajib diisi minimal 1.");
+        return showCustomWarning("Validasi", "Nomor awal dan akhir wajib diisi minimal 1.", "warning");
       }
       if (dariNo > sampaiNo) {
-        return showCustomWarning("Validasi", "Nomor 'Dari No.' tidak boleh lebih besar dari 'Sampai No.'.");
+        return showCustomWarning("Validasi", "Nomor 'Dari No.' tidak boleh lebih besar dari 'Sampai No.'.", "warning");
       }
       if (dariNo > peserta.length) {
-        return showCustomWarning("Validasi", `Nomor melebihi jumlah peserta aktif (${peserta.length}).`);
+        return showCustomWarning("Validasi", `Nomor melebihi jumlah peserta aktif (${peserta.length}).`, "warning");
       }
 
       const clampedSampai = Math.min(sampaiNo, peserta.length);
@@ -2117,27 +2298,32 @@
         "Ya, Hapus",
         "bg-rose-600 hover:bg-rose-700",
         async () => {
-          try {
-            const json = await postGasAdmin_({
-              action: 'hapus_massal_peserta',
-              role: role,
-              jadwalId: jadwalId,
-              dariNo: dariNo,
-              sampaiNo: clampedSampai,
-              rowIndices: rowIndices,
-              kembalikanKuotaVoucher: kembalikanKuotaVoucher
-            });
+          await setButtonBusy(btn, '⏳ Menghapus...', async () => {
+            try {
+              const json = await postGasAdmin_({
+                action: 'hapus_massal_peserta',
+                role: role,
+                jadwalId: jadwalId,
+                dariNo: dariNo,
+                sampaiNo: clampedSampai,
+                rowIndices: rowIndices,
+                kembalikanKuotaVoucher: kembalikanKuotaVoucher
+              });
 
-            if (json.status === 'success') {
-              await loadDataAdmin();
-              showCustomWarning("Berhasil", json.message || `${rowIndices.length} peserta berhasil dihapus dari jadwal.`);
-            } else {
-              throw new Error(json.message || 'Gagal menghapus peserta secara massal.');
+              if (json.status === 'success') {
+                await loadDataAdmin(false);
+                const msg = json.message || `${rowIndices.length} peserta berhasil dihapus dari jadwal.`;
+                showToast('success', 'Hapus Massal Berhasil', msg);
+                showCustomWarning("Berhasil", msg, "success");
+              } else {
+                throw new Error(json.message || 'Gagal menghapus peserta secara massal.');
+              }
+            } catch (err) {
+              showCustomWarning("Gagal Hapus Massal", err.message, "error");
             }
-          } catch (err) {
-            showCustomWarning("Gagal", err.message);
-          }
-        }
+          }, `Sedang menghapus ${rowIndices.length} peserta...`);
+        },
+        'danger'
       );
     }
 
@@ -2154,28 +2340,24 @@
       const kodeVoucher = bersihkanKodeVoucher_(document.getElementById('inputAccVoucher').value);
       const role = localStorage.getItem('tepak_admin_role') || 'superadmin';
 
-      const oldText = btn.innerText;
-      btn.innerText = 'Memproses...';
-      btn.disabled = true;
-
-      try {
-        const json = await postGasAdmin_({ action: 'update_status', role: role, rowIndex: parseInt(rowIndex), statusBaru: 'Lunas 🟢', kodeVoucher: kodeVoucher });
-        if (json.status === 'success') {
-          tutupModalAcc();
-          await loadDataAdmin();
-          showCustomWarning("Berhasil", "Pembayaran telah di-ACC & E-Ticket sudah dikirim!");
-        } else {
-          throw new Error(json.message || 'Gagal ACC pembayaran.');
+      await setButtonBusy(btn, '⏳ Meng-ACC & Kirim...', async () => {
+        try {
+          const json = await postGasAdmin_({ action: 'update_status', role: role, rowIndex: parseInt(rowIndex), statusBaru: 'Lunas 🟢', kodeVoucher: kodeVoucher });
+          if (json.status === 'success') {
+            tutupModalAcc();
+            await loadDataAdmin(false);
+            showToast('success', 'ACC Berhasil', 'Pembayaran di-ACC & E-Ticket dikirim.');
+            showCustomWarning("Berhasil", "Pembayaran telah di-ACC & E-Ticket sudah dikirim!", "success");
+          } else {
+            throw new Error(json.message || 'Gagal ACC pembayaran.');
+          }
+        } catch (err) {
+          showCustomWarning("Gagal ACC Pembayaran", err.message, "error");
         }
-      } catch (err) {
-        showCustomWarning("Gagal ACC", err.message);
-      } finally {
-        btn.innerText = oldText;
-        btn.disabled = false;
-      }
+      }, 'Sedang memproses ACC & mengirim E-Ticket...');
     }
 
-    async function batalAccPemain(rowIndex, namaPeserta) {
+    async function batalAccPemain(rowIndex, namaPeserta, btn = null) {
       const role = localStorage.getItem('tepak_admin_role') || 'superadmin';
       const p = (cachedDataAdmin.pemain || []).find(item => Number(item.rowIndex) === Number(rowIndex));
       const j = p ? (cachedDataAdmin.jadwal || []).find(jd => String(jd.id) === String(p.jadwalId)) : null;
@@ -2187,25 +2369,29 @@
         "Ya, Batalkan ACC",
         "bg-amber-600 hover:bg-amber-700",
         async () => {
-          try {
-            const json = await postGasAdmin_({
-              action: 'update_status',
-              role: role,
-              rowIndex: parseInt(rowIndex, 10),
-              statusBaru: 'Menunggu Konfirmasi 🟡',
-              tagihanBaru: htmNormal,
-              kembalikanTagihan: true
-            });
-            if (json.status === 'success') {
-              await loadDataAdmin();
-              showCustomWarning("Berhasil", `Status ${namaPeserta} dikembalikan ke Menunggu Konfirmasi 🟡.`);
-            } else {
-              throw new Error(json.message || 'Gagal membatalkan ACC.');
+          await setButtonBusy(btn, '⏳ Membatalkan...', async () => {
+            try {
+              const json = await postGasAdmin_({
+                action: 'update_status',
+                role: role,
+                rowIndex: parseInt(rowIndex, 10),
+                statusBaru: 'Menunggu Konfirmasi 🟡',
+                tagihanBaru: htmNormal,
+                kembalikanTagihan: true
+              });
+              if (json.status === 'success') {
+                await loadDataAdmin(false);
+                showToast('success', 'ACC Dibatalkan', `Status ${namaPeserta} kembali Menunggu Konfirmasi.`);
+                showCustomWarning("Berhasil", `Status ${namaPeserta} dikembalikan ke Menunggu Konfirmasi 🟡.`, "success");
+              } else {
+                throw new Error(json.message || 'Gagal membatalkan ACC.');
+              }
+            } catch (err) {
+              showCustomWarning("Gagal Batal ACC", err.message, "error");
             }
-          } catch (err) {
-            showCustomWarning("Gagal", err.message);
-          }
-        }
+          }, `Sedang membatalkan ACC ${namaPeserta}...`);
+        },
+        'warning'
       );
     }
 
@@ -2263,33 +2449,31 @@
         "Ya, Batalkan Voucher",
         "bg-rose-600 hover:bg-rose-700",
         async () => {
-          const oldText = btn.innerText;
-          btn.innerText = 'Membatalkan...';
-          btn.disabled = true;
-          try {
-            const json = await postGasAdmin_({
-              action: 'batalkan_voucher_peserta',
-              role: role,
-              rowIndex: rowIndex,
-              kodeVoucher: kodeVoucher,
-              namaBaru: namaBaru,
-              tagihanBaru: htmNormal,
-              kembalikanTagihan: true
-            });
-            if (json.status === 'success') {
-              tutupModalEditNominal();
-              await loadDataAdmin();
-              showCustomWarning("Berhasil", `Voucher "${kodeVoucher}" dibatalkan & tagihan dikembalikan ke ${formatRp.format(htmNormal)}.`);
-            } else {
-              throw new Error(json.message || 'Gagal membatalkan voucher.');
+          await setButtonBusy(btn, '⏳ Membatalkan...', async () => {
+            try {
+              const json = await postGasAdmin_({
+                action: 'batalkan_voucher_peserta',
+                role: role,
+                rowIndex: rowIndex,
+                kodeVoucher: kodeVoucher,
+                namaBaru: namaBaru,
+                tagihanBaru: htmNormal,
+                kembalikanTagihan: true
+              });
+              if (json.status === 'success') {
+                tutupModalEditNominal();
+                await loadDataAdmin(false);
+                showToast('success', 'Voucher Dibatalkan', `Voucher ${kodeVoucher} dibatalkan.`);
+                showCustomWarning("Berhasil", `Voucher "${kodeVoucher}" dibatalkan & tagihan dikembalikan ke ${formatRp.format(htmNormal)}.`, "success");
+              } else {
+                throw new Error(json.message || 'Gagal membatalkan voucher.');
+              }
+            } catch (err) {
+              showCustomWarning("Gagal Batal Voucher", err.message, "error");
             }
-          } catch (err) {
-            showCustomWarning("Gagal", err.message);
-          } finally {
-            btn.innerText = oldText;
-            btn.disabled = false;
-          }
-        }
+          }, `Sedang membatalkan voucher ${kodeVoucher}...`);
+        },
+        'danger'
       );
     }
 
@@ -2305,72 +2489,83 @@
       const role = localStorage.getItem('tepak_admin_role') || 'superadmin';
 
       if (isNaN(nominalBaru) || nominalBaru < 0) {
-        return showCustomWarning("Validasi", "Masukkan nominal tagihan yang valid!");
+        return showCustomWarning("Validasi", "Masukkan nominal tagihan yang valid!", "warning");
       }
 
-      const oldText = btn.innerText;
-      btn.innerText = 'Menyimpan...';
-      btn.disabled = true;
-
-      try {
-        const json = await postGasAdmin_({
-          action: 'update_tagihan',
-          role: role,
-          rowIndex: rowIndex,
-          namaBaru: namaBaru,
-          tagihanBaru: nominalBaru,
-          kodeVoucher: kodeVoucherBaru,
-          voucherBaru: kodeVoucherBaru
-        });
-        if (json.status === 'success') {
-          tutupModalEditNominal();
-          await loadDataAdmin();
-          showCustomWarning("Berhasil", "Data peserta, tagihan & voucher berhasil diperbarui.");
-        } else {
-          throw new Error(json.message || 'Gagal menyimpan perubahan.');
-        }
-      } catch (err) {
-        showCustomWarning("Gagal", err.message);
-      } finally {
-        btn.innerText = oldText;
-        btn.disabled = false;
-      }
-    }
-
-    async function hapusPemain(rowIndex) {
-      const role = localStorage.getItem('tepak_admin_role') || 'superadmin';
-      const idxNum = parseInt(rowIndex, 10);
-      showConfirmModal("Hapus Peserta", "Hapus peserta ini dari jadwal mabar?", "Ya, Hapus", "bg-rose-600 hover:bg-rose-700", async () => {
+      await setButtonBusy(btn, '⏳ Menyimpan...', async () => {
         try {
           const json = await postGasAdmin_({
-            action: 'delete_pemain',
+            action: 'update_tagihan',
             role: role,
-            rowIndex: idxNum,
-            rowIndices: [idxNum]
+            rowIndex: rowIndex,
+            namaBaru: namaBaru,
+            tagihanBaru: nominalBaru,
+            kodeVoucher: kodeVoucherBaru,
+            voucherBaru: kodeVoucherBaru
           });
           if (json.status === 'success') {
-            await loadDataAdmin();
-            showCustomWarning("Berhasil", "Peserta berhasil dihapus.");
+            tutupModalEditNominal();
+            await loadDataAdmin(false);
+            showToast('success', 'Data Tersimpan', 'Data peserta, tagihan & voucher diperbarui.');
+            showCustomWarning("Berhasil", "Data peserta, tagihan & voucher berhasil diperbarui.", "success");
           } else {
-            throw new Error(json.message || "Gagal menghapus peserta.");
+            throw new Error(json.message || 'Gagal menyimpan perubahan.');
           }
         } catch (err) {
-          showCustomWarning("Gagal", err.message || "Terjadi kesalahan saat menghapus peserta.");
+          showCustomWarning("Gagal Simpan Data", err.message, "error");
         }
-      });
+      }, 'Sedang menyimpan perubahan data peserta...');
     }
 
-    async function toggleStatusJadwal(jadwalId, statusBaru) {
+    async function hapusPemain(rowIndex, namaPeserta = 'peserta ini', btn = null) {
       const role = localStorage.getItem('tepak_admin_role') || 'superadmin';
-      try {
-        const json = await postGasAdmin_({ action: 'toggle_status_jadwal', role: role, id: jadwalId, statusBaru: statusBaru });
-        if (json && json.status !== 'success') {
-          throw new Error(json.message || "Gagal mengubah status jadwal.");
+      const idxNum = parseInt(rowIndex, 10);
+      showConfirmModal(
+        "Hapus Peserta",
+        `Hapus ${namaPeserta} dari jadwal mabar?`,
+        "Ya, Hapus",
+        "bg-rose-600 hover:bg-rose-700",
+        async () => {
+          await setButtonBusy(btn, '⏳...', async () => {
+            try {
+              const json = await postGasAdmin_({
+                action: 'delete_pemain',
+                role: role,
+                rowIndex: idxNum,
+                rowIndices: [idxNum]
+              });
+              if (json.status === 'success') {
+                await loadDataAdmin(false);
+                showToast('success', 'Peserta Dihapus', `${namaPeserta} dihapus dari jadwal.`);
+                showCustomWarning("Berhasil", `${namaPeserta} berhasil dihapus dari jadwal.`, "success");
+              } else {
+                throw new Error(json.message || "Gagal menghapus peserta.");
+              }
+            } catch (err) {
+              showCustomWarning("Gagal Hapus Peserta", err.message || "Terjadi kesalahan saat menghapus peserta.", "error");
+            }
+          }, `Sedang menghapus ${namaPeserta}...`);
+        },
+        'danger'
+      );
+    }
+
+    async function toggleStatusJadwal(jadwalId, statusBaru, btn = null) {
+      const role = localStorage.getItem('tepak_admin_role') || 'superadmin';
+      await setButtonBusy(btn, '⏳ Memproses...', async () => {
+        try {
+          const json = await postGasAdmin_({ action: 'toggle_status_jadwal', role: role, id: jadwalId, statusBaru: statusBaru });
+          if (json && json.status === 'success') {
+            await loadDataAdmin(false);
+            showToast('success', 'Status Jadwal Diubah', `Jadwal ${jadwalId} menjadi ${statusBaru}.`);
+            showCustomWarning("Berhasil", `Status jadwal "${jadwalId}" berhasil diubah menjadi ${statusBaru}.`, "success");
+          } else {
+            throw new Error(json?.message || "Gagal mengubah status jadwal.");
+          }
+        } catch (err) {
+          showCustomWarning("Gagal Ubah Status Jadwal", err.message, "error");
         }
-        await loadDataAdmin();
-      } catch (err) {
-        showCustomWarning("Gagal", err.message);
-      }
+      }, `Sedang mengubah status jadwal ${jadwalId} menjadi ${statusBaru}...`);
     }
 
     function bacaFileBase64(file) {
@@ -2408,47 +2603,45 @@
       const role = localStorage.getItem('tepak_admin_role') || 'superadmin';
 
       if (!id || !tanggal || !infoRaw) {
-        return showCustomWarning("Validasi", "ID Jadwal, Tanggal, dan Lokasi/GOR wajib diisi!");
+        return showCustomWarning("Validasi", "ID Jadwal, Tanggal, dan Lokasi/GOR wajib diisi!", "warning");
       }
 
-      const oldText = btn.innerText;
-      btn.innerText = 'Menyimpan...';
-      btn.disabled = true;
+      await setButtonBusy(btn, '⏳ Menyimpan...', async () => {
+        try {
+          let bannerBase64 = '';
+          let bannerName = '';
+          if (fileBanner) {
+            setProcessingState(true, 'Sedang mengunggah banner jadwal...');
+            bannerBase64 = await bacaFileBase64(fileBanner);
+            bannerName = fileBanner.name;
+            setProcessingState(false);
+          }
 
-      try {
-        let bannerBase64 = '';
-        let bannerName = '';
-        if (fileBanner) {
-          bannerBase64 = await bacaFileBase64(fileBanner);
-          bannerName = fileBanner.name;
+          const json = await postGasAdmin_({
+            action: 'add_jadwal',
+            role: role,
+            id: id,
+            tanggal: tanggal,
+            infoRaw: infoRaw,
+            jam: jam,
+            htm: htm,
+            kuota: kuota,
+            bannerBase64: bannerBase64,
+            bannerName: bannerName
+          });
+
+          if (json.status === 'success') {
+            tutupModalTambahJadwal();
+            await loadDataAdmin(false);
+            showToast('success', 'Jadwal Ditambahkan', `Jadwal [${id}] berhasil disimpan.`);
+            showCustomWarning("Berhasil", `Jadwal baru [${id}] berhasil ditambahkan!`, "success");
+          } else {
+            throw new Error(json.message || 'Gagal menambah jadwal.');
+          }
+        } catch (err) {
+          showCustomWarning("Gagal Tambah Jadwal", err.message, "error");
         }
-
-        const json = await postGasAdmin_({
-          action: 'add_jadwal',
-          role: role,
-          id: id,
-          tanggal: tanggal,
-          infoRaw: infoRaw,
-          jam: jam,
-          htm: htm,
-          kuota: kuota,
-          bannerBase64: bannerBase64,
-          bannerName: bannerName
-        });
-
-        if (json.status === 'success') {
-          tutupModalTambahJadwal();
-          await loadDataAdmin();
-          showCustomWarning("Berhasil", "Jadwal baru berhasil ditambahkan!");
-        } else {
-          throw new Error(json.message || 'Gagal menambah jadwal.');
-        }
-      } catch (err) {
-        showCustomWarning("Gagal", err.message);
-      } finally {
-        btn.innerText = oldText;
-        btn.disabled = false;
-      }
+      }, `Sedang menyimpan jadwal ${id}...`);
     }
 
     function bukaModalEditJadwal(jadwalId) {
@@ -2489,70 +2682,74 @@
       const hapusBanner = document.getElementById('editJadwalHapusBanner').checked;
       const role = localStorage.getItem('tepak_admin_role') || 'superadmin';
 
-      const oldText = btn.innerText;
-      btn.innerText = 'Menyimpan...';
-      btn.disabled = true;
+      await setButtonBusy(btn, '⏳ Menyimpan...', async () => {
+        try {
+          let bannerBase64 = '';
+          let bannerName = '';
+          if (fileBanner) {
+            bannerBase64 = await bacaFileBase64(fileBanner);
+            bannerName = fileBanner.name;
+          }
 
-      try {
-        let bannerBase64 = '';
-        let bannerName = '';
-        if (fileBanner) {
-          bannerBase64 = await bacaFileBase64(fileBanner);
-          bannerName = fileBanner.name;
+          const json = await postGasAdmin_({
+            action: 'edit_jadwal',
+            role: role,
+            id: id,
+            tanggal: tanggal,
+            infoRaw: infoRaw,
+            jam: jam,
+            htm: htm,
+            kuota: kuota,
+            bannerBase64: bannerBase64,
+            bannerName: bannerName,
+            hapusBanner: hapusBanner
+          });
+          if (json.status === 'success') {
+            tutupModalEditJadwal();
+            await loadDataAdmin(false);
+            showToast('success', 'Jadwal Diperbarui', `Detail jadwal [${id}] berhasil disimpan.`);
+            showCustomWarning("Berhasil", "Detail jadwal berhasil diperbarui.", "success");
+          } else {
+            throw new Error(json.message || 'Gagal mengedit jadwal.');
+          }
+        } catch (err) {
+          showCustomWarning("Gagal Edit Jadwal", err.message, "error");
         }
-
-        const json = await postGasAdmin_({
-          action: 'edit_jadwal',
-          role: role,
-          id: id,
-          tanggal: tanggal,
-          infoRaw: infoRaw,
-          jam: jam,
-          htm: htm,
-          kuota: kuota,
-          bannerBase64: bannerBase64,
-          bannerName: bannerName,
-          hapusBanner: hapusBanner
-        });
-        if (json.status === 'success') {
-          tutupModalEditJadwal();
-          await loadDataAdmin();
-          showCustomWarning("Berhasil", "Detail jadwal berhasil diperbarui.");
-        } else {
-          throw new Error(json.message || 'Gagal mengedit jadwal.');
-        }
-      } catch (err) {
-        showCustomWarning("Gagal", err.message);
-      } finally {
-        btn.innerText = oldText;
-        btn.disabled = false;
-      }
+      }, `Sedang memperbarui jadwal ${id}...`);
     }
 
-    function salinRekapWa(jadwalId) {
+    async function salinRekapWa(jadwalId, btn = null) {
       const j = (cachedDataAdmin.jadwal || []).find(item => String(item.id) === String(jadwalId));
       const peserta = (cachedDataAdmin.pemain || []).filter(p => String(p.jadwalId) === String(jadwalId) && isPesertaAktif_(p));
-      if (!j) return;
+      if (!j) return showCustomWarning("Gagal", "Data jadwal tidak ditemukan.", "error");
 
-      const totalKuota = parseInt(j.kuota) || 12;
-      let displayTgl = j.tanggal || '-';
-      try {
-        if (j.tanggal) {
-          displayTgl = new Date(j.tanggal).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      await setButtonBusy(btn, '⏳ Menyalin...', async () => {
+        try {
+          const totalKuota = parseInt(j.kuota) || 12;
+          let displayTgl = j.tanggal || '-';
+          try {
+            if (j.tanggal) {
+              displayTgl = new Date(j.tanggal).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+            }
+          } catch (e) { }
+
+          let teks = `🏸 *PESERTA MABAR Tepak Friendly* 🏸\n`;
+          teks += `📍 *${j.infoRaw}* | 🗓️ *${displayTgl}*\n`;
+          if (j.jam) teks += `⏰ Jam: ${formatJam(j.jam)}\n`;
+          if (j.htm !== undefined && j.htm !== '') teks += `💰 HTM: Rp ${parseInt(j.htm).toLocaleString('id-ID')}\n`;
+          teks += `👥 Slot Terisi: ${peserta.length}/${totalKuota}\n\n`;
+
+          for (let i = 1; i <= totalKuota; i++) {
+            teks += `${i}. ${peserta[i - 1] ? peserta[i - 1].nama : '-'}\n`;
+          }
+
+          await navigator.clipboard.writeText(teks);
+          showToast('success', 'Rekap WA Tersalin', `Rekap jadwal [${jadwalId}] disalin ke clipboard.`);
+          showCustomWarning("Berhasil", "Rekap WA berhasil disalin ke clipboard!", "success");
+        } catch (err) {
+          showCustomWarning("Gagal Menyalin Rekap WA", err.message, "error");
         }
-      } catch (e) { }
-
-      let teks = `🏸 *PESERTA MABAR Tepak Friendly* 🏸\n`;
-      teks += `📍 *${j.infoRaw}* | 🗓️ *${displayTgl}*\n`;
-      if (j.jam) teks += `⏰ Jam: ${formatJam(j.jam)}\n`;
-      if (j.htm !== undefined && j.htm !== '') teks += `💰 HTM: Rp ${parseInt(j.htm).toLocaleString('id-ID')}\n`;
-      teks += `👥 Slot Terisi: ${peserta.length}/${totalKuota}\n\n`;
-
-      for (let i = 1; i <= totalKuota; i++) {
-        teks += `${i}. ${peserta[i - 1] ? peserta[i - 1].nama : '-'}\n`;
-      }
-
-      navigator.clipboard.writeText(teks).then(() => showCustomWarning("Berhasil", "Rekap WA berhasil disalin ke clipboard!"));
+      }, `Menyiapkan rekap WA jadwal ${jadwalId}...`);
     }
 
     function bukaModalTambahVoucher() {
@@ -2578,43 +2775,51 @@
       const penerima = document.getElementById('addPenerimaVoucher').value.trim();
       const role = localStorage.getItem('tepak_admin_role') || 'superadmin';
 
-      if (!kode || !nilai) return showCustomWarning("Validasi", "Kode voucher dan nilai diskon wajib diisi!");
+      if (!kode || !nilai) return showCustomWarning("Validasi", "Kode voucher dan nilai diskon wajib diisi!", "warning");
 
-      const oldText = btn.innerText;
-      btn.innerText = 'Menyimpan...';
-      btn.disabled = true;
-
-      try {
-        const json = await postGasAdmin_({ action: 'add_voucher', role, kode, tipe, nilai, mulai, kadaluwarsa, kuota, penerima });
-        if (json.status === 'success') {
-          tutupModalTambahVoucher();
-          await loadDataAdmin();
-          showCustomWarning("Berhasil", "Voucher baru berhasil dibuat!");
-        } else {
-          throw new Error(json.message || 'Gagal membuat voucher.');
+      await setButtonBusy(btn, '⏳ Menyimpan...', async () => {
+        try {
+          const json = await postGasAdmin_({ action: 'add_voucher', role, kode, tipe, nilai, mulai, kadaluwarsa, kuota, penerima });
+          if (json.status === 'success') {
+            tutupModalTambahVoucher();
+            await loadDataAdmin(false);
+            showToast('success', 'Voucher Dibuat', `Kode ${kode} berhasil disimpan.`);
+            showCustomWarning("Berhasil", `Voucher "${kode}" baru berhasil dibuat!`, "success");
+          } else {
+            throw new Error(json.message || 'Gagal membuat voucher.');
+          }
+        } catch (err) {
+          showCustomWarning("Gagal Membuat Voucher", err.message, "error");
         }
-      } catch (err) {
-        showCustomWarning("Gagal", err.message);
-      } finally {
-        btn.innerText = oldText;
-        btn.disabled = false;
-      }
+      }, `Sedang membuat voucher ${kode}...`);
     }
 
-    async function hapusVoucherAdmin(kode) {
+    async function hapusVoucherAdmin(kode, btn = null) {
       const role = localStorage.getItem('tepak_admin_role') || 'superadmin';
       const kodeBersih = bersihkanKodeVoucher_(kode);
-      showConfirmModal("Hapus Voucher", `Hapus voucher "${kodeBersih}" secara permanen?`, "Ya, Hapus", "bg-rose-600 hover:bg-rose-700", async () => {
-        try {
-          const json = await postGasAdmin_({ action: 'delete_voucher', role, kode: kodeBersih });
-          if (json && json.status !== 'success') {
-            throw new Error(json.message || "Gagal menghapus voucher.");
-          }
-          await loadDataAdmin();
-        } catch (err) {
-          showCustomWarning("Gagal", err.message);
-        }
-      });
+      showConfirmModal(
+        "Hapus Voucher",
+        `Hapus voucher "${kodeBersih}" secara permanen?`,
+        "Ya, Hapus",
+        "bg-rose-600 hover:bg-rose-700",
+        async () => {
+          await setButtonBusy(btn, '⏳...', async () => {
+            try {
+              const json = await postGasAdmin_({ action: 'delete_voucher', role, kode: kodeBersih });
+              if (json && json.status === 'success') {
+                await loadDataAdmin(false);
+                showToast('success', 'Voucher Dihapus', `Voucher ${kodeBersih} dihapus.`);
+                showCustomWarning("Berhasil", `Voucher "${kodeBersih}" berhasil dihapus.`, "success");
+              } else {
+                throw new Error(json?.message || "Gagal menghapus voucher.");
+              }
+            } catch (err) {
+              showCustomWarning("Gagal Hapus Voucher", err.message, "error");
+            }
+          }, `Sedang menghapus voucher ${kodeBersih}...`);
+        },
+        'danger'
+      );
     }
 
     function bukaModalKirimVoucher(kode, kadaluwarsa) {
@@ -2645,26 +2850,24 @@
         return { nama: (parts[0] || '').trim(), email: (parts[1] || '').trim() };
       }).filter(p => p.nama && p.email);
 
-      if (daftarPenerima.length === 0) return showCustomWarning("Validasi", "Format penerima tidak valid. Gunakan: Nama, Email");
+      if (daftarPenerima.length === 0) return showCustomWarning("Validasi", "Format penerima tidak valid. Gunakan: Nama, Email", "warning");
 
-      const oldText = btn.innerText;
-      btn.innerText = 'Mengirim...';
-      btn.disabled = true;
-
-      try {
-        const json = await postGasAdmin_({ action: 'send_voucher_bulk', role, kode, kadaluwarsa, daftarPenerima });
-        if (json.status === 'success') {
-          tutupModalKirimVoucher();
-          showCustomWarning("Berhasil", `Voucher berhasil dikirim ke ${daftarPenerima.length} penerima!`);
-        } else {
-          throw new Error(json.message || 'Gagal mengirim voucher.');
+      await setButtonBusy(btn, '⏳ Mengirim...', async () => {
+        try {
+          const json = await postGasAdmin_({ action: 'send_voucher_bulk', role, kode, kadaluwarsa, daftarPenerima });
+          if (json.status === 'success') {
+            tutupModalKirimVoucher();
+            await loadDataAdmin(false);
+            const msg = json.message || `Voucher berhasil dikirim ke ${daftarPenerima.length} penerima!`;
+            showToast('success', 'Voucher Terkirim', msg);
+            showCustomWarning("Berhasil", msg, "success");
+          } else {
+            throw new Error(json.message || 'Gagal mengirim voucher.');
+          }
+        } catch (err) {
+          showCustomWarning("Gagal Kirim Voucher", err.message, "error");
         }
-      } catch (err) {
-        showCustomWarning("Gagal", err.message);
-      } finally {
-        btn.innerText = oldText;
-        btn.disabled = false;
-      }
+      }, `Sedang mengirim voucher ${kode} ke ${daftarPenerima.length} penerima...`);
     }
   </script>
 </body>
