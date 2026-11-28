@@ -26,8 +26,8 @@
             <div class="min-w-0">
                 <h1 class="text-sm sm:text-base font-extrabold text-slate-900 truncate">👥 Panel Kelola Users Tepak
                     Friendly</h1>
-                <p class="text-[11px] text-slate-500 leading-snug">Buat akun admin/host baru, atur status aktif &amp;
-                    reset password awal</p>
+                <p class="text-[11px] text-slate-500 leading-snug">Buat akun baru, atur role, status aktif &amp; reset
+                    password awal</p>
             </div>
             <div id="statusOnline"
                 class="hidden flex items-center gap-1 bg-emerald-50 text-emerald-700 text-[10px] sm:text-[11px] font-bold px-2.5 py-1 rounded-full border border-emerald-200 shrink-0">
@@ -93,9 +93,9 @@
             <div
                 class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
                 <div>
-                    <h3 class="font-extrabold text-sm text-slate-900">👥 Kelola Akun Admin &amp; Host</h3>
-                    <p class="text-[11px] text-slate-500">Buat akun baru, atur status aktif, atau reset password awal.
-                    </p>
+                    <h3 class="font-extrabold text-sm text-slate-900">👥 Kelola Akun Admin &amp; Superadmin</h3>
+                    <p class="text-[11px] text-slate-500">Buat akun baru, ubah role, atur status aktif, atau reset
+                        password awal.</p>
                 </div>
                 <button type="button" onclick="bukaModalTambahUser()"
                     class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-3 py-2 rounded-xl transition shadow-xs shrink-0 text-center">
@@ -118,14 +118,14 @@
         class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-[9999] hidden p-3 sm:p-4">
         <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-4 sm:p-5 space-y-3 max-h-[90vh] overflow-y-auto">
             <div class="flex justify-between items-center border-b border-slate-100 pb-2">
-                <h3 class="font-bold text-sm text-slate-900">➕ Buat Akun Admin / Host</h3>
+                <h3 class="font-bold text-sm text-slate-900">➕ Buat Akun User</h3>
                 <button type="button" onclick="tutupModalTambahUser()"
                     class="text-slate-400 hover:text-slate-700 text-sm font-bold p-1">✕</button>
             </div>
             <div class="space-y-2.5 text-xs">
                 <div>
                     <label class="block font-bold text-slate-600 mb-1">User ID</label>
-                    <input type="text" id="addUserId" placeholder="Contoh: host_andi"
+                    <input type="text" id="addUserId" placeholder="Contoh: admin_andi"
                         class="w-full p-2.5 border border-slate-200 rounded-xl bg-slate-50 font-mono">
                 </div>
                 <div>
@@ -141,8 +141,8 @@
                 <div>
                     <label class="block font-bold text-slate-600 mb-1">Role Akses</label>
                     <select id="addUserRole" class="w-full p-2.5 border border-slate-200 rounded-xl bg-white">
-                        <option value="jadwal">Admin Jadwal / Host (admin-jadwal.html)</option>
-                        <option value="superadmin">Superadmin (admin.html)</option>
+                        <option value="admin">admin — Admin Operasional / Jadwal</option>
+                        <option value="superadmin">superadmin — Akses Penuh</option>
                     </select>
                 </div>
             </div>
@@ -152,6 +152,39 @@
                 <button type="button" onclick="simpanUserBaru(this)"
                     class="flex-1 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-xs py-2.5 rounded-xl">Simpan
                     User</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Edit Role User -->
+    <div id="modalEditRoleUser"
+        class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-[9999] hidden p-3 sm:p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-4 sm:p-5 space-y-3 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-2">
+                <h3 class="font-bold text-sm text-slate-900">🛡️ Ubah Role Akun</h3>
+                <button type="button" onclick="tutupModalEditRoleUser()"
+                    class="text-slate-400 hover:text-slate-700 text-sm font-bold p-1">✕</button>
+            </div>
+            <p class="text-xs text-slate-500" id="editRoleUserLabel">-</p>
+            <input type="hidden" id="editRoleTargetUserId">
+            <input type="hidden" id="editRoleLamaValue">
+            <div class="text-xs space-y-1.5">
+                <label for="editRoleSelect" class="block font-bold text-slate-600">Pilih Role Baru</label>
+                <select id="editRoleSelect"
+                    class="w-full p-2.5 border border-slate-200 rounded-xl bg-white font-semibold">
+                    <option value="admin">admin — Admin Operasional / Jadwal</option>
+                    <option value="superadmin">superadmin — Akses Penuh</option>
+                </select>
+                <span class="block text-[10px] text-slate-400 leading-snug">
+                    Hanya tersedia dua role: <strong>admin</strong> dan <strong>superadmin</strong>.
+                </span>
+            </div>
+            <div class="flex gap-2 pt-2">
+                <button type="button" onclick="tutupModalEditRoleUser()"
+                    class="flex-1 bg-slate-100 text-slate-700 font-bold text-xs py-2.5 rounded-xl">Batal</button>
+                <button type="button" onclick="simpanRoleUser(this)"
+                    class="flex-1 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white font-bold text-xs py-2.5 rounded-xl">Simpan
+                    Role</button>
             </div>
         </div>
     </div>
@@ -245,9 +278,14 @@
     <script>
         const GAS_URL = CONFIG.GAS_URL;
         const SESSION_DURATION = 6 * 60 * 60 * 1000;
+        let cachedUsersList = [];
         let prosesCounter = 0;
 
         document.addEventListener('DOMContentLoaded', () => { cekSesiLogin(); });
+
+        function normalizeRole_(rawRole) {
+            return String(rawRole || '').trim().toLowerCase() === 'superadmin' ? 'superadmin' : 'admin';
+        }
 
         function mulaiProses(pesan = 'Sedang memproses...') {
             prosesCounter++;
@@ -355,7 +393,7 @@
                 try {
                     const json = await postGasAdmin_({ action: 'login_admin', userId, password: pass });
                     if (json.status === 'success') {
-                        const role = json.role || 'jadwal';
+                        const role = normalizeRole_(json.role);
                         const nama = json.nama || json.userId || userId;
                         localStorage.setItem('tepak_admin_user', json.userId || userId);
                         localStorage.setItem('tepak_admin_nama', nama);
@@ -450,6 +488,25 @@
             });
         }
 
+        function showConfirmModal(title, desc, confirmButtonText, confirmButtonClass, onConfirm) {
+            const modal = document.getElementById('customModal');
+            document.getElementById('modalTitle').innerText = title;
+            document.getElementById('modalDesc').innerText = desc;
+            const btnConfirm = document.getElementById('modalBtnConfirm');
+            btnConfirm.innerText = confirmButtonText;
+            btnConfirm.className = "flex-1 font-bold text-xs py-2.5 px-3 rounded-xl transition text-white " + confirmButtonClass;
+            document.getElementById('modalBtnCancel').classList.remove('hidden');
+            modal.classList.remove('hidden');
+
+            const newBtnConfirm = btnConfirm.cloneNode(true);
+            const newBtnCancel = document.getElementById('modalBtnCancel').cloneNode(true);
+            btnConfirm.parentNode.replaceChild(newBtnConfirm, btnConfirm);
+            document.getElementById('modalBtnCancel').parentNode.replaceChild(newBtnCancel, document.getElementById('modalBtnCancel'));
+
+            newBtnConfirm.addEventListener('click', () => { modal.classList.add('hidden'); onConfirm(); });
+            newBtnCancel.addEventListener('click', () => { modal.classList.add('hidden'); });
+        }
+
         function showCustomWarning(title, desc) {
             const modal = document.getElementById('customModal');
             document.getElementById('modalTitle').innerText = title;
@@ -472,21 +529,23 @@
         }
 
         function renderUsersAdmin(usersList) {
+            cachedUsersList = Array.isArray(usersList) ? usersList : [];
             const container = document.getElementById('containerUsersList');
             if (!container) return;
-            if (!usersList || usersList.length === 0) {
+            if (cachedUsersList.length === 0) {
                 container.innerHTML = '<div class="text-center text-xs text-slate-400 py-6 bg-slate-50 rounded-2xl border">Belum ada user terdaftar.</div>';
                 return;
             }
 
-            container.innerHTML = usersList.map(u => {
+            container.innerHTML = cachedUsersList.map(u => {
                 const isAktif = String(u.status).toLowerCase() === 'aktif';
+                const roleClean = normalizeRole_(u.role);
                 const statusBadge = isAktif
                     ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">Aktif</span>'
                     : '<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200">Nonaktif</span>';
-                const roleBadge = u.role === 'superadmin'
+                const roleBadge = roleClean === 'superadmin'
                     ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-purple-50 text-purple-700 border border-purple-200">superadmin</span>'
-                    : '<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200">jadwal</span>';
+                    : '<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200">admin</span>';
 
                 return `
           <div class="bg-white border border-slate-200 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2.5">
@@ -500,12 +559,16 @@
               <p class="text-[10px] text-slate-400 mt-0.5">${u.wajibGantiPass ? 'Wajib ganti password saat login' : 'Password sudah diperbarui'}</p>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="bukaModalEditRoleUser('${escapeHtml(u.userId)}')"
+                class="flex-1 sm:flex-initial text-[10px] font-bold px-2.5 py-1.5 rounded-lg border bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border-indigo-200 text-center transition">
+                ✏️ Role
+              </button>
               <button type="button" onclick="bukaModalResetPassUser('${escapeHtml(u.userId)}', '${escapeHtml(u.nama)}')"
-                class="flex-1 sm:flex-initial text-[10px] font-bold px-2.5 py-1.5 rounded-lg border bg-amber-50 text-amber-700 border-amber-200 text-center">
+                class="flex-1 sm:flex-initial text-[10px] font-bold px-2.5 py-1.5 rounded-lg border bg-amber-50 hover:bg-amber-100 text-amber-700 border-amber-200 text-center transition">
                 🔄 Reset Pass
               </button>
               <button type="button" onclick="toggleStatusUserAdmin('${escapeHtml(u.userId)}', '${isAktif ? 'Nonaktif' : 'Aktif'}', this)"
-                class="flex-1 sm:flex-initial text-[10px] font-bold px-2.5 py-1.5 rounded-lg border disabled:opacity-60 text-center ${isAktif ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200'}">
+                class="flex-1 sm:flex-initial text-[10px] font-bold px-2.5 py-1.5 rounded-lg border disabled:opacity-60 text-center transition ${isAktif ? 'bg-rose-50 hover:bg-rose-100 text-rose-700 border-rose-200' : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border-emerald-200'}">
                 ${isAktif ? 'Nonaktifkan' : 'Aktifkan'}
               </button>
             </div>
@@ -534,11 +597,80 @@
             });
         }
 
+        function bukaModalEditRoleUser(userId) {
+            const u = cachedUsersList.find(item => String(item.userId) === String(userId));
+            if (!u) return;
+
+            const roleSaatIni = normalizeRole_(u.role);
+            document.getElementById('editRoleTargetUserId').value = u.userId;
+            document.getElementById('editRoleLamaValue').value = roleSaatIni;
+            document.getElementById('editRoleUserLabel').innerText = `Target akun: ${u.nama} (@${u.userId})`;
+            document.getElementById('editRoleSelect').value = roleSaatIni;
+            document.getElementById('modalEditRoleUser').classList.remove('hidden');
+        }
+
+        function tutupModalEditRoleUser() {
+            document.getElementById('modalEditRoleUser').classList.add('hidden');
+        }
+
+        async function simpanRoleUser(btn) {
+            const userId = document.getElementById('editRoleTargetUserId').value;
+            const roleLama = normalizeRole_(document.getElementById('editRoleLamaValue').value);
+            const roleBaru = normalizeRole_(document.getElementById('editRoleSelect').value);
+            const roleCaller = localStorage.getItem('tepak_admin_role') || 'superadmin';
+            const activeUserId = (localStorage.getItem('tepak_admin_user') || '').toLowerCase();
+
+            if (!userId || !roleBaru) return;
+            if (roleBaru === roleLama) {
+                return showCustomWarning("Tidak Ada Perubahan", `Role akun @${userId} sudah "${roleBaru}".`);
+            }
+
+            const eksekusi = async () => {
+                await jalankanDenganProses(btn, '⏳ Menyimpan...', `Sedang mengubah role @${userId} menjadi ${roleBaru}...`, async () => {
+                    try {
+                        const json = await postGasAdmin_({
+                            action: 'update_admin_role',
+                            roleCaller,
+                            userId,
+                            roleBaru,
+                            newRole: roleBaru
+                        });
+                        if (json && json.status === 'success') {
+                            tutupModalEditRoleUser();
+                            if (String(userId).toLowerCase() === activeUserId) {
+                                localStorage.setItem('tepak_admin_role', roleBaru);
+                            }
+                            await loadDataUsers(false);
+                            showCustomWarning("Berhasil", `Role akun @${userId} berhasil diubah menjadi "${roleBaru}".`);
+                        } else {
+                            throw new Error(json?.message || 'Gagal mengubah role user.');
+                        }
+                    } catch (err) {
+                        showCustomWarning("Gagal Ubah Role", err.message);
+                    }
+                });
+            };
+
+            if (String(userId).toLowerCase() === activeUserId && roleBaru !== 'superadmin') {
+                tutupModalEditRoleUser();
+                showConfirmModal(
+                    "Turunkan Role Akun Sendiri?",
+                    `Kamu akan mengubah role akun sendiri (@${userId}) dari "superadmin" menjadi "${roleBaru}". Setelah ini kamu mungkin tidak lagi memiliki akses ke halaman Superadmin.`,
+                    "Ya, Ubah Role",
+                    "bg-amber-600 hover:bg-amber-700",
+                    eksekusi
+                );
+                return;
+            }
+
+            await eksekusi();
+        }
+
         function bukaModalTambahUser() {
             document.getElementById('addUserId').value = '';
             document.getElementById('addUserNama').value = '';
             document.getElementById('addUserPass').value = '';
-            document.getElementById('addUserRole').value = 'jadwal';
+            document.getElementById('addUserRole').value = 'admin';
             document.getElementById('modalTambahUser').classList.remove('hidden');
         }
 
@@ -550,7 +682,7 @@
             const userId = document.getElementById('addUserId').value.trim().toLowerCase();
             const nama = document.getElementById('addUserNama').value.trim();
             const passwordAwal = document.getElementById('addUserPass').value;
-            const userRole = document.getElementById('addUserRole').value;
+            const userRole = normalizeRole_(document.getElementById('addUserRole').value);
             const roleCaller = localStorage.getItem('tepak_admin_role') || 'superadmin';
 
             if (!userId || !passwordAwal) {
