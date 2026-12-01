@@ -1363,25 +1363,6 @@
       });
     }
 
-    async function accJadwalMaster(jadwalId, btn = null) {
-      const role = localStorage.getItem('tepak_admin_role') || 'superadmin';
-      showConfirmModal("ACC Jadwal", `Setujui jadwal "${jadwalId}" agar tampil di halaman Home?`, "Ya, ACC", "bg-blue-600 hover:bg-blue-700", async () => {
-        await jalankanDenganProses(btn, '⏳ Meng-ACC...', `Sedang meng-ACC jadwal ${jadwalId}...`, async () => {
-          try {
-            const json = await postGasAdmin_({ action: 'acc_jadwal', role, id: jadwalId });
-            if (json.status === 'success') {
-              await loadDataAdmin(false);
-              showCustomWarning("Berhasil", "Jadwal telah di-ACC dan kini tampil di Home!");
-            } else {
-              throw new Error(json.message || "Gagal meng-ACC jadwal.");
-            }
-          } catch (err) {
-            showCustomWarning("Gagal ACC Jadwal", err.message);
-          }
-        });
-      });
-    }
-
     function showConfirmModal(title, desc, confirmButtonText, confirmButtonClass, onConfirm) {
       const modal = document.getElementById('customModal');
       document.getElementById('modalTitle').innerText = title;
@@ -1752,7 +1733,6 @@
           const isOpen = expandedJadwalIds.has(jadwalKey);
 
           const isNonaktif = j.status && j.status.toString().toLowerCase().includes('nonaktif');
-          const isMenungguAcc = String(j.statusAcc || 'Disetujui').toLowerCase() === 'menunggu acc';
 
           let totalEventLunas = 0;
           let listNamaHtml = pesertaJadwal.length === 0 ? '<li class="text-slate-400 italic text-[11px] py-3 text-center">Belum ada peserta.</li>' : '';
@@ -1807,14 +1787,6 @@
             ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200">Nonaktif</span>`
             : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">Aktif</span>`;
 
-          const accJadwalBadge = isMenungguAcc
-            ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-300">⏳ Menunggu ACC</span>`
-            : '';
-
-          const btnAccJadwalHtml = isMenungguAcc
-            ? `<button type="button" onclick="accJadwalMaster('${escapeHtml(j.id)}', this)" class="w-full sm:w-auto text-[11px] font-bold px-3 py-2 rounded-xl border bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white border-blue-700 transition shadow-2xs text-center">✅ ACC Tampil di Home</button>`
-            : '';
-
           const toggleStatusBtnText = isNonaktif ? 'Aktifkan Kembali' : 'Tutup Jadwal';
           const toggleStatusBtnClass = isNonaktif
             ? 'text-emerald-700 bg-emerald-50 border-emerald-200 hover:bg-emerald-100'
@@ -1836,7 +1808,6 @@
                   <div class="flex items-center gap-1.5 flex-wrap">
                     <span class="text-[10px] font-extrabold font-mono text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-200/70">[${escapeHtml(j.id)}]</span>
                     ${statusJadwalBadge}
-                    ${accJadwalBadge}
                   </div>
                   <h3 class="font-extrabold text-sm text-slate-900 mt-1.5 break-words">${escapeHtml(j.infoRaw)}</h3>
                   <p class="text-[11px] text-slate-500 mt-0.5 break-words">🗓️ ${displayTanggal} • 🕒 ${jamBersih}</p>
@@ -1850,7 +1821,6 @@
               </div>
 
               <div class="flex flex-wrap gap-1.5">
-                ${btnAccJadwalHtml}
                 <button type="button" onclick="bukaModalEditJadwal('${escapeHtml(j.id)}')" class="flex-1 sm:flex-initial text-[11px] font-bold px-2.5 py-1.5 rounded-lg border bg-white hover:bg-slate-50 text-slate-700 border-slate-200 transition text-center">✏️ Edit</button>
                 <button type="button" onclick="syncPaymentJadwal('${escapeHtml(j.id)}', this)" class="flex-1 sm:flex-initial text-[11px] font-bold px-2.5 py-1.5 rounded-lg border bg-indigo-50 hover:bg-indigo-100 disabled:opacity-60 text-indigo-700 border-indigo-200 transition text-center">🔄 Sync Payment</button>
                 <button type="button" onclick="salinRekapWa('${escapeHtml(j.id)}', this)" class="flex-1 sm:flex-initial text-[11px] font-bold px-2.5 py-1.5 rounded-lg border bg-emerald-50 hover:bg-emerald-100 disabled:opacity-60 text-emerald-700 border-emerald-200 transition text-center">📋 Rekap WA</button>
