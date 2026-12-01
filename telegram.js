@@ -1,93 +1,65 @@
-/**
- * KONFIGURASI TELEGRAM NOTIFIKASI
- * Edit di sini jika ada perubahan Token atau Chat ID
- */
-var TELEGRAM_CONFIG = {
-  BOT_TOKEN: "8997385135:AAE2EbhKjEA31midSWg_KosLkbs0N7gdXXA",
-  CHAT_ID: "-5327500047"
-};
+function getTelegramEndpointUrl_() {
+  if (typeof GAS_URL !== 'undefined' && GAS_URL) {
+    return String(GAS_URL).trim();
+  }
+  if (typeof CONFIG !== 'undefined' && CONFIG && CONFIG.GAS_URL) {
+    return String(CONFIG.GAS_URL).trim();
+  }
+  return '';
+}
 
-var TELEGRAM_JUALAN_CONFIG = {
-  BOT_TOKEN: "8997385135:AAE2EbhKjEA31midSWg_KosLkbs0N7gdXXA",
-  CHAT_ID: "-5317879702"
-};
-
-async function kirimTelegram(namaPemain, jadwalInfo, totalTagihan) {
-  if (!TELEGRAM_CONFIG.BOT_TOKEN || !TELEGRAM_CONFIG.CHAT_ID || TELEGRAM_CONFIG.BOT_TOKEN.includes("MASUKKAN")) {
-    console.warn("Token atau Chat ID Telegram Mabar belum diatur.");
-    return;
+async function postTelegramProxy_(payload) {
+  const endpointUrl = getTelegramEndpointUrl_();
+  if (!endpointUrl) {
+    console.warn('GAS_URL belum tersedia untuk mengirim notifikasi Telegram.');
+    return null;
   }
 
-  const formatHrg = new Intl.NumberFormat('id-ID', {
-    style: 'currency',
-    currency: 'IDR',
-    minimumFractionDigits: 0
-  }).format(Number(totalTagihan) || 0);
+  const res = await fetch(endpointUrl, {
+    method: 'POST',
+    body: JSON.stringify(payload)
+  });
 
-  const pesan =
-    `🏸 PENDAFTARAN MABAR BARU 🏸\n\n` +
-    `👤 Nama Pemain: ${namaPemain}\n` +
-    `📅 Jadwal: ${jadwalInfo}\n` +
-    `💰 Total Tagihan: ${formatHrg}\n` +
-    `⏳ Status: Menunggu Konfirmasi Pembayaran`;
-
-  const url = `https://api.telegram.org/bot${TELEGRAM_CONFIG.BOT_TOKEN}/sendMessage`;
-
+  const text = await res.text();
   try {
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        chat_id: TELEGRAM_CONFIG.CHAT_ID,
-        text: pesan
-      })
+    return JSON.parse(text);
+  } catch (_) {
+    return { status: res.ok ? 'success' : 'error', raw: text };
+  }
+}
+
+async function kirimTelegram(namaPemain, jadwalInfo, totalTagihan) {
+  try {
+    const data = await postTelegramProxy_({
+      action: 'kirim_telegram_mabar',
+      namaPemain,
+      jadwalInfo,
+      totalTagihan
     });
-    const data = await res.json();
-    if (!res.ok || !data.ok) {
-      console.error("Telegram API error:", data);
+    if (!data) return;
+    if (data.status !== 'success') {
+      console.error('Telegram Mabar proxy error:', data);
     }
   } catch (error) {
-    console.error("Gagal mengirim notifikasi Telegram mabar:", error);
+    console.error('Gagal mengirim notifikasi Telegram mabar:', error);
   }
 }
 
 async function kirimTelegramJualan(namaPemesan, namaLapak, jadwalInfo, detailPesanan, totalTagihan) {
-  if (!TELEGRAM_JUALAN_CONFIG.BOT_TOKEN || !TELEGRAM_JUALAN_CONFIG.CHAT_ID || TELEGRAM_JUALAN_CONFIG.BOT_TOKEN.includes("MASUKKAN")) {
-    console.warn("Token atau Chat ID Telegram Jualan belum diatur.");
-    return;
-  }
-
-  const formatHrg = new Intl.NumberFormat('id-ID', {
-    style: 'currency',
-    currency: 'IDR',
-    minimumFractionDigits: 0
-  }).format(Number(totalTagihan) || 0);
-
-  const pesan =
-    `🛍️ PESANAN JAJANAN MASUK 🛍️\n\n` +
-    `🏪 Lapak: ${namaLapak}\n` +
-    `👤 Pemesan: ${namaPemesan}\n` +
-    `📍 Jadwal: ${jadwalInfo}\n` +
-    `📋 Rincian Pesanan: ${detailPesanan}\n` +
-    `💰 Total Tagihan: ${formatHrg}\n` +
-    `⏳ Status: Menunggu Konfirmasi Pembayaran`;
-
-  const url = `https://api.telegram.org/bot${TELEGRAM_JUALAN_CONFIG.BOT_TOKEN}/sendMessage`;
-
   try {
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        chat_id: TELEGRAM_JUALAN_CONFIG.CHAT_ID,
-        text: pesan
-      })
+    const data = await postTelegramProxy_({
+      action: 'kirim_telegram_jualan',
+      namaPemesan,
+      namaLapak,
+      jadwalInfo,
+      detailPesanan,
+      totalTagihan
     });
-    const data = await res.json();
-    if (!res.ok || !data.ok) {
-      console.error("Telegram Jualan API error:", data);
+    if (!data) return;
+    if (data.status !== 'success') {
+      console.error('Telegram Jualan proxy error:', data);
     }
   } catch (error) {
-    console.error("Gagal mengirim notifikasi Telegram jualan:", error);
+    console.error('Gagal mengirim notifikasi Telegram jualan:', error);
   }
 }
