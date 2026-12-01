@@ -120,6 +120,20 @@
           </div>
         </div>
 
+        <!-- Section Khusus Antrean Perlu ACC di Paling Atas -->
+        <div id="sectionPerluAcc"
+          class="hidden bg-amber-50/60 border border-amber-200/90 rounded-2xl p-3 space-y-2.5 shadow-2xs">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="text-xs font-extrabold text-amber-950 truncate">⚡ Antrean Perlu ACC</span>
+              <span id="badgeTotalPerluAcc"
+                class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-600 text-white shrink-0">0</span>
+            </div>
+            <span class="text-[10px] font-semibold text-amber-800 shrink-0" id="ringkasanAntreanAcc">-</span>
+          </div>
+          <div id="containerAntreanAcc" class="space-y-2 max-h-72 overflow-y-auto pr-0.5"></div>
+        </div>
+
         <!-- Filter Aktif / Riwayat + Tombol Tambah Jadwal -->
         <div class="space-y-3">
           <div class="flex items-center gap-1.5">
@@ -688,7 +702,7 @@
           </div>
           <div>
             <label class="block text-[11px] font-bold text-slate-600 mb-1">Kuota</label>
-            <input type="number" id="editJadwalKuota"
+            <input type="number" id="editJadwalKuota" min="0"
               class="w-full p-2.5 border border-slate-200 rounded-xl bg-slate-50">
           </div>
         </div>
@@ -943,6 +957,16 @@
       return Boolean(st) && !st.includes('dihapus') && !st.includes('expired');
     }
 
+    function isPesertaLunas_(p) {
+      const nominalTagihan = parseInt(p?.tagihan || 0, 10);
+      const hasVoucher = Boolean(bersihkanKodeVoucher_(p?.voucher));
+      return String(p?.status || '').includes('Lunas') || (nominalTagihan === 0 && hasVoucher);
+    }
+
+    function isPesertaPerluAcc_(p) {
+      return isPesertaAktif_(p) && !isPesertaLunas_(p);
+    }
+
     function bersihkanKodeVoucher_(raw) {
       if (!raw) return '';
       return String(raw)
@@ -1031,6 +1055,88 @@
         ? 'font-mono font-bold text-emerald-700 text-xs'
         : 'font-mono font-semibold text-slate-700 text-xs';
       return `<div class="flex items-center gap-1.5 flex-wrap"><span class="${nominalClass}">${formatRp.format(nominalTagihan)}</span><span class="text-[10px] font-bold text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded border border-blue-200/70">Pakai Voucher</span></div>`;
+    }
+
+    function renderSectionPerluAcc(jadwalList, pemainList) {
+      const section = document.getElementById('sectionPerluAcc');
+      const badgeTotal = document.getElementById('badgeTotalPerluAcc');
+      const ringkasan = document.getElementById('ringkasanAntreanAcc');
+      const container = document.getElementById('containerAntreanAcc');
+      if (!section || !badgeTotal || !ringkasan || !container) return;
+
+      const jadwalMap = {};
+      (jadwalList || []).forEach(j => {
+        jadwalMap[String(j.id)] = j;
+      });
+
+      const jadwalMenungguAcc = (jadwalList || []).filter(
+        j => String(j.statusAcc || 'Disetujui').trim().toLowerCase() === 'menunggu acc'
+      );
+
+      const pemainMenungguAcc = (pemainList || []).filter(p => isPesertaPerluAcc_(p));
+
+      const totalItem = jadwalMenungguAcc.length + pemainMenungguAcc.length;
+      if (totalItem === 0) {
+        section.classList.add('hidden');
+        container.innerHTML = '';
+        return;
+      }
+
+      section.classList.remove('hidden');
+      badgeTotal.innerText = String(totalItem);
+
+      const partsRingkasan = [];
+      if (jadwalMenungguAcc.length > 0) partsRingkasan.push(`${jadwalMenungguAcc.length} jadwal`);
+      if (pemainMenungguAcc.length > 0) partsRingkasan.push(`${pemainMenungguAcc.length} pemain`);
+      ringkasan.innerText = partsRingkasan.join(' • ');
+
+      const jadwalHtml = jadwalMenungguAcc.map(j => {
+        const tglSingkat = j.tanggal
+          ? new Date(j.tanggal).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })
+          : '-';
+        return `
+          <div class="bg-white border border-amber-200/90 rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-300">Jadwal</span>
+                <span class="font-mono text-[10px] font-bold text-blue-700">[${escapeHtml(j.id)}]</span>
+                <span class="font-bold text-slate-900 truncate">${escapeHtml(j.infoRaw || '-')}</span>
+              </div>
+              <p class="text-[10px] text-slate-500 truncate mt-0.5">🗓️ ${escapeHtml(tglSingkat)} • HTM Rp ${parseInt(j.htm || 0, 10).toLocaleString('id-ID')}</p>
+            </div>
+            <button type="button" onclick="accJadwalMaster('${escapeHtml(j.id)}', this)"
+              class="shrink-0 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white text-[10px] font-bold px-2.5 py-1.5 rounded-lg transition shadow-2xs">
+              ACC Jadwal
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      const pemainHtml = pemainMenungguAcc.map(p => {
+        const j = jadwalMap[String(p.jadwalId)] || {};
+        const kodeBersih = bersihkanKodeVoucher_(p.voucher);
+        const nominal = parseInt(p.tagihan || 0, 10);
+        const labelJadwal = j.infoRaw ? `${j.infoRaw} [${p.jadwalId}]` : (p.jadwalId || '-');
+
+        return `
+          <div class="bg-white border border-amber-200/90 rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200">Bayar</span>
+                <span class="font-bold text-slate-900 truncate">${escapeHtml(p.nama || '-')}</span>
+                <span class="font-mono text-[11px] font-extrabold text-amber-700">${formatRp.format(nominal)}</span>
+              </div>
+              <p class="text-[10px] text-slate-500 truncate mt-0.5">📍 ${escapeHtml(labelJadwal)}</p>
+            </div>
+            <button type="button" onclick="bukaModalAcc(${p.rowIndex}, '${escapeHtml(p.nama)}', '${escapeHtml(kodeBersih)}')"
+              class="shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold px-2.5 py-1.5 rounded-lg transition shadow-2xs">
+              ACC
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = jadwalHtml + pemainHtml;
     }
 
     function cekSesiLogin() {
@@ -1643,6 +1749,7 @@
         document.getElementById('totalDanaLunas').innerText = formatRp.format(totalLunasNum);
         document.getElementById('totalDanaPending').innerText = formatRp.format(totalPendingNum);
 
+        renderSectionPerluAcc(data.jadwal || [], data.pemain || []);
         renderPenggunaVoucher();
         renderUsersAdmin(data.usersList || []);
 
@@ -1709,7 +1816,15 @@
         let countAktif = 0, countNonaktif = 0;
 
         jadwalList.forEach(j => {
-          const pesertaJadwal = pemainList.filter(p => String(p.jadwalId) === String(j.id) && isPesertaAktif_(p));
+          const pesertaJadwalRaw = pemainList.filter(p => String(p.jadwalId) === String(j.id) && isPesertaAktif_(p));
+          // Urutkan pemain yang perlu ACC di paling atas, lalu sisanya sesuai urutan semula
+          const pesertaJadwal = [...pesertaJadwalRaw].sort((a, b) => {
+            const rankA = isPesertaPerluAcc_(a) ? 0 : 1;
+            const rankB = isPesertaPerluAcc_(b) ? 0 : 1;
+            if (rankA !== rankB) return rankA - rankB;
+            return (Number(a.rowIndex) || 0) - (Number(b.rowIndex) || 0);
+          });
+
           const isNonaktif = j.status && j.status.toString().toLowerCase().includes('nonaktif');
           const isMenungguAcc = String(j.statusAcc || 'Disetujui').toLowerCase() === 'menunggu acc';
 
@@ -1720,7 +1835,7 @@
             const nominalTagihan = parseInt(p.tagihan || 0);
             const kodeBersih = bersihkanKodeVoucher_(p.voucher);
             const hasVoucher = Boolean(kodeBersih);
-            const isLunas = p.status.includes('Lunas') || (nominalTagihan === 0 && hasVoucher);
+            const isLunas = isPesertaLunas_(p);
             const isMenunggu = !isLunas && (p.status.includes('Menunggu') || p.status.includes('Pending'));
             if (isLunas) totalEventLunas += nominalTagihan;
 
@@ -1739,7 +1854,7 @@
               : `<span class="font-mono text-xs text-slate-700 font-semibold">${formatRp.format(nominalTagihan)}</span>`;
 
             listNamaHtml += `
-              <li class="py-2.5 px-2.5 flex justify-between items-start sm:items-center gap-2 hover:bg-slate-50/70 transition rounded-lg">
+              <li class="py-2.5 px-2.5 flex justify-between items-start sm:items-center gap-2 hover:bg-slate-50/70 transition rounded-lg ${!isLunas ? 'bg-amber-50/35' : ''}">
                 <div class="min-w-0 flex-1 space-y-1">
                   <div class="flex items-center gap-1.5 flex-wrap">
                     <span class="font-mono text-[10px] font-bold text-slate-400 w-4 shrink-0">${idx + 1}.</span>
@@ -1794,7 +1909,7 @@
                   </div>
                   <h3 class="font-extrabold text-sm text-slate-900 mt-1.5 break-words">${escapeHtml(j.infoRaw)}</h3>
                   <p class="text-[11px] text-slate-500 mt-0.5 break-words">🗓️ ${displayTanggal} • 🕒 ${jamBersih}</p>
-                  <p class="text-[11px] text-slate-500 mt-0.5">HTM: <span class="font-bold text-slate-700">Rp ${parseInt(j.htm || 0).toLocaleString('id-ID')}</span> • Terisi: <span class="font-bold text-slate-800">${pesertaJadwal.length}/${j.kuota}</span></p>
+                  <p class="text-[11px] text-slate-500 mt-0.5">HTM: <span class="font-bold text-slate-700">Rp ${parseInt(j.htm || 0).toLocaleString('id-ID')}</span> • Terisi: <span class="font-bold text-slate-800">${pesertaJadwal.length}/${Number(j.kuota ?? 0)}</span></p>
                   ${bannerThumbHtml}
                 </div>
                 <div class="text-right bg-slate-50 border border-slate-200/80 px-2.5 py-2 rounded-xl shrink-0">
@@ -2434,25 +2549,30 @@
     }
 
     function bukaModalEditJadwal(jadwalId) {
-      const j = (cachedDataAdmin.jadwal || []).find(item => String(item.id) === String(jadwalId));
+      const j = (cachedDataAdmin.jadwal || []).find(item => String(item.id).trim().toUpperCase() === String(jadwalId).trim().toUpperCase());
       if (!j) return;
       document.getElementById('editJadwalId').value = j.id;
       document.getElementById('editJadwalLabelId').innerText = `ID Jadwal: ${j.id}`;
 
       let tglFormatted = '';
       if (j.tanggal) {
-        try {
-          const d = new Date(j.tanggal);
-          if (!isNaN(d.getTime())) {
-            tglFormatted = d.toISOString().split('T')[0];
-          }
-        } catch (e) { }
+        if (/^\d{4}-\d{2}-\d{2}$/.test(String(j.tanggal).trim())) {
+          tglFormatted = String(j.tanggal).trim();
+        } else {
+          try {
+            const d = new Date(j.tanggal);
+            if (!isNaN(d.getTime())) {
+              tglFormatted = d.toISOString().split('T')[0];
+            }
+          } catch (e) { }
+        }
       }
       document.getElementById('editJadwalTanggal').value = tglFormatted;
       document.getElementById('editJadwalInfo').value = j.infoRaw || '';
       document.getElementById('editJadwalJam').value = formatJam(j.jam) || '';
-      document.getElementById('editJadwalHtm').value = j.htm || 0;
-      document.getElementById('editJadwalKuota').value = j.kuota || 12;
+      document.getElementById('editJadwalHtm').value = Number(j.htm ?? 0);
+      const kuotaNum = Number(j.kuota);
+      document.getElementById('editJadwalKuota').value = Number.isFinite(kuotaNum) && kuotaNum >= 0 ? kuotaNum : 12;
       document.getElementById('editJadwalBanner').value = '';
       document.getElementById('editJadwalHapusBanner').checked = false;
       document.getElementById('modalEditJadwal').classList.remove('hidden');
@@ -2461,13 +2581,18 @@
     function tutupModalEditJadwal() { document.getElementById('modalEditJadwal').classList.add('hidden'); }
 
     async function simpanEditJadwal(btn) {
-      const id = document.getElementById('editJadwalId').value;
+      const id = document.getElementById('editJadwalId').value.trim();
       const tanggal = document.getElementById('editJadwalTanggal').value;
       const infoRaw = document.getElementById('editJadwalInfo').value.trim();
       const jam = document.getElementById('editJadwalJam').value.trim();
-      const htm = parseInt(document.getElementById('editJadwalHtm').value || 0, 10);
-      const rawKuota = parseInt(document.getElementById('editJadwalKuota').value, 10);
-      const kuota = isNaN(rawKuota) || rawKuota < 1 ? 12 : rawKuota;
+      const htm = Number(document.getElementById('editJadwalHtm').value);
+      const htmClean = Number.isFinite(htm) && htm >= 0 ? htm : 0;
+      const kuotaRawVal = String(document.getElementById('editJadwalKuota').value ?? '').trim();
+      const kuotaParsed = Number(kuotaRawVal);
+      if (kuotaRawVal === '' || !Number.isFinite(kuotaParsed) || kuotaParsed < 1) {
+        return showCustomWarning("Validasi Gagal", "Kuota jadwal harus berupa angka minimal 1.");
+      }
+      const kuota = Math.floor(kuotaParsed);
       const fileBanner = document.getElementById('editJadwalBanner').files[0];
       const hapusBanner = document.getElementById('editJadwalHapusBanner').checked;
       const role = localStorage.getItem('tepak_admin_role') || 'superadmin';
@@ -2489,8 +2614,8 @@
             tanggal: tanggal,
             infoRaw: infoRaw,
             jam: jam,
-            htm: htm,
-            htmBaru: htm,
+            htm: htmClean,
+            htmBaru: htmClean,
             kuota: kuota,
             kuotaBaru: kuota,
             kapasitas: kuota,
@@ -2500,7 +2625,6 @@
           });
           if (json && json.status === 'success') {
             tutupModalEditJadwal();
-            await new Promise(resolve => setTimeout(resolve, 350));
             await loadDataAdmin(false);
             showCustomWarning("Berhasil", `Detail jadwal berhasil diperbarui (Kuota: ${kuota}).`);
           } else {
