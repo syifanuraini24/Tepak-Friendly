@@ -18,22 +18,33 @@ function getFreshAdminGasUrl() {
   return `${baseUrl}${sep}_t=${Date.now()}`;
 }
 
+async function parseGasResponse_(res) {
+  const text = await res.text();
+  try {
+    return JSON.parse(text);
+  } catch (err) {
+    console.error('Respons GAS bukan JSON valid:', text);
+    throw new Error('Respons server tidak valid.');
+  }
+}
+
 async function postGasAdmin(payload) {
   const url = getFreshAdminGasUrl();
   if (!url) throw new Error('CONFIG.GAS_URL belum ditemukan.');
   const res = await fetch(url, {
     method: 'POST',
     cache: 'no-store',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     body: JSON.stringify(payload)
   });
-  return await res.json();
+  return await parseGasResponse_(res);
 }
 
 async function fetchDataAdminGas() {
   const url = getFreshAdminGasUrl();
   if (!url) throw new Error('CONFIG.GAS_URL belum ditemukan.');
   const res = await fetch(url, { cache: 'no-store' });
-  return await res.json();
+  return await parseGasResponse_(res);
 }
 
 function getSesiAdmin() {

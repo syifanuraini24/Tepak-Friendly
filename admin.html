@@ -861,9 +861,16 @@
       const res = await fetch(getFreshGasUrl(), {
         method: 'POST',
         cache: 'no-store',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(payload)
       });
-      return await res.json();
+      const text = await res.text();
+      try {
+        return JSON.parse(text);
+      } catch (err) {
+        console.error('Respons GAS bukan JSON valid:', text);
+        throw new Error('Respons server tidak valid.');
+      }
     }
 
     function togglePassVisibility(inputId) {
@@ -2279,6 +2286,9 @@
       const kodeVoucherBaru = isVoucherTerkunci ? kodeTerkunci : bersihkanKodeVoucher_(document.getElementById('inputVoucherBaru').value);
       const role = localStorage.getItem('tepak_admin_role') || 'superadmin';
 
+      if (!rowIndex || isNaN(rowIndex)) {
+        return showCustomWarning("Validasi Gagal", "Row index peserta tidak valid.");
+      }
       if (isNaN(nominalBaru) || nominalBaru < 0) {
         return showCustomWarning("Validasi Gagal", "Masukkan nominal tagihan yang valid!");
       }
@@ -2302,6 +2312,7 @@
             throw new Error(json.message || 'Gagal menyimpan perubahan.');
           }
         } catch (err) {
+          console.error('Gagal simpanNominalBaru:', err);
           showCustomWarning("Gagal Simpan Data", err.message);
         }
       });
@@ -2496,6 +2507,7 @@
             throw new Error((json && json.message) || 'Gagal mengedit jadwal.');
           }
         } catch (err) {
+          console.error('Gagal simpanEditJadwal:', err);
           showCustomWarning("Gagal Edit Jadwal", err.message);
         }
       });
