@@ -120,20 +120,6 @@
           </div>
         </div>
 
-        <!-- Section Khusus Antrean Perlu ACC di Paling Atas -->
-        <div id="sectionPerluAcc"
-          class="hidden bg-amber-50/60 border border-amber-200/90 rounded-2xl p-3 space-y-2.5 shadow-2xs">
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-1.5 min-w-0">
-              <span class="text-xs font-extrabold text-amber-950 truncate">⚡ Antrean Perlu ACC</span>
-              <span id="badgeTotalPerluAcc"
-                class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-600 text-white shrink-0">0</span>
-            </div>
-            <span class="text-[10px] font-semibold text-amber-800 shrink-0" id="ringkasanAntreanAcc">-</span>
-          </div>
-          <div id="containerAntreanAcc" class="space-y-2 max-h-72 overflow-y-auto pr-0.5"></div>
-        </div>
-
         <!-- Filter Aktif / Riwayat + Tombol Tambah Jadwal -->
         <div class="space-y-3">
           <div class="flex items-center gap-1.5">
@@ -1057,88 +1043,6 @@
       return `<div class="flex items-center gap-1.5 flex-wrap"><span class="${nominalClass}">${formatRp.format(nominalTagihan)}</span><span class="text-[10px] font-bold text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded border border-blue-200/70">Pakai Voucher</span></div>`;
     }
 
-    function renderSectionPerluAcc(jadwalList, pemainList) {
-      const section = document.getElementById('sectionPerluAcc');
-      const badgeTotal = document.getElementById('badgeTotalPerluAcc');
-      const ringkasan = document.getElementById('ringkasanAntreanAcc');
-      const container = document.getElementById('containerAntreanAcc');
-      if (!section || !badgeTotal || !ringkasan || !container) return;
-
-      const jadwalMap = {};
-      (jadwalList || []).forEach(j => {
-        jadwalMap[String(j.id)] = j;
-      });
-
-      const jadwalMenungguAcc = (jadwalList || []).filter(
-        j => String(j.statusAcc || 'Disetujui').trim().toLowerCase() === 'menunggu acc'
-      );
-
-      const pemainMenungguAcc = (pemainList || []).filter(p => isPesertaPerluAcc_(p));
-
-      const totalItem = jadwalMenungguAcc.length + pemainMenungguAcc.length;
-      if (totalItem === 0) {
-        section.classList.add('hidden');
-        container.innerHTML = '';
-        return;
-      }
-
-      section.classList.remove('hidden');
-      badgeTotal.innerText = String(totalItem);
-
-      const partsRingkasan = [];
-      if (jadwalMenungguAcc.length > 0) partsRingkasan.push(`${jadwalMenungguAcc.length} jadwal`);
-      if (pemainMenungguAcc.length > 0) partsRingkasan.push(`${pemainMenungguAcc.length} pemain`);
-      ringkasan.innerText = partsRingkasan.join(' • ');
-
-      const jadwalHtml = jadwalMenungguAcc.map(j => {
-        const tglSingkat = j.tanggal
-          ? new Date(j.tanggal).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })
-          : '-';
-        return `
-          <div class="bg-white border border-amber-200/90 rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs">
-            <div class="min-w-0">
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-300">Jadwal</span>
-                <span class="font-mono text-[10px] font-bold text-blue-700">[${escapeHtml(j.id)}]</span>
-                <span class="font-bold text-slate-900 truncate">${escapeHtml(j.infoRaw || '-')}</span>
-              </div>
-              <p class="text-[10px] text-slate-500 truncate mt-0.5">🗓️ ${escapeHtml(tglSingkat)} • HTM Rp ${parseInt(j.htm || 0, 10).toLocaleString('id-ID')}</p>
-            </div>
-            <button type="button" onclick="accJadwalMaster('${escapeHtml(j.id)}', this)"
-              class="shrink-0 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white text-[10px] font-bold px-2.5 py-1.5 rounded-lg transition shadow-2xs">
-              ACC Jadwal
-            </button>
-          </div>
-        `;
-      }).join('');
-
-      const pemainHtml = pemainMenungguAcc.map(p => {
-        const j = jadwalMap[String(p.jadwalId)] || {};
-        const kodeBersih = bersihkanKodeVoucher_(p.voucher);
-        const nominal = parseInt(p.tagihan || 0, 10);
-        const labelJadwal = j.infoRaw ? `${j.infoRaw} [${p.jadwalId}]` : (p.jadwalId || '-');
-
-        return `
-          <div class="bg-white border border-amber-200/90 rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs">
-            <div class="min-w-0">
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200">Bayar</span>
-                <span class="font-bold text-slate-900 truncate">${escapeHtml(p.nama || '-')}</span>
-                <span class="font-mono text-[11px] font-extrabold text-amber-700">${formatRp.format(nominal)}</span>
-              </div>
-              <p class="text-[10px] text-slate-500 truncate mt-0.5">📍 ${escapeHtml(labelJadwal)}</p>
-            </div>
-            <button type="button" onclick="bukaModalAcc(${p.rowIndex}, '${escapeHtml(p.nama)}', '${escapeHtml(kodeBersih)}')"
-              class="shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold px-2.5 py-1.5 rounded-lg transition shadow-2xs">
-              ACC
-            </button>
-          </div>
-        `;
-      }).join('');
-
-      container.innerHTML = jadwalHtml + pemainHtml;
-    }
-
     function cekSesiLogin() {
       const loginTime = parseInt(localStorage.getItem('tepak_admin_login_time') || '0', 10);
       const role = localStorage.getItem('tepak_admin_role');
@@ -1749,7 +1653,6 @@
         document.getElementById('totalDanaLunas').innerText = formatRp.format(totalLunasNum);
         document.getElementById('totalDanaPending').innerText = formatRp.format(totalPendingNum);
 
-        renderSectionPerluAcc(data.jadwal || [], data.pemain || []);
         renderPenggunaVoucher();
         renderUsersAdmin(data.usersList || []);
 
