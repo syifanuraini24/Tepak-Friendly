@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="logo.png">
+    <title>Admin Peserta - Tepak Friendly</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-slate-100 min-h-screen p-2.5 sm:p-4 font-sans text-slate-800 antialiased pb-12 overflow-x-hidden">
+
+    <!-- Banner Indikator Sedang Diproses -->
+    <div id="prosesIndicatorBar"
+        class="fixed top-3 left-1/2 -translate-x-1/2 z-[10000] hidden items-center gap-2 bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg border border-slate-700 max-w-[92vw]">
+        <span
+            class="inline-block w-3.5 h-3.5 border-2 border-white/30 border-t-blue-400 rounded-full animate-spin shrink-0"></span>
+        <span id="prosesIndicatorText" class="truncate">Sedang memproses...</span>
+    </div>
+
+    <div class="max-w-2xl mx-auto bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5 sm:p-5 space-y-4">
+
+        <!-- Header Admin Peserta -->
+        <div class="flex justify-between items-start sm:items-center gap-2 border-b border-slate-100 pb-3.5">
+            <div class="min-w-0">
+                <h1 class="text-sm sm:text-base font-extrabold text-slate-900 truncate">🏅 Panel Peserta &amp; Kehadiran
+                </h1>
+                <p class="text-[11px] text-slate-500 leading-snug">Rekap kehadiran peserta lunas dan daftar
+                    keikutsertaan mabar</p>
+            </div>
+            <div id="statusOnline"
+                class="hidden flex items-center gap-1 bg-emerald-50 text-emerald-700 text-[10px] sm:text-[11px] font-bold px-2.5 py-1 rounded-full border border-emerald-200 shrink-0">
+                <span>Online 🟢</span>
+            </div>
+        </div>
+
+        <!-- Bagian Login -->
+        <div id="loginSection" class="max-w-sm mx-auto space-y-3 py-6">
+            <div>
+                <label for="userIdInput" class="block text-xs font-bold text-slate-600 mb-1">User ID</label>
+                <input type="text" id="userIdInput" placeholder="Masukkan User ID Anda..."
+                    onkeydown="if(event.key==='Enter') login(document.getElementById('btnLoginSubmit'))"
+                    class="w-full p-3 border border-slate-200 rounded-xl text-xs bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div>
+                <label for="passInput" class="block text-xs font-bold text-slate-600 mb-1">Password</label>
+                <div class="relative">
+                    <input type="password" id="passInput" placeholder="Masukkan password..."
+                        onkeydown="if(event.key==='Enter') login(document.getElementById('btnLoginSubmit'))"
+                        class="w-full p-3 pr-10 border border-slate-200 rounded-xl text-xs bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <button type="button" onclick="togglePassVisibility('passInput')"
+                        class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs font-bold p-1">
+                        👁️
+                    </button>
+                </div>
+            </div>
+            <button type="button" id="btnLoginSubmit" onclick="login(this)"
+                class="w-full bg-slate-900 hover:bg-slate-800 disabled:opacity-60 text-white font-bold text-xs py-3 rounded-xl transition shadow-sm">
+                Masuk Panel Peserta
+            </button>
+        </div>
+
+        <!-- Panel Utama Peserta -->
+        <div id="adminPanel" class="hidden space-y-4">
+
+            <!-- Bar Sesi Ringkas -->
+            <div
+                class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 bg-slate-50 px-3 py-2.5 rounded-xl border border-slate-200/80">
+                <span class="text-[11px] font-bold text-slate-600 truncate" id="labelSesiUser">Sesi Aktif</span>
+                <div class="flex flex-wrap gap-1.5">
+                    <button type="button" onclick="bukaModalGantiPass()"
+                        class="flex-1 sm:flex-initial bg-amber-50 hover:bg-amber-100 text-amber-800 text-[11px] font-bold px-2.5 py-1.5 rounded-lg border border-amber-200 transition text-center">
+                        🔑 Ganti Pass
+                    </button>
+                    <button type="button" onclick="loadDataPeserta(true, this)"
+                        class="flex-1 sm:flex-initial bg-white hover:bg-slate-100 disabled:opacity-60 text-slate-700 text-[11px] font-bold px-2.5 py-1.5 rounded-lg border border-slate-200 transition shadow-2xs text-center">
+                        🔄 Refresh
+                    </button>
+                    <button type="button" onclick="logout(true, this)"
+                        class="flex-1 sm:flex-initial bg-rose-50 hover:bg-rose-100 disabled:opacity-60 text-rose-700 text-[11px] font-bold px-2.5 py-1.5 rounded-lg border border-rose-200 transition text-center">
+                        🚪 Keluar
+                    </button>
+                </div>
+            </div>
+
+            <!-- Pill Bar Navigasi Multi-Page (Superadmin Only) -->
+            <nav id="pillNavPeserta" data-role-only="superadmin"
+                class="hidden items-center gap-1.5 overflow-x-auto pb-1"></nav>
+
+            <!-- Rekap Kehadiran Peserta (Lunas) -->
+            <div class="bg-slate-50/90 border border-slate-200 rounded-2xl p-3.5 space-y-2.5">
+                <div class="flex justify-between items-center gap-2">
+                    <div class="min-w-0">
+                        <h3 class="text-xs font-extrabold text-slate-900 truncate">🏅 Rekap Kehadiran Peserta (Lunas)
+                        </h3>
+                        <p class="text-[10px] text-slate-500 truncate" id="subInfoKehadiran">Menghitung riwayat
+                            kehadiran...</p>
+                    </div>
+                    <button type="button" onclick="toggleSemuaKehadiran()" id="btnToggleKehadiran"
+                        class="hidden bg-white hover:bg-slate-100 text-slate-700 font-bold text-[10px] px-2.5 py-1 rounded-lg border border-slate-200 transition shrink-0">
+                        Lihat Semua
+                    </button>
+                </div>
+
+                <div id="boxSearchKehadiran" class="hidden">
+                    <input type="text" id="inputCariKehadiran" oninput="renderRekapKehadiran()"
+                        placeholder="Cari nama peserta..."
+                        class="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+
+                <div id="containerRekapKehadiran" class="flex flex-wrap gap-1.5">
+                    <span class="text-[11px] text-slate-400">Memuat data kehadiran...</span>
+                </div>
+            </div>
+
+            <!-- Filter & Daftar Peserta Aktif -->
+            <div class="bg-white border border-slate-200 rounded-2xl p-3.5 space-y-3">
+                <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2">
+                    <div>
+                        <h3 class="text-xs font-extrabold text-slate-900">📋 Daftar Peserta Terdaftar</h3>
+                        <p class="text-[10px] text-slate-500" id="subInfoDaftarPeserta">Memuat daftar peserta...</p>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-1.5 w-full sm:w-auto">
+                        <input type="text" id="inputCariDaftarPeserta" oninput="renderDaftarPeserta()"
+                            placeholder="Filter nama / voucher..."
+                            class="px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <select id="filterJadwalPeserta" onchange="renderDaftarPeserta()"
+                            class="px-2.5 py-1.5 bg-white border border-slate-200 rounded-xl text-[11px] font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="">Semua Jadwal</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="containerDaftarPeserta" class="space-y-1.5 max-h-96 overflow-y-auto">
+                    <div class="text-center text-xs text-slate-400 py-6 bg-slate-50 rounded-xl border">Memuat daftar
+                        peserta...</div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Modal Ganti Password -->
+    <div id="modalGantiPass"
+        class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-[9999] hidden p-3 sm:p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-4 sm:p-5 space-y-3 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-2">
+                <h3 class="font-bold text-sm text-slate-900">🔑 Ganti Password Akun</h3>
+                <button type="button" onclick="tutupModalGantiPass()"
+                    class="text-slate-400 hover:text-slate-700 text-sm font-bold p-1">✕</button>
+            </div>
+            <p id="infoWajibGantiPass"
+                class="hidden text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-2.5">
+                Kamu masih menggunakan password awal. Silakan ganti password terlebih dahulu.
+            </p>
+            <div class="space-y-2.5 text-xs">
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Password Saat Ini</label>
+                    <input type="password" id="oldPassInput" placeholder="Masukkan password lama..."
+                        class="w-full p-2.5 border border-slate-200 rounded-xl bg-slate-50">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Password Baru</label>
+                    <input type="password" id="newPassInput" placeholder="Minimal 6 karakter..."
+                        class="w-full p-2.5 border border-slate-200 rounded-xl bg-slate-50">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Konfirmasi Password Baru</label>
+                    <input type="password" id="confirmPassInput" placeholder="Ulangi password baru..."
+                        class="w-full p-2.5 border border-slate-200 rounded-xl bg-slate-50">
+                </div>
+            </div>
+            <div class="flex gap-2 pt-2">
+                <button type="button" onclick="tutupModalGantiPass()"
+                    class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs py-2.5 rounded-xl">Batal</button>
+                <button type="button" onclick="simpanPasswordBaru(this)"
+                    class="flex-1 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-xs py-2.5 rounded-xl">Simpan
+                    Password</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Konfirmasi / Notifikasi Custom -->
+    <div id="customModal"
+        class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-[9999] hidden p-3 sm:p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-4 sm:p-5 space-y-3 max-h-[90vh] overflow-y-auto">
+            <h3 id="modalTitle" class="font-bold text-sm text-slate-900">Konfirmasi Tindakan</h3>
+            <p id="modalDesc" class="text-xs text-slate-600 leading-relaxed">Apakah kamu yakin ingin melanjutkan
+                tindakan ini?
+            </p>
+            <div class="flex gap-2 pt-2">
+                <button type="button" id="modalBtnCancel"
+                    class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs py-2.5 px-3 rounded-xl transition">Batal</button>
+                <button type="button" id="modalBtnConfirm"
+                    class="flex-1 font-bold text-xs py-2.5 px-3 rounded-xl transition text-white">Ya, Lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="config.js"></script>
+    <script src="admin-auth.js"></script>
+    <script>
+        const GAS_URL = CONFIG.GAS_URL;
+        const SESSION_DURATION = 6 * 60 * 60 * 1000;
+        const formatRp = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 });
+        let cachedDataPeserta = { jadwal: [], pemain: [] };
+        let rekapKehadiranData = [];
+        let showAllKehadiran = false;
+        let prosesCounter = 0;
+
+        document.addEventListener('DOMContentLoaded', () => { cekSesiLogin(); });
+
+        function mulaiProses(pesan = 'Sedang memproses...') {
+            prosesCounter++;
+            const bar = document.getElementById('prosesIndicatorBar');
+            const txt = document.getElementById('prosesIndicatorText');
+            if (txt) txt.innerText = pesan;
+            if (bar) {
+                bar.classList.remove('hidden');
+                bar.classList.add('flex');
+            }
+        }
+
+        function selesaiProses() {
+            prosesCounter = Math.max(0, prosesCounter - 1);
+            if (prosesCounter === 0) {
+                const bar = document.getElementById('prosesIndicatorBar');
+                if (bar) {
+                    bar.classList.add('hidden');
+                    bar.classList.remove('flex');
+                }
+            }
+        }
+
+        async function jalankanDenganProses(btn, teksTombolProses, pesanBar, fn) {
+            const teksAsli = btn ? btn.innerText : '';
+            const disabledAsli = btn ? btn.disabled : false;
+            if (btn) {
+                btn.innerText = teksTombolProses;
+                btn.disabled = true;
+            }
+            mulaiProses(pesanBar);
+            try {
+                return await fn();
+            } finally {
+                selesaiProses();
+                if (btn) {
+                    btn.innerText = teksAsli;
+                    btn.disabled = disabledAsli;
+                }
+            }
+        }
+
+        function getFreshGasUrl() {
+            const sep = GAS_URL.includes('?') ? '&' : '?';
+            return `${GAS_URL}${sep}_t=${Date.now()}`;
+        }
+
+        async function postGasAdmin_(payload) {
+            const res = await fetch(getFreshGasUrl(), {
+                method: 'POST',
+                cache: 'no-store',
+                body: JSON.stringify(payload)
+            });
+            return await res.json();
+        }
+
+        function togglePassVisibility(inputId) {
+            const el = document.getElementById(inputId);
+            el.type = el.type === 'password' ? 'text' : 'password';
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function isPesertaAktif_(p) {
+            const st = String(p?.status || '').toLowerCase();
+            return Boolean(st) && !st.includes('dihapus') && !st.includes('expired');
+        }
+
+        function bersihkanKodeVoucher_(raw) {
+            if (!raw) return '';
+            return String(raw)
+                .replace(/voucher\s*digunakan\s*:/i, '')
+                .trim()
+                .toUpperCase();
+        }
+
+        function showCustomWarning(title, desc) {
+            const modal = document.getElementById('customModal');
+            document.getElementById('modalTitle').innerText = title;
+            document.getElementById('modalDesc').innerText = desc;
+            const btnConfirm = document.getElementById('modalBtnConfirm');
+            btnConfirm.innerText = "OK";
+            const isGagal = /gagal|error|validasi/i.test(title);
+            btnConfirm.className = isGagal
+                ? "flex-1 font-bold text-xs py-2.5 px-3 rounded-xl transition text-white bg-rose-600 hover:bg-rose-700"
+                : "flex-1 font-bold text-xs py-2.5 px-3 rounded-xl transition text-white bg-blue-600 hover:bg-blue-700";
+            document.getElementById('modalBtnCancel').classList.add('hidden');
+            modal.classList.remove('hidden');
+
+            const newBtnConfirm = btnConfirm.cloneNode(true);
+            btnConfirm.parentNode.replaceChild(newBtnConfirm, btnConfirm);
+            newBtnConfirm.addEventListener('click', () => {
+                modal.classList.add('hidden');
+                document.getElementById('modalBtnCancel').classList.remove('hidden');
+            });
+        }
+
+        function cekSesiLogin() {
+            const loginTime = parseInt(localStorage.getItem('tepak_admin_login_time') || '0', 10);
+            const role = localStorage.getItem('tepak_admin_role');
+            const nama = localStorage.getItem('tepak_admin_nama') || localStorage.getItem('tepak_admin_user') || 'Admin';
+            const wajibGanti = localStorage.getItem('tepak_admin_must_change_pass') === 'true';
+
+            if (loginTime && (Date.now() - loginTime) < SESSION_DURATION && role) {
+                const roleLabel = role === 'superadmin' ? 'Superadmin' : 'Admin';
+                document.getElementById('loginSection').classList.add('hidden');
+                document.getElementById('adminPanel').classList.remove('hidden');
+                document.getElementById('statusOnline').classList.remove('hidden');
+                document.getElementById('labelSesiUser').innerText = `${role === 'superadmin' ? '👑' : '🛡️'} ${nama} • ${roleLabel}`;
+                if (typeof renderPillNavAdmin === 'function') {
+                    renderPillNavAdmin('pillNavPeserta', 'peserta', role);
+                }
+                loadDataPeserta(false);
+                if (wajibGanti) {
+                    bukaModalGantiPass(true);
+                }
+            } else {
+                logout(false);
+            }
+        }
+
+        async function login(btn = null) {
+            const userId = document.getElementById('userIdInput').value.trim();
+            const pass = document.getElementById('passInput').value;
+            if (!userId) return showCustomWarning("Perhatian", "Masukkan User ID terlebih dahulu!");
+            if (!pass) return showCustomWarning("Perhatian", "Masukkan password terlebih dahulu!");
+
+            await jalankanDenganProses(btn, '⏳ Memproses...', 'Sedang memverifikasi login...', async () => {
+                try {
+                    const json = await postGasAdmin_({ action: 'login_admin', userId, password: pass });
+                    if (json.status === 'success') {
+                        const role = String(json.role || 'admin').trim().toLowerCase() === 'superadmin' ? 'superadmin' : 'admin';
+                        const nama = json.nama || json.userId || userId;
+                        localStorage.setItem('tepak_admin_user', json.userId || userId);
+                        localStorage.setItem('tepak_admin_nama', nama);
+                        localStorage.setItem('tepak_admin_role', role);
+                        localStorage.setItem('tepak_admin_must_change_pass', json.mustChangePassword ? 'true' : 'false');
+                        localStorage.setItem('tepak_admin_login_time', Date.now().toString());
+                        document.getElementById('passInput').value = '';
+                        cekSesiLogin();
+                    } else {
+                        showCustomWarning("Login Gagal", json.message || "User ID atau password salah!");
+                    }
+                } catch (err) {
+                    showCustomWarning("Koneksi Error", "Terjadi kesalahan server: " + err.message);
+                }
+            });
+        }
+
+        function logout(pesanAlert = true, btn = null) {
+            if (btn) {
+                btn.innerText = '⏳ Keluar...';
+                btn.disabled = true;
+            }
+            localStorage.removeItem('tepak_admin_user');
+            localStorage.removeItem('tepak_admin_nama');
+            localStorage.removeItem('tepak_admin_role');
+            localStorage.removeItem('tepak_admin_must_change_pass');
+            localStorage.removeItem('tepak_admin_login_time');
+            const pillNav = document.getElementById('pillNavPeserta');
+            if (pillNav) {
+                pillNav.classList.add('hidden');
+                pillNav.classList.remove('flex');
+            }
+            document.getElementById('adminPanel').classList.add('hidden');
+            document.getElementById('statusOnline').classList.add('hidden');
+            document.getElementById('loginSection').classList.remove('hidden');
+            document.getElementById('passInput').value = '';
+            if (btn) {
+                btn.innerText = '🚪 Keluar';
+                btn.disabled = false;
+            }
+            if (pesanAlert) showCustomWarning("Berhasil Keluar", "Berhasil keluar dari panel peserta.");
+        }
+
+        function bukaModalGantiPass(wajib = false) {
+            document.getElementById('oldPassInput').value = '';
+            document.getElementById('newPassInput').value = '';
+            document.getElementById('confirmPassInput').value = '';
+            const info = document.getElementById('infoWajibGantiPass');
+            if (wajib) info.classList.remove('hidden');
+            else info.classList.add('hidden');
+            document.getElementById('modalGantiPass').classList.remove('hidden');
+        }
+
+        function tutupModalGantiPass() {
+            document.getElementById('modalGantiPass').classList.add('hidden');
+        }
+
+        async function simpanPasswordBaru(btn) {
+            const userId = localStorage.getItem('tepak_admin_user');
+            const passwordLama = document.getElementById('oldPassInput').value;
+            const passwordBaru = document.getElementById('newPassInput').value;
+            const konfirmasi = document.getElementById('confirmPassInput').value;
+
+            if (!passwordLama || !passwordBaru) {
+                return showCustomWarning("Validasi Gagal", "Password lama dan password baru wajib diisi!");
+            }
+            if (passwordBaru.length < 6) {
+                return showCustomWarning("Validasi Gagal", "Password baru minimal 6 karakter!");
+            }
+            if (passwordBaru !== konfirmasi) {
+                return showCustomWarning("Validasi Gagal", "Konfirmasi password baru tidak cocok!");
+            }
+
+            await jalankanDenganProses(btn, '⏳ Menyimpan...', 'Sedang mengganti password...', async () => {
+                try {
+                    const json = await postGasAdmin_({
+                        action: 'change_password',
+                        userId,
+                        passwordLama,
+                        passwordBaru
+                    });
+                    if (json.status === 'success') {
+                        localStorage.setItem('tepak_admin_must_change_pass', 'false');
+                        tutupModalGantiPass();
+                        showCustomWarning("Berhasil", "Password berhasil diperbarui!");
+                    } else {
+                        throw new Error(json.message || 'Gagal mengganti password.');
+                    }
+                } catch (err) {
+                    showCustomWarning("Gagal Ganti Password", err.message);
+                }
+            });
+        }
+
+        function hitungRekapKehadiran(pemainList) {
+            const mapHadir = {};
+            (pemainList || []).forEach(p => {
+                if (!p.nama || !isPesertaAktif_(p)) return;
+                if (!String(p.status).includes('Lunas')) return;
+
+                const rawName = String(p.nama).trim();
+                if (!rawName) return;
+                const key = rawName.toLowerCase();
+
+                if (!mapHadir[key]) {
+                    const displayName = rawName.charAt(0).toUpperCase() + rawName.slice(1);
+                    mapHadir[key] = { nama: displayName, count: 0 };
+                }
+                mapHadir[key].count += 1;
+            });
+
+            rekapKehadiranData = Object.values(mapHadir).sort((a, b) => {
+                if (b.count !== a.count) return b.count - a.count;
+                return a.nama.localeCompare(b.nama);
+            });
+
+            renderRekapKehadiran();
+        }
+
+        function toggleSemuaKehadiran() {
+            showAllKehadiran = !showAllKehadiran;
+            document.getElementById('btnToggleKehadiran').innerText = showAllKehadiran ? 'Ringkas' : 'Lihat Semua';
+            const boxSearch = document.getElementById('boxSearchKehadiran');
+            if (showAllKehadiran) {
+                boxSearch.classList.remove('hidden');
+            } else {
+                boxSearch.classList.add('hidden');
+                document.getElementById('inputCariKehadiran').value = '';
+            }
+            renderRekapKehadiran();
+        }
+
+        function renderRekapKehadiran() {
+            const container = document.getElementById('containerRekapKehadiran');
+            const subInfo = document.getElementById('subInfoKehadiran');
+            const btnToggle = document.getElementById('btnToggleKehadiran');
+            const keyword = (document.getElementById('inputCariKehadiran')?.value || '').trim().toLowerCase();
+
+            if (rekapKehadiranData.length === 0) {
+                subInfo.innerText = 'Belum ada peserta berstatus Lunas';
+                btnToggle.classList.add('hidden');
+                container.innerHTML = '<span class="text-[11px] text-slate-400 italic">Belum ada data kehadiran tercatat.</span>';
+                return;
+            }
+
+            subInfo.innerText = `Total ${rekapKehadiranData.length} pemain unik tercatat hadir`;
+            if (rekapKehadiranData.length > 6) {
+                btnToggle.classList.remove('hidden');
+            } else {
+                btnToggle.classList.add('hidden');
+            }
+
+            const filtered = keyword
+                ? rekapKehadiranData.filter(item => item.nama.toLowerCase().includes(keyword))
+                : rekapKehadiranData;
+
+            const listToShow = showAllKehadiran ? filtered : filtered.slice(0, 6);
+
+            if (listToShow.length === 0) {
+                container.innerHTML = '<span class="text-[11px] text-slate-400 italic">Nama tidak ditemukan.</span>';
+                return;
+            }
+
+            container.innerHTML = listToShow.map((item, idx) => {
+                const medal = (!keyword && idx === 0) ? '🥇 ' : (!keyword && idx === 1) ? '🥈 ' : (!keyword && idx === 2) ? '🥉 ' : '';
+                return `
+          <span class="inline-flex items-center gap-1.5 bg-white border border-slate-200 px-2.5 py-1 rounded-full text-[11px] shadow-2xs max-w-full">
+            <span class="font-semibold text-slate-800 truncate">${medal}${escapeHtml(item.nama)}</span>
+            <span class="bg-blue-50 text-blue-700 font-extrabold px-1.5 py-0.5 rounded-full text-[10px] shrink-0">${item.count}x hadir</span>
+          </span>
+        `;
+            }).join('');
+        }
+
+        function renderDaftarPeserta() {
+            const container = document.getElementById('containerDaftarPeserta');
+            const subInfo = document.getElementById('subInfoDaftarPeserta');
+            const selectJadwal = document.getElementById('filterJadwalPeserta');
+            const keyword = (document.getElementById('inputCariDaftarPeserta')?.value || '').trim().toLowerCase();
+            if (!container || !subInfo || !selectJadwal) return;
+
+            const jadwalList = cachedDataPeserta.jadwal || [];
+            const mapJadwal = {};
+            jadwalList.forEach(j => {
+                mapJadwal[String(j.id)] = j;
+            });
+
+            const selectedPrev = selectJadwal.value;
+            selectJadwal.innerHTML = '<option value="">Semua Jadwal</option>' +
+                jadwalList.map(j => `<option value="${escapeHtml(j.id)}">[${escapeHtml(j.id)}] ${escapeHtml(j.infoRaw || '')}</option>`).join('');
+            if (jadwalList.some(j => String(j.id) === String(selectedPrev))) {
+                selectJadwal.value = selectedPrev;
+            }
+
+            const activeJadwal = selectJadwal.value;
+            const aktifList = (cachedDataPeserta.pemain || []).filter(p => isPesertaAktif_(p));
+
+            const filtered = aktifList.filter(p => {
+                const matchJadwal = !activeJadwal || String(p.jadwalId) === String(activeJadwal);
+                if (!matchJadwal) return false;
+                if (!keyword) return true;
+                const kodeVoucher = bersihkanKodeVoucher_(p.voucher).toLowerCase();
+                return String(p.nama || '').toLowerCase().includes(keyword) ||
+                    kodeVoucher.includes(keyword) ||
+                    String(p.jadwalId || '').toLowerCase().includes(keyword);
+            });
+
+            subInfo.innerText = `Menampilkan ${filtered.length} dari ${aktifList.length} peserta aktif`;
+
+            if (filtered.length === 0) {
+                container.innerHTML = '<div class="text-center text-xs text-slate-400 py-5 bg-slate-50 rounded-xl border">Tidak ada peserta yang sesuai filter.</div>';
+                return;
+            }
+
+            container.innerHTML = filtered.map((p, idx) => {
+                const j = mapJadwal[String(p.jadwalId)] || {};
+                const kodeVoucher = bersihkanKodeVoucher_(p.voucher);
+                const isLunas = String(p.status || '').includes('Lunas');
+                const badgeStatus = isLunas
+                    ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">Lunas 🟢</span>'
+                    : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200">${escapeHtml(p.status || 'Pending')}</span>`;
+                const badgeVoucher = kodeVoucher
+                    ? `<span class="text-[10px] font-mono font-bold bg-blue-50 text-blue-700 px-2 py-0.5 rounded-md border border-blue-200">🎟️ ${escapeHtml(kodeVoucher)}</span>`
+                    : '';
+
+                return `
+          <div class="bg-slate-50/80 border border-slate-200/80 rounded-xl px-3 py-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 text-xs">
+            <div class="min-w-0 space-y-0.5">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="font-mono text-[10px] font-bold text-slate-400">${idx + 1}.</span>
+                <span class="font-bold text-slate-900 break-words">${escapeHtml(p.nama || '-')}</span>
+                ${badgeStatus}
+                ${badgeVoucher}
+              </div>
+              <p class="text-[10px] text-slate-500 truncate">📍 ${escapeHtml(j.infoRaw || p.jadwalId || '-')}</p>
+            </div>
+            <div class="font-mono font-bold text-slate-700 text-xs shrink-0">
+              ${formatRp.format(parseInt(p.tagihan || 0, 10))}
+            </div>
+          </div>
+        `;
+            }).join('');
+        }
+
+        async function loadDataPeserta(showAlert = false, btn = null) {
+            const containerPeserta = document.getElementById('containerDaftarPeserta');
+            await jalankanDenganProses(btn, '⏳ Memuat...', 'Sedang memuat data peserta & kehadiran...', async () => {
+                try {
+                    const response = await fetch(getFreshGasUrl(), { cache: 'no-store' });
+                    const data = await response.json();
+                    cachedDataPeserta = {
+                        jadwal: data.jadwal || [],
+                        pemain: data.pemain || []
+                    };
+
+                    hitungRekapKehadiran(cachedDataPeserta.pemain);
+                    renderDaftarPeserta();
+
+                    if (showAlert) {
+                        showCustomWarning("Berhasil Refresh", "Data kehadiran dan peserta berhasil diperbarui.");
+                    }
+                } catch (e) {
+                    containerPeserta.innerHTML = `<div class="text-center text-xs text-rose-500 py-4 bg-rose-50 rounded-xl border">Gagal memuat data peserta: ${escapeHtml(e.message || '')}</div>`;
+                    if (showAlert) {
+                        showCustomWarning("Gagal Memuat Data", "Terjadi kesalahan saat memuat data peserta: " + (e.message || 'Server error'));
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+
+</html>

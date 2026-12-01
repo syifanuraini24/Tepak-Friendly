@@ -25,8 +25,8 @@
     <div class="flex justify-between items-start sm:items-center gap-2 border-b border-slate-100 pb-3.5">
       <div class="min-w-0">
         <h1 class="text-sm sm:text-base font-extrabold text-slate-900 truncate">🛠️ Panel Superadmin Tepak Friendly</h1>
-        <p class="text-[11px] text-slate-500 leading-snug">Kelola jadwal, ACC, peserta, kehadiran, rekap dana, voucher
-          &amp; user</p>
+        <p class="text-[11px] text-slate-500 leading-snug">Kelola jadwal, ACC, peserta, rekap dana, voucher &amp; user
+        </p>
       </div>
       <div id="statusOnline"
         class="hidden flex items-center gap-1 bg-emerald-50 text-emerald-700 text-[10px] sm:text-[11px] font-bold px-2.5 py-1 rounded-full border border-emerald-200 shrink-0">
@@ -102,7 +102,7 @@
         </button>
       </div>
 
-      <!-- KONTEN TAB: JADWAL & REKAP -->
+      <!-- KONTEN TAB: JADWAL & REKAP DANA -->
       <div id="wrapperTabJadwal" class="space-y-4">
 
         <!-- Ringkasan Dana -->
@@ -118,61 +118,6 @@
               Pending</span>
             <span class="text-xs sm:text-base font-extrabold text-amber-600 tracking-tight block truncate"
               id="totalDanaPending">Memuat...</span>
-          </div>
-        </div>
-
-        <!-- Rekap Kehadiran Peserta -->
-        <div class="bg-slate-50/90 border border-slate-200 rounded-2xl p-3.5 space-y-2.5">
-          <div class="flex justify-between items-center gap-2">
-            <div class="min-w-0">
-              <h3 class="text-xs font-extrabold text-slate-900 truncate">🏅 Rekap Kehadiran Peserta (Lunas)</h3>
-              <p class="text-[10px] text-slate-500 truncate" id="subInfoKehadiran">Menghitung riwayat kehadiran...</p>
-            </div>
-            <button type="button" onclick="toggleSemuaKehadiran()" id="btnToggleKehadiran"
-              class="hidden bg-white hover:bg-slate-100 text-slate-700 font-bold text-[10px] px-2.5 py-1 rounded-lg border border-slate-200 transition shrink-0">
-              Lihat Semua
-            </button>
-          </div>
-
-          <div id="boxSearchKehadiran" class="hidden">
-            <input type="text" id="inputCariKehadiran" oninput="renderRekapKehadiran()"
-              placeholder="Cari nama peserta..."
-              class="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-500">
-          </div>
-
-          <div id="containerRekapKehadiran" class="flex flex-wrap gap-1.5">
-            <span class="text-[11px] text-slate-400">Memuat data kehadiran...</span>
-          </div>
-        </div>
-
-        <!-- Rekap Pengguna Voucher -->
-        <div class="bg-blue-50/50 border border-blue-200/80 rounded-2xl p-3.5 space-y-2.5">
-          <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2">
-            <div class="min-w-0">
-              <h3 class="text-xs font-extrabold text-slate-900 truncate">🎟️ Pengguna Voucher</h3>
-              <p class="text-[10px] text-slate-500 truncate" id="subInfoPenggunaVoucher">Memuat data pengguna voucher...
-              </p>
-            </div>
-            <div class="flex items-center gap-1.5 w-full sm:w-auto">
-              <select id="filterKodeVoucher" onchange="renderPenggunaVoucher()"
-                class="flex-1 sm:flex-initial px-2.5 py-1.5 bg-white border border-slate-200 rounded-xl text-[11px] font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
-                <option value="">Semua Kode Voucher</option>
-              </select>
-              <button type="button" onclick="copyDaftarPenggunaVoucher(this)"
-                class="bg-white hover:bg-blue-50 disabled:opacity-60 text-blue-700 border border-blue-200 font-bold text-[10px] px-2.5 py-1.5 rounded-xl transition shrink-0">
-                📋 Copy
-              </button>
-            </div>
-          </div>
-
-          <div id="rekapSpentPenggunaVoucher"
-            class="bg-white/90 border border-blue-200/70 rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-[11px]">
-            <span class="text-slate-600 font-semibold">Total Spent Voucher:</span>
-            <span id="totalSpentFilterVoucher" class="font-mono font-extrabold text-blue-700">Rp 0</span>
-          </div>
-
-          <div id="containerPenggunaVoucher" class="space-y-1.5 max-h-60 overflow-y-auto">
-            <span class="text-[11px] text-slate-400">Memuat daftar pengguna voucher...</span>
           </div>
         </div>
 
@@ -205,7 +150,7 @@
         </div>
       </div>
 
-      <!-- KONTEN TAB: VOUCHER -->
+      <!-- KONTEN TAB: VOUCHER & PENGGUNA VOUCHER -->
       <div id="wrapperTabVoucher" class="space-y-4 hidden">
         <div
           class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
@@ -226,6 +171,38 @@
             </button>
           </div>
         </div>
+
+        <!-- Rekap Pengguna Voucher (Dipindahkan ke Tab Voucher) -->
+        <div class="bg-blue-50/50 border border-blue-200/80 rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2">
+            <div class="min-w-0">
+              <h3 class="text-xs font-extrabold text-slate-900 truncate">🎟️ Pengguna Voucher</h3>
+              <p class="text-[10px] text-slate-500 truncate" id="subInfoPenggunaVoucher">Memuat data pengguna voucher...
+              </p>
+            </div>
+            <div class="flex items-center gap-1.5 w-full sm:w-auto">
+              <select id="filterKodeVoucher" onchange="renderPenggunaVoucher()"
+                class="flex-1 sm:flex-initial px-2.5 py-1.5 bg-white border border-slate-200 rounded-xl text-[11px] font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="">Semua Kode Voucher</option>
+              </select>
+              <button type="button" onclick="copyDaftarPenggunaVoucher(this)"
+                class="bg-white hover:bg-blue-50 disabled:opacity-60 text-blue-700 border border-blue-200 font-bold text-[10px] px-2.5 py-1.5 rounded-xl transition shrink-0">
+                📋 Copy
+              </button>
+            </div>
+          </div>
+
+          <div id="rekapSpentPenggunaVoucher"
+            class="bg-white/90 border border-blue-200/70 rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-[11px]">
+            <span class="text-slate-600 font-semibold">Total Spent Voucher:</span>
+            <span id="totalSpentFilterVoucher" class="font-mono font-extrabold text-blue-700">Rp 0</span>
+          </div>
+
+          <div id="containerPenggunaVoucher" class="space-y-1.5 max-h-60 overflow-y-auto">
+            <span class="text-[11px] text-slate-400">Memuat daftar pengguna voucher...</span>
+          </div>
+        </div>
+
         <div id="containerVoucherAdminList" class="space-y-3">
           <div class="text-center text-xs text-slate-400 py-6 bg-slate-50 rounded-2xl border">Memuat daftar voucher...
           </div>
@@ -237,7 +214,7 @@
         <div
           class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
           <div>
-            <h3 class="font-extrabold text-sm text-slate-900">👥 Kelola Akun Admin &amp; Host</h3>
+            <h3 class="font-extrabold text-sm text-slate-900">👥 Kelola Akun Admin &amp; Superadmin</h3>
             <p class="text-[11px] text-slate-500">Buat akun baru, atur status aktif, atau reset password awal.</p>
           </div>
           <button type="button" onclick="bukaModalTambahUser()"
@@ -259,14 +236,14 @@
     class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-[9999] hidden p-3 sm:p-4">
     <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-4 sm:p-5 space-y-3 max-h-[90vh] overflow-y-auto">
       <div class="flex justify-between items-center border-b border-slate-100 pb-2">
-        <h3 class="font-bold text-sm text-slate-900">➕ Buat Akun Admin / Host</h3>
+        <h3 class="font-bold text-sm text-slate-900">➕ Buat Akun Admin / Superadmin</h3>
         <button type="button" onclick="tutupModalTambahUser()"
           class="text-slate-400 hover:text-slate-700 text-sm font-bold p-1">✕</button>
       </div>
       <div class="space-y-2.5 text-xs">
         <div>
           <label class="block font-bold text-slate-600 mb-1">User ID</label>
-          <input type="text" id="addUserId" placeholder="Contoh: host_andi"
+          <input type="text" id="addUserId" placeholder="Contoh: admin_andi"
             class="w-full p-2.5 border border-slate-200 rounded-xl bg-slate-50 font-mono">
         </div>
         <div>
@@ -282,8 +259,8 @@
         <div>
           <label class="block font-bold text-slate-600 mb-1">Role Akses</label>
           <select id="addUserRole" class="w-full p-2.5 border border-slate-200 rounded-xl bg-white">
-            <option value="jadwal">Admin Jadwal / Host (admin-jadwal.html)</option>
-            <option value="superadmin">Superadmin (admin.html)</option>
+            <option value="admin">admin — Admin Operasional / Jadwal</option>
+            <option value="superadmin">superadmin — Akses Penuh</option>
           </select>
         </div>
       </div>
@@ -823,12 +800,14 @@
     const formatRp = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 });
     let currentTabJadwal = 'aktif';
     let cachedDataAdmin = { jadwal: [], pemain: [], voucherList: [], usersList: [] };
-    let rekapKehadiranData = [];
     let penggunaVoucherData = [];
-    let showAllKehadiran = false;
     let prosesCounter = 0;
 
     document.addEventListener('DOMContentLoaded', () => { cekSesiLogin(); });
+
+    function normalizeRole_(rawRole) {
+      return String(rawRole || '').trim().toLowerCase() === 'superadmin' ? 'superadmin' : 'admin';
+    }
 
     function mulaiProses(pesan = 'Sedang memproses...') {
       prosesCounter++;
@@ -1082,7 +1061,7 @@
         try {
           const json = await postGasAdmin_({ action: 'login_admin', userId: userId, password: pass });
           if (json.status === 'success') {
-            const role = json.role || 'jadwal';
+            const role = normalizeRole_(json.role);
             const nama = json.nama || json.userId || userId;
             localStorage.setItem('tepak_admin_user', json.userId || userId);
             localStorage.setItem('tepak_admin_nama', nama);
@@ -1215,12 +1194,13 @@
 
       container.innerHTML = usersList.map(u => {
         const isAktif = String(u.status).toLowerCase() === 'aktif';
+        const roleClean = normalizeRole_(u.role);
         const statusBadge = isAktif
           ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">Aktif</span>'
           : '<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200">Nonaktif</span>';
-        const roleBadge = u.role === 'superadmin'
+        const roleBadge = roleClean === 'superadmin'
           ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-purple-50 text-purple-700 border border-purple-200">superadmin</span>'
-          : '<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200">jadwal</span>';
+          : '<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200">admin</span>';
 
         return `
           <div class="bg-white border border-slate-200 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2.5">
@@ -1252,7 +1232,7 @@
       document.getElementById('addUserId').value = '';
       document.getElementById('addUserNama').value = '';
       document.getElementById('addUserPass').value = '';
-      document.getElementById('addUserRole').value = 'jadwal';
+      document.getElementById('addUserRole').value = 'admin';
       document.getElementById('modalTambahUser').classList.remove('hidden');
     }
 
@@ -1264,7 +1244,7 @@
       const userId = document.getElementById('addUserId').value.trim().toLowerCase();
       const nama = document.getElementById('addUserNama').value.trim();
       const passwordAwal = document.getElementById('addUserPass').value;
-      const userRole = document.getElementById('addUserRole').value;
+      const userRole = normalizeRole_(document.getElementById('addUserRole').value);
       const roleCaller = localStorage.getItem('tepak_admin_role') || 'superadmin';
 
       if (!userId || !passwordAwal) {
@@ -1397,86 +1377,6 @@
         modal.classList.add('hidden');
         document.getElementById('modalBtnCancel').classList.remove('hidden');
       });
-    }
-
-    function hitungRekapKehadiran(pemainList) {
-      const mapHadir = {};
-      (pemainList || []).forEach(p => {
-        if (!p.nama || !isPesertaAktif_(p)) return;
-        if (!String(p.status).includes('Lunas')) return;
-
-        const rawName = String(p.nama).trim();
-        if (!rawName) return;
-        const key = rawName.toLowerCase();
-
-        if (!mapHadir[key]) {
-          const displayName = rawName.charAt(0).toUpperCase() + rawName.slice(1);
-          mapHadir[key] = { nama: displayName, count: 0 };
-        }
-        mapHadir[key].count += 1;
-      });
-
-      rekapKehadiranData = Object.values(mapHadir).sort((a, b) => {
-        if (b.count !== a.count) return b.count - a.count;
-        return a.nama.localeCompare(b.nama);
-      });
-
-      renderRekapKehadiran();
-    }
-
-    function toggleSemuaKehadiran() {
-      showAllKehadiran = !showAllKehadiran;
-      document.getElementById('btnToggleKehadiran').innerText = showAllKehadiran ? 'Ringkas' : 'Lihat Semua';
-      const boxSearch = document.getElementById('boxSearchKehadiran');
-      if (showAllKehadiran) {
-        boxSearch.classList.remove('hidden');
-      } else {
-        boxSearch.classList.add('hidden');
-        document.getElementById('inputCariKehadiran').value = '';
-      }
-      renderRekapKehadiran();
-    }
-
-    function renderRekapKehadiran() {
-      const container = document.getElementById('containerRekapKehadiran');
-      const subInfo = document.getElementById('subInfoKehadiran');
-      const btnToggle = document.getElementById('btnToggleKehadiran');
-      const keyword = (document.getElementById('inputCariKehadiran')?.value || '').trim().toLowerCase();
-
-      if (rekapKehadiranData.length === 0) {
-        subInfo.innerText = 'Belum ada peserta berstatus Lunas';
-        btnToggle.classList.add('hidden');
-        container.innerHTML = '<span class="text-[11px] text-slate-400 italic">Belum ada data kehadiran tercatat.</span>';
-        return;
-      }
-
-      subInfo.innerText = `Total ${rekapKehadiranData.length} pemain unik tercatat hadir`;
-      if (rekapKehadiranData.length > 6) {
-        btnToggle.classList.remove('hidden');
-      } else {
-        btnToggle.classList.add('hidden');
-      }
-
-      const filtered = keyword
-        ? rekapKehadiranData.filter(item => item.nama.toLowerCase().includes(keyword))
-        : rekapKehadiranData;
-
-      const listToShow = showAllKehadiran ? filtered : filtered.slice(0, 6);
-
-      if (listToShow.length === 0) {
-        container.innerHTML = '<span class="text-[11px] text-slate-400 italic">Nama tidak ditemukan.</span>';
-        return;
-      }
-
-      container.innerHTML = listToShow.map((item, idx) => {
-        const medal = (!keyword && idx === 0) ? '🥇 ' : (!keyword && idx === 1) ? '🥈 ' : (!keyword && idx === 2) ? '🥉 ' : '';
-        return `
-          <span class="inline-flex items-center gap-1.5 bg-white border border-slate-200 px-2.5 py-1 rounded-full text-[11px] shadow-2xs max-w-full">
-            <span class="font-semibold text-slate-800 truncate">${medal}${escapeHtml(item.nama)}</span>
-            <span class="bg-blue-50 text-blue-700 font-extrabold px-1.5 py-0.5 rounded-full text-[10px] shrink-0">${item.count}x hadir</span>
-          </span>
-        `;
-      }).join('');
     }
 
     function renderPenggunaVoucher() {
@@ -1729,7 +1629,6 @@
         document.getElementById('totalDanaLunas').innerText = formatRp.format(totalLunasNum);
         document.getElementById('totalDanaPending').innerText = formatRp.format(totalPendingNum);
 
-        hitungRekapKehadiran(data.pemain || []);
         renderPenggunaVoucher();
         renderUsersAdmin(data.usersList || []);
 

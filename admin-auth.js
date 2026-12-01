@@ -48,7 +48,8 @@ function getSesiAdmin() {
 }
 
 function simpanSesiAdmin(json, fallbackUserId) {
-  const role = json.role || 'jadwal';
+  const rawRole = String(json.role || 'admin').trim().toLowerCase();
+  const role = rawRole === 'superadmin' ? 'superadmin' : 'admin';
   const nama = json.nama || json.userId || fallbackUserId;
   localStorage.setItem('tepak_admin_user', json.userId || fallbackUserId);
   localStorage.setItem('tepak_admin_nama', nama);
@@ -180,6 +181,7 @@ function renderPillNavAdmin(containerId, activeKey, role) {
   const menus = [
     { key: 'hub', label: '🏠 Hub', href: 'admin.html' },
     { key: 'jadwal', label: '📅 Jadwal', href: 'admin-jadwal.html' },
+    { key: 'peserta', label: '🏅 Peserta', href: 'admin-peserta.html' },
     { key: 'voucher', label: '🎁 Voucher', href: 'admin-voucher.html' },
     { key: 'users', label: '👥 Users', href: 'admin-users.html' }
   ];

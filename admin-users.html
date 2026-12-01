@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/png" href="logo.png">
-    <title>Kelola Users - Tepak Friendly</title>
+    <title>Admin Voucher - Tepak Friendly</title>
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
 
@@ -21,13 +21,13 @@
 
     <div class="max-w-2xl mx-auto bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5 sm:p-5 space-y-4">
 
-        <!-- Header Kelola Users -->
+        <!-- Header Admin Voucher -->
         <div class="flex justify-between items-start sm:items-center gap-2 border-b border-slate-100 pb-3.5">
             <div class="min-w-0">
-                <h1 class="text-sm sm:text-base font-extrabold text-slate-900 truncate">👥 Panel Kelola Users Tepak
+                <h1 class="text-sm sm:text-base font-extrabold text-slate-900 truncate">🎁 Panel Admin Voucher Tepak
                     Friendly</h1>
-                <p class="text-[11px] text-slate-500 leading-snug">Buat akun baru, atur role, status aktif &amp; reset
-                    password awal</p>
+                <p class="text-[11px] text-slate-500 leading-snug">Kelola kode diskon, hak pakai, kuota, spent &amp;
+                    kirim email voucher</p>
             </div>
             <div id="statusOnline"
                 class="hidden flex items-center gap-1 bg-emerald-50 text-emerald-700 text-[10px] sm:text-[11px] font-bold px-2.5 py-1 rounded-full border border-emerald-200 shrink-0">
@@ -57,11 +57,11 @@
             </div>
             <button type="button" id="btnLoginSubmit" onclick="login(this)"
                 class="w-full bg-slate-900 hover:bg-slate-800 disabled:opacity-60 text-white font-bold text-xs py-3 rounded-xl transition shadow-sm">
-                Masuk Panel Users
+                Masuk Panel Voucher
             </button>
         </div>
 
-        <!-- Panel Utama Kelola Users -->
+        <!-- Panel Utama Voucher -->
         <div id="adminPanel" class="hidden space-y-4">
 
             <!-- Bar Sesi Ringkas -->
@@ -74,7 +74,7 @@
                         class="flex-1 sm:flex-initial bg-amber-50 hover:bg-amber-100 text-amber-800 text-[11px] font-bold px-2.5 py-1.5 rounded-lg border border-amber-200 transition text-center">
                         🔑 Ganti Pass
                     </button>
-                    <button type="button" onclick="loadDataUsers(true, this)"
+                    <button type="button" onclick="loadDataVoucher(true, this)"
                         class="flex-1 sm:flex-initial bg-white hover:bg-slate-100 disabled:opacity-60 text-slate-700 text-[11px] font-bold px-2.5 py-1.5 rounded-lg border border-slate-200 transition shadow-2xs text-center">
                         🔄 Refresh
                     </button>
@@ -86,132 +86,116 @@
             </div>
 
             <!-- Pill Bar Navigasi Multi-Page (Superadmin Only) -->
-            <nav id="pillNavUsers" data-role-only="superadmin" class="hidden items-center gap-1.5 overflow-x-auto pb-1">
-            </nav>
+            <nav id="pillNavVoucher" data-role-only="superadmin"
+                class="hidden items-center gap-1.5 overflow-x-auto pb-1"></nav>
 
-            <!-- Header Aksi Kelola Users -->
+            <!-- Header Aksi Voucher -->
             <div
                 class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
                 <div>
-                    <h3 class="font-extrabold text-sm text-slate-900">👥 Kelola Akun Admin &amp; Superadmin</h3>
-                    <p class="text-[11px] text-slate-500">Buat akun baru, ubah role, atur status aktif, atau reset
-                        password awal.</p>
+                    <h3 class="font-extrabold text-sm text-slate-900">🎁 Manajemen &amp; Kirim Voucher</h3>
+                    <p class="text-[11px] text-slate-500">Atur penerima yang berhak, pantau kuota &amp; spent, dan kirim
+                        voucher.</p>
                 </div>
-                <button type="button" onclick="bukaModalTambahUser()"
-                    class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-3 py-2 rounded-xl transition shadow-xs shrink-0 text-center">
-                    ➕ Tambah User
-                </button>
+                <div class="flex items-center gap-1.5 w-full sm:w-auto">
+                    <button type="button" onclick="sinkronKuotaVoucher(this)"
+                        class="flex-1 sm:flex-initial bg-white hover:bg-slate-100 disabled:opacity-60 text-slate-700 font-bold text-xs px-3 py-2 rounded-xl border border-slate-200 transition text-center"
+                        title="Samakan Terpakai dengan pemakaian aktif di Data_Mabar">
+                        🔄 Sinkron
+                    </button>
+                    <button type="button" onclick="bukaModalTambahVoucher()"
+                        class="flex-1 sm:flex-initial bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-3 py-2 rounded-xl transition shadow-xs shrink-0 text-center">
+                        ➕ Buat Voucher
+                    </button>
+                </div>
             </div>
 
-            <!-- Daftar Users -->
-            <div id="containerUsersList" class="space-y-2.5">
+            <!-- Rekap Pengguna Voucher -->
+            <div class="bg-blue-50/50 border border-blue-200/80 rounded-2xl p-3.5 space-y-2.5">
+                <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2">
+                    <div class="min-w-0">
+                        <h3 class="text-xs font-extrabold text-slate-900 truncate">🎟️ Pengguna Voucher</h3>
+                        <p class="text-[10px] text-slate-500 truncate" id="subInfoPenggunaVoucher">Memuat data pengguna
+                            voucher...</p>
+                    </div>
+                    <div class="flex items-center gap-1.5 w-full sm:w-auto">
+                        <select id="filterKodeVoucher" onchange="renderPenggunaVoucher()"
+                            class="flex-1 sm:flex-initial px-2.5 py-1.5 bg-white border border-slate-200 rounded-xl text-[11px] font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="">Semua Kode Voucher</option>
+                        </select>
+                        <button type="button" onclick="copyDaftarPenggunaVoucher(this)"
+                            class="bg-white hover:bg-blue-50 disabled:opacity-60 text-blue-700 border border-blue-200 font-bold text-[10px] px-2.5 py-1.5 rounded-xl transition shrink-0">
+                            📋 Copy
+                        </button>
+                    </div>
+                </div>
+
+                <div id="rekapSpentPenggunaVoucher"
+                    class="bg-white/90 border border-blue-200/70 rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-[11px]">
+                    <span class="text-slate-600 font-semibold">Total Spent Voucher:</span>
+                    <span id="totalSpentFilterVoucher" class="font-mono font-extrabold text-blue-700">Rp 0</span>
+                </div>
+
+                <div id="containerPenggunaVoucher" class="space-y-1.5 max-h-60 overflow-y-auto">
+                    <span class="text-[11px] text-slate-400">Memuat daftar pengguna voucher...</span>
+                </div>
+            </div>
+
+            <!-- Daftar Voucher -->
+            <div id="containerVoucherAdminList" class="space-y-3">
                 <div class="text-center text-xs text-slate-400 py-6 bg-slate-50 rounded-2xl border">Memuat daftar
-                    user...
+                    voucher...
                 </div>
             </div>
 
         </div>
     </div>
 
-    <!-- Modal Tambah User Admin -->
-    <div id="modalTambahUser"
+    <!-- Modal Edit Nama, Tagihan & Voucher -->
+    <div id="modalEditNominal"
         class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-[9999] hidden p-3 sm:p-4">
-        <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-4 sm:p-5 space-y-3 max-h-[90vh] overflow-y-auto">
-            <div class="flex justify-between items-center border-b border-slate-100 pb-2">
-                <h3 class="font-bold text-sm text-slate-900">➕ Buat Akun User</h3>
-                <button type="button" onclick="tutupModalTambahUser()"
-                    class="text-slate-400 hover:text-slate-700 text-sm font-bold p-1">✕</button>
-            </div>
-            <div class="space-y-2.5 text-xs">
-                <div>
-                    <label class="block font-bold text-slate-600 mb-1">User ID</label>
-                    <input type="text" id="addUserId" placeholder="Contoh: admin_andi"
-                        class="w-full p-2.5 border border-slate-200 rounded-xl bg-slate-50 font-mono">
-                </div>
-                <div>
-                    <label class="block font-bold text-slate-600 mb-1">Nama Tampilan</label>
-                    <input type="text" id="addUserNama" placeholder="Contoh: Andi"
-                        class="w-full p-2.5 border border-slate-200 rounded-xl bg-slate-50">
-                </div>
-                <div>
-                    <label class="block font-bold text-slate-600 mb-1">Password Awal (Min. 6 karakter)</label>
-                    <input type="text" id="addUserPass" placeholder="Password sementara untuk user..."
-                        class="w-full p-2.5 border border-slate-200 rounded-xl bg-slate-50">
-                </div>
-                <div>
-                    <label class="block font-bold text-slate-600 mb-1">Role Akses</label>
-                    <select id="addUserRole" class="w-full p-2.5 border border-slate-200 rounded-xl bg-white">
-                        <option value="admin">admin — Admin Operasional / Jadwal</option>
-                        <option value="superadmin">superadmin — Akses Penuh</option>
-                    </select>
-                </div>
-            </div>
-            <div class="flex gap-2 pt-2">
-                <button type="button" onclick="tutupModalTambahUser()"
-                    class="flex-1 bg-slate-100 text-slate-700 font-bold text-xs py-2.5 rounded-xl">Batal</button>
-                <button type="button" onclick="simpanUserBaru(this)"
-                    class="flex-1 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-xs py-2.5 rounded-xl">Simpan
-                    User</button>
-            </div>
-        </div>
-    </div>
+        <div class="bg-white rounded-2xl shadow-xl max-w-xs w-full p-4 sm:p-5 space-y-3 max-h-[90vh] overflow-y-auto">
+            <h3 class="font-bold text-sm text-slate-900">✏️ Edit Data, Tagihan &amp; Voucher</h3>
+            <p class="text-xs text-slate-500" id="editNamaPesertaLabel">-</p>
+            <input type="hidden" id="editRowIndexInput">
+            <input type="hidden" id="editVoucherTerkunciInput">
 
-    <!-- Modal Edit Role User -->
-    <div id="modalEditRoleUser"
-        class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-[9999] hidden p-3 sm:p-4">
-        <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-4 sm:p-5 space-y-3 max-h-[90vh] overflow-y-auto">
-            <div class="flex justify-between items-center border-b border-slate-100 pb-2">
-                <h3 class="font-bold text-sm text-slate-900">🛡️ Ubah Role Akun</h3>
-                <button type="button" onclick="tutupModalEditRoleUser()"
-                    class="text-slate-400 hover:text-slate-700 text-sm font-bold p-1">✕</button>
+            <div class="space-y-2.5">
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Peserta</label>
+                    <input type="text" id="inputNamaBaru" placeholder="Nama lengkap / awalan resmi"
+                        class="w-full p-2.5 border border-slate-200 rounded-xl text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Nominal Tagihan Baru (Rp)</label>
+                    <input type="number" id="inputNominalBaru"
+                        class="w-full p-2.5 border border-slate-200 rounded-xl text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono">
+                </div>
+                <div>
+                    <div class="flex justify-between items-center gap-1 mb-1">
+                        <label class="block text-[11px] font-bold text-slate-600">Kode Voucher</label>
+                        <span id="badgeStatusVoucherEdit"
+                            class="hidden text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">🎟️
+                            Pakai Voucher</span>
+                    </div>
+                    <input type="text" id="inputVoucherBaru" placeholder="Contoh: HEMAT10"
+                        class="w-full p-2.5 border border-slate-200 rounded-xl text-xs bg-slate-50 uppercase focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono disabled:bg-slate-200/70 disabled:text-slate-600 disabled:cursor-not-allowed">
+                    <span id="helperVoucherEdit" class="block text-[9px] text-slate-400 mt-0.5 leading-snug">Kosongkan
+                        jika peserta tidak memakai voucher.</span>
+                    <div id="boxBatalkanVoucher" class="hidden pt-1.5">
+                        <button type="button" id="btnBatalkanVoucherPeserta" onclick="batalkanVoucherPeserta(this)"
+                            class="w-full bg-rose-50 hover:bg-rose-100 disabled:opacity-60 text-rose-700 border border-rose-200 font-bold text-[11px] py-2 rounded-xl transition">
+                            ❌ Batalkan Pemakaian Voucher
+                        </button>
+                    </div>
+                </div>
             </div>
-            <p class="text-xs text-slate-500" id="editRoleUserLabel">-</p>
-            <input type="hidden" id="editRoleTargetUserId">
-            <input type="hidden" id="editRoleLamaValue">
-            <div class="text-xs space-y-1.5">
-                <label for="editRoleSelect" class="block font-bold text-slate-600">Pilih Role Baru</label>
-                <select id="editRoleSelect"
-                    class="w-full p-2.5 border border-slate-200 rounded-xl bg-white font-semibold">
-                    <option value="admin">admin — Admin Operasional / Jadwal</option>
-                    <option value="superadmin">superadmin — Akses Penuh</option>
-                </select>
-                <span class="block text-[10px] text-slate-400 leading-snug">
-                    Hanya tersedia dua role: <strong>admin</strong> dan <strong>superadmin</strong>.
-                </span>
-            </div>
-            <div class="flex gap-2 pt-2">
-                <button type="button" onclick="tutupModalEditRoleUser()"
-                    class="flex-1 bg-slate-100 text-slate-700 font-bold text-xs py-2.5 rounded-xl">Batal</button>
-                <button type="button" onclick="simpanRoleUser(this)"
-                    class="flex-1 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white font-bold text-xs py-2.5 rounded-xl">Simpan
-                    Role</button>
-            </div>
-        </div>
-    </div>
 
-    <!-- Modal Reset Password User -->
-    <div id="modalResetPassUser"
-        class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-[9999] hidden p-3 sm:p-4">
-        <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-4 sm:p-5 space-y-3 max-h-[90vh] overflow-y-auto">
-            <div class="flex justify-between items-center border-b border-slate-100 pb-2">
-                <h3 class="font-bold text-sm text-slate-900">🔄 Reset Password Awal</h3>
-                <button type="button" onclick="tutupModalResetPassUser()"
-                    class="text-slate-400 hover:text-slate-700 text-sm font-bold p-1">✕</button>
-            </div>
-            <p class="text-xs text-slate-500" id="resetPassUserLabel">-</p>
-            <input type="hidden" id="resetPassTargetUserId">
-            <div class="text-xs">
-                <label class="block font-bold text-slate-600 mb-1">Password Awal Baru (Min. 6 karakter)</label>
-                <input type="text" id="resetPassBaruInput" placeholder="Masukkan password baru..."
-                    class="w-full p-2.5 border border-slate-200 rounded-xl bg-slate-50">
-                <span class="block text-[10px] text-slate-400 mt-1">User akan diminta mengganti password saat login
-                    berikutnya.</span>
-            </div>
             <div class="flex gap-2 pt-2">
-                <button type="button" onclick="tutupModalResetPassUser()"
-                    class="flex-1 bg-slate-100 text-slate-700 font-bold text-xs py-2.5 rounded-xl">Batal</button>
-                <button type="button" onclick="eksekusiResetPassUser(this)"
-                    class="flex-1 bg-amber-600 hover:bg-amber-700 disabled:opacity-60 text-white font-bold text-xs py-2.5 rounded-xl">Reset</button>
+                <button type="button" onclick="tutupModalEditNominal()"
+                    class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs py-2.5 rounded-xl">Batal</button>
+                <button type="button" onclick="simpanNominalBaru(this)"
+                    class="flex-1 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-xs py-2.5 rounded-xl">Simpan</button>
             </div>
         </div>
     </div>
@@ -273,19 +257,104 @@
         </div>
     </div>
 
+    <!-- Modal Kirim Voucher Bulk -->
+    <div id="modalKirimVoucher"
+        class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-[9999] hidden p-3 sm:p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-4 sm:p-5 space-y-3 max-h-[90vh] overflow-y-auto">
+            <h3 class="font-bold text-sm text-slate-900">✉️ Kirim Voucher ke Email</h3>
+            <p class="text-xs text-slate-500 leading-relaxed">Kode: <span id="labelKodeVoucher"
+                    class="font-bold text-blue-600 font-mono"></span> | Berlaku: <span id="labelKadaluwarsa"
+                    class="text-rose-600 font-bold"></span></p>
+            <input type="hidden" id="inputKodeTarget">
+            <input type="hidden" id="inputExpiredTarget">
+            <div class="space-y-1">
+                <div class="flex justify-between items-center gap-1">
+                    <label class="block text-[11px] font-bold text-slate-600">Daftar Penerima (Format: Nama,
+                        Email)</label>
+                    <span id="counterPenerima" class="text-[10px] font-bold text-blue-600 shrink-0">0 penerima</span>
+                </div>
+                <textarea id="inputListPenerima" rows="5" oninput="updateCounterPenerima()"
+                    placeholder="Budi, budi@gmail.com"
+                    class="w-full p-3 border border-slate-200 rounded-xl text-xs bg-slate-50 font-mono"></textarea>
+            </div>
+            <div class="flex gap-2 pt-2">
+                <button type="button" onclick="tutupModalKirimVoucher()"
+                    class="flex-1 bg-slate-100 text-slate-700 font-bold text-xs py-2.5 rounded-xl">Batal</button>
+                <button type="button" onclick="prosesKirimVoucherBulk(this)"
+                    class="flex-1 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-xs py-2.5 rounded-xl">Kirim</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Tambah Voucher Baru -->
+    <div id="modalTambahVoucher"
+        class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-[9999] hidden p-3 sm:p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-4 sm:p-5 space-y-3 max-h-[90vh] overflow-y-auto">
+            <h3 class="font-bold text-sm text-slate-900">➕ Buat Voucher Diskon Baru</h3>
+            <div class="space-y-2.5 text-xs">
+                <div>
+                    <label class="block font-bold text-slate-600 mb-1">Kode Voucher</label>
+                    <input type="text" id="addKodeVoucher" placeholder="Misal: MENANG_MABAR"
+                        class="w-full p-2.5 border border-slate-200 rounded-xl uppercase font-mono">
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block font-bold text-slate-600 mb-1">Tipe</label>
+                        <select id="addTipeVoucher" class="w-full p-2.5 border border-slate-200 rounded-xl bg-white">
+                            <option value="nominal">Nominal (Rp)</option>
+                            <option value="persen">Persen (%)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-600 mb-1">Nilai</label>
+                        <input type="number" id="addNilaiVoucher" placeholder="10000"
+                            class="w-full p-2.5 border border-slate-200 rounded-xl">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div>
+                        <label class="block font-bold text-slate-600 mb-1">Berlaku Mulai</label>
+                        <input type="date" id="addMulaiVoucher" class="w-full p-2.5 border border-slate-200 rounded-xl">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-600 mb-1">Berlaku Sampai</label>
+                        <input type="date" id="addExpiredVoucher"
+                            class="w-full p-2.5 border border-slate-200 rounded-xl">
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-600 mb-1">Kuota (0=Inf)</label>
+                    <input type="number" id="addKuotaVoucher" value="0"
+                        class="w-full p-2.5 border border-slate-200 rounded-xl">
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-600 mb-1">Daftar Yang Berhak Pakai (Opsional)</label>
+                    <textarea id="addPenerimaVoucher" rows="2"
+                        placeholder="Kosongkan jika bebas dipakai siapa saja, atau isi nama/email/WA pisah koma..."
+                        class="w-full p-2.5 border border-slate-200 rounded-xl bg-slate-50 text-[11px]"></textarea>
+                    <span class="block text-[9px] text-slate-400 mt-0.5">Contoh: Syifa, Andi, budi@gmail.com</span>
+                </div>
+            </div>
+            <div class="flex gap-2 pt-2">
+                <button type="button" onclick="tutupModalTambahVoucher()"
+                    class="flex-1 bg-slate-100 text-slate-700 font-bold text-xs py-2.5 rounded-xl">Batal</button>
+                <button type="button" onclick="simpanVoucherBaru(this)"
+                    class="flex-1 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-bold text-xs py-2.5 rounded-xl">Simpan</button>
+            </div>
+        </div>
+    </div>
+
     <script src="config.js"></script>
     <script src="admin-auth.js"></script>
     <script>
         const GAS_URL = CONFIG.GAS_URL;
         const SESSION_DURATION = 6 * 60 * 60 * 1000;
-        let cachedUsersList = [];
+        const formatRp = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 });
+        let cachedDataAdmin = { jadwal: [], pemain: [], voucherList: [] };
+        let penggunaVoucherData = [];
         let prosesCounter = 0;
 
         document.addEventListener('DOMContentLoaded', () => { cekSesiLogin(); });
-
-        function normalizeRole_(rawRole) {
-            return String(rawRole || '').trim().toLowerCase() === 'superadmin' ? 'superadmin' : 'admin';
-        }
 
         function mulaiProses(pesan = 'Sedang memproses...') {
             prosesCounter++;
@@ -356,6 +425,332 @@
                 .replace(/'/g, '&#39;');
         }
 
+        function isPesertaAktif_(p) {
+            const st = String(p?.status || '').toLowerCase();
+            return Boolean(st) && !st.includes('dihapus') && !st.includes('expired');
+        }
+
+        function bersihkanKodeVoucher_(raw) {
+            if (!raw) return '';
+            return String(raw)
+                .replace(/voucher\s*digunakan\s*:/i, '')
+                .trim()
+                .toUpperCase();
+        }
+
+        function hitungSpentVoucherItem_(voucherObj, jadwalObj, pemainObj) {
+            if (!isPesertaAktif_(pemainObj)) return 0;
+
+            const htmNormal = Math.max(0, parseInt(jadwalObj?.htm ?? 0, 10) || 0);
+            const tagihanAktual = Math.max(0, parseInt(pemainObj?.tagihan ?? 0, 10) || 0);
+
+            if (htmNormal > 0 && tagihanAktual < htmNormal) {
+                return htmNormal - tagihanAktual;
+            }
+
+            if (htmNormal === 0 && tagihanAktual === 0 && voucherObj) {
+                if (String(voucherObj.tipe || '').toLowerCase() === 'persen') {
+                    const persen = Math.max(0, Math.min(100, parseFloat(voucherObj.persen ?? voucherObj.nilai ?? 0) || 0));
+                    return persen === 100 ? tagihanAktual : 0;
+                }
+                return Math.max(0, parseInt(voucherObj.nilai || 0, 10) || 0);
+            }
+
+            return 0;
+        }
+
+        function getInfoSpentVoucher_(kodeVoucher) {
+            const kodeNorm = bersihkanKodeVoucher_(kodeVoucher);
+            const voucherObj = (cachedDataAdmin.voucherList || []).find(
+                v => bersihkanKodeVoucher_(v.kode) === kodeNorm
+            );
+            const jadwalMap = {};
+            (cachedDataAdmin.jadwal || []).forEach(j => {
+                jadwalMap[String(j.id)] = j;
+            });
+            const pemainMap = {};
+            (cachedDataAdmin.pemain || []).forEach(p => {
+                pemainMap[Number(p.rowIndex)] = p;
+            });
+
+            const pemakaiList = Array.isArray(voucherObj?.pemakaiVoucher) && voucherObj.pemakaiVoucher.length > 0
+                ? voucherObj.pemakaiVoucher
+                : (cachedDataAdmin.pemain || [])
+                    .filter(p => bersihkanKodeVoucher_(p.voucher) === kodeNorm && isPesertaAktif_(p))
+                    .map(p => ({
+                        rowIndex: p.rowIndex,
+                        nama: p.nama,
+                        jadwalId: p.jadwalId,
+                        jadwalInfo: p.jadwalId,
+                        status: p.status,
+                        tagihan: p.tagihan
+                    }));
+
+            let totalSpent = 0;
+            let jumlahAktif = 0;
+            const spentByRowIndex = {};
+
+            pemakaiList.forEach(item => {
+                const pFull = pemainMap[Number(item.rowIndex)] || item;
+                const jObj = jadwalMap[String(pFull.jadwalId || item.jadwalId || '')];
+                const isAktif = isPesertaAktif_(pFull) && isPesertaAktif_(item);
+                const spent = isAktif ? hitungSpentVoucherItem_(voucherObj, jObj, pFull) : 0;
+
+                if (isAktif) jumlahAktif++;
+                totalSpent += spent;
+                if (item.rowIndex !== undefined) {
+                    spentByRowIndex[Number(item.rowIndex)] = spent;
+                }
+            });
+
+            return { totalSpent, jumlahAktif, spentByRowIndex };
+        }
+
+        function renderBadgePakaiVoucher_(nominalTagihan, hasVoucher) {
+            if (!hasVoucher) return '';
+            const nominalClass = nominalTagihan === 0
+                ? 'font-mono font-bold text-emerald-700 text-xs'
+                : 'font-mono font-semibold text-slate-700 text-xs';
+            return `<div class="flex items-center gap-1.5 flex-wrap"><span class="${nominalClass}">${formatRp.format(nominalTagihan)}</span><span class="text-[10px] font-bold text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded border border-blue-200/70">Pakai Voucher</span></div>`;
+        }
+
+        function renderPenggunaVoucher() {
+            const container = document.getElementById('containerPenggunaVoucher');
+            const subInfo = document.getElementById('subInfoPenggunaVoucher');
+            const selectFilter = document.getElementById('filterKodeVoucher');
+            const totalSpentEl = document.getElementById('totalSpentFilterVoucher');
+            if (!container || !subInfo || !selectFilter) return;
+
+            const pemainList = cachedDataAdmin.pemain || [];
+            const jadwalList = cachedDataAdmin.jadwal || [];
+            const voucherList = cachedDataAdmin.voucherList || [];
+            const mapJadwal = {};
+            jadwalList.forEach(j => {
+                mapJadwal[String(j.id)] = j;
+            });
+            const mapVoucher = {};
+            voucherList.forEach(v => {
+                mapVoucher[bersihkanKodeVoucher_(v.kode)] = v;
+            });
+
+            penggunaVoucherData = pemainList
+                .filter(p => isPesertaAktif_(p) && bersihkanKodeVoucher_(p.voucher) !== '')
+                .map(p => {
+                    const kode = bersihkanKodeVoucher_(p.voucher);
+                    const j = mapJadwal[String(p.jadwalId)] || {};
+                    const vObj = mapVoucher[kode];
+                    const tglSingkat = j.tanggal
+                        ? new Date(j.tanggal).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })
+                        : '-';
+                    const spent = hitungSpentVoucherItem_(vObj, j, p);
+                    return {
+                        rowIndex: p.rowIndex,
+                        nama: p.nama || '-',
+                        kode: kode,
+                        jadwalLabel: j.infoRaw ? `${j.infoRaw} (${tglSingkat})` : (p.jadwalId || '-'),
+                        tagihan: parseInt(p.tagihan || 0, 10),
+                        spent: spent,
+                        status: p.status || '-'
+                    };
+                });
+
+            const selectedPrev = selectFilter.value;
+            const uniqueCodes = [...new Set(penggunaVoucherData.map(item => item.kode))].sort();
+            selectFilter.innerHTML = '<option value="">Semua Kode Voucher</option>' +
+                uniqueCodes.map(kode => `<option value="${escapeHtml(kode)}">${escapeHtml(kode)}</option>`).join('');
+            if (uniqueCodes.includes(selectedPrev)) {
+                selectFilter.value = selectedPrev;
+            }
+
+            const activeKode = selectFilter.value;
+            const filtered = activeKode
+                ? penggunaVoucherData.filter(item => item.kode === activeKode)
+                : penggunaVoucherData;
+
+            const totalSpentFiltered = filtered.reduce((acc, item) => acc + (item.spent || 0), 0);
+            if (totalSpentEl) {
+                totalSpentEl.innerText = `${formatRp.format(totalSpentFiltered)} (${filtered.length} pemakai)`;
+            }
+
+            if (penggunaVoucherData.length === 0) {
+                subInfo.innerText = 'Belum ada peserta yang tercatat memakai voucher';
+                container.innerHTML = '<div class="text-[11px] text-slate-400 italic py-1">Belum ada pengguna voucher.</div>';
+                return;
+            }
+
+            subInfo.innerText = activeKode
+                ? `${filtered.length} peserta memakai kode ${activeKode} • Spent ${formatRp.format(totalSpentFiltered)}`
+                : `Total ${penggunaVoucherData.length} pemakaian voucher dari ${uniqueCodes.length} kode • Spent ${formatRp.format(totalSpentFiltered)}`;
+
+            container.innerHTML = filtered.map(item => {
+                const tagihanText = renderBadgePakaiVoucher_(item.tagihan, true);
+
+                return `
+          <div class="bg-white border border-slate-200/90 rounded-xl px-3 py-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 text-xs">
+            <div class="min-w-0 space-y-0.5">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="font-bold text-slate-900 break-words">${escapeHtml(item.nama)}</span>
+                <span class="text-[10px] font-mono font-bold bg-blue-50 text-blue-700 px-2 py-0.5 rounded-md border border-blue-200 break-all">🎟️ ${escapeHtml(item.kode)}</span>
+                <span class="text-[10px] font-mono font-bold bg-amber-50 text-amber-800 px-2 py-0.5 rounded-md border border-amber-200">Spent: ${formatRp.format(item.spent)}</span>
+              </div>
+              <p class="text-[10px] text-slate-500 truncate">📍 ${escapeHtml(item.jadwalLabel)}</p>
+            </div>
+            <div class="flex items-center justify-between sm:justify-end gap-2 shrink-0 pt-1 sm:pt-0 border-t sm:border-t-0 border-slate-100">
+              ${tagihanText}
+              <button type="button" onclick="bukaModalEditNominal(${item.rowIndex})"
+                class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold px-2 py-1 rounded-lg border transition">
+                ✏️ Kelola
+              </button>
+            </div>
+          </div>
+        `;
+            }).join('');
+        }
+
+        async function copyDaftarPenggunaVoucher(btn = null) {
+            const activeKode = document.getElementById('filterKodeVoucher')?.value || '';
+            const filtered = activeKode
+                ? penggunaVoucherData.filter(item => item.kode === activeKode)
+                : penggunaVoucherData;
+
+            if (filtered.length === 0) {
+                return showCustomWarning("Kosong", "Tidak ada data pengguna voucher untuk disalin.");
+            }
+
+            await jalankanDenganProses(btn, '⏳ Menyalin...', 'Sedang menyalin daftar pengguna voucher...', async () => {
+                try {
+                    const totalSpentFiltered = filtered.reduce((acc, item) => acc + (item.spent || 0), 0);
+                    const judul = activeKode ? `🎟️ *PENGGUNA VOUCHER: ${activeKode}*` : `🎟️ *REKAP PENGGUNA VOUCHER*`;
+                    const lines = filtered.map((item, idx) => `${idx + 1}. ${item.nama} — ${item.kode} (${item.jadwalLabel}) [Spent: ${formatRp.format(item.spent)}]`);
+                    const text = `${judul}\nTotal Pemakai: ${filtered.length} | Total Spent: ${formatRp.format(totalSpentFiltered)}\n\n${lines.join('\n')}`;
+
+                    await navigator.clipboard.writeText(text);
+                    showCustomWarning("Berhasil", "Daftar pengguna voucher berhasil disalin ke clipboard!");
+                } catch (err) {
+                    showCustomWarning("Gagal Menyalin", "Gagal menyalin ke clipboard: " + err.message);
+                }
+            });
+        }
+
+        function bukaModalEditNominal(rowIndex) {
+            const p = (cachedDataAdmin.pemain || []).find(item => Number(item.rowIndex) === Number(rowIndex));
+            const kodeTerpakai = bersihkanKodeVoucher_(p?.voucher || '');
+            const hasVoucher = Boolean(kodeTerpakai);
+
+            document.getElementById('editRowIndexInput').value = rowIndex;
+            document.getElementById('editVoucherTerkunciInput').value = kodeTerpakai;
+            document.getElementById('editNamaPesertaLabel').innerText = `Peserta: ${p ? p.nama : '-'}`;
+            document.getElementById('inputNamaBaru').value = p ? p.nama : '';
+            document.getElementById('inputNominalBaru').value = p ? (parseInt(p.tagihan || 0, 10)) : 0;
+
+            const inputVoucher = document.getElementById('inputVoucherBaru');
+            const badgeVoucher = document.getElementById('badgeStatusVoucherEdit');
+            const helperVoucher = document.getElementById('helperVoucherEdit');
+            const boxBatalkanVoucher = document.getElementById('boxBatalkanVoucher');
+
+            inputVoucher.value = kodeTerpakai;
+            if (hasVoucher) {
+                inputVoucher.disabled = true;
+                badgeVoucher.classList.remove('hidden');
+                helperVoucher.innerText = `Kode voucher "${kodeTerpakai}" sudah tercatat dipakai. Gunakan tombol di bawah untuk membatalkannya.`;
+                boxBatalkanVoucher.classList.remove('hidden');
+            } else {
+                inputVoucher.disabled = false;
+                badgeVoucher.classList.add('hidden');
+                helperVoucher.innerText = 'Kosongkan jika peserta tidak memakai voucher.';
+                boxBatalkanVoucher.classList.add('hidden');
+            }
+
+            document.getElementById('modalEditNominal').classList.remove('hidden');
+        }
+
+        function tutupModalEditNominal() {
+            document.getElementById('modalEditNominal').classList.add('hidden');
+        }
+
+        async function batalkanVoucherPeserta(btn) {
+            const rowIndex = parseInt(document.getElementById('editRowIndexInput').value, 10);
+            const kodeVoucher = bersihkanKodeVoucher_(document.getElementById('editVoucherTerkunciInput').value);
+            const namaBaru = document.getElementById('inputNamaBaru').value.trim();
+            const role = localStorage.getItem('tepak_admin_role') || 'superadmin';
+
+            if (!rowIndex || !kodeVoucher) return;
+
+            const p = (cachedDataAdmin.pemain || []).find(item => Number(item.rowIndex) === rowIndex);
+            const j = p ? (cachedDataAdmin.jadwal || []).find(jd => String(jd.id) === String(p.jadwalId)) : null;
+            const htmNormal = j ? parseInt(j.htm || 0, 10) : parseInt(document.getElementById('inputNominalBaru').value || 0, 10);
+
+            showConfirmModal(
+                "Batalkan Pemakaian Voucher",
+                `Batalkan voucher "${kodeVoucher}" untuk ${namaBaru || p?.nama || 'peserta ini'}? Kuota terpakai akan dikembalikan dan tagihan dikembalikan ke HTM normal (${formatRp.format(htmNormal)}).`,
+                "Ya, Batalkan Voucher",
+                "bg-rose-600 hover:bg-rose-700",
+                async () => {
+                    await jalankanDenganProses(btn, '⏳ Membatalkan...', `Sedang membatalkan voucher ${kodeVoucher}...`, async () => {
+                        try {
+                            const json = await postGasAdmin_({
+                                action: 'batalkan_voucher_peserta',
+                                role,
+                                rowIndex,
+                                kodeVoucher,
+                                namaBaru,
+                                tagihanBaru: htmNormal,
+                                kembalikanTagihan: true
+                            });
+                            if (json.status === 'success') {
+                                tutupModalEditNominal();
+                                await loadDataVoucher(false);
+                                showCustomWarning("Berhasil", `Voucher "${kodeVoucher}" dibatalkan & tagihan dikembalikan ke ${formatRp.format(htmNormal)}.`);
+                            } else {
+                                throw new Error(json.message || 'Gagal membatalkan voucher.');
+                            }
+                        } catch (err) {
+                            showCustomWarning("Gagal Batal Voucher", err.message);
+                        }
+                    });
+                }
+            );
+        }
+
+        async function simpanNominalBaru(btn) {
+            const rowIndex = parseInt(document.getElementById('editRowIndexInput').value, 10);
+            const p = (cachedDataAdmin.pemain || []).find(item => Number(item.rowIndex) === rowIndex);
+            const namaInput = document.getElementById('inputNamaBaru').value.trim();
+            const namaBaru = namaInput || (p ? p.nama : '');
+            const nominalBaru = parseInt(document.getElementById('inputNominalBaru').value, 10);
+            const kodeTerkunci = bersihkanKodeVoucher_(document.getElementById('editVoucherTerkunciInput').value);
+            const isVoucherTerkunci = Boolean(kodeTerkunci);
+            const kodeVoucherBaru = isVoucherTerkunci ? kodeTerkunci : bersihkanKodeVoucher_(document.getElementById('inputVoucherBaru').value);
+            const role = localStorage.getItem('tepak_admin_role') || 'superadmin';
+
+            if (isNaN(nominalBaru) || nominalBaru < 0) {
+                return showCustomWarning("Validasi Gagal", "Masukkan nominal tagihan yang valid!");
+            }
+
+            await jalankanDenganProses(btn, '⏳ Menyimpan...', 'Sedang menyimpan perubahan data peserta...', async () => {
+                try {
+                    const json = await postGasAdmin_({
+                        action: 'update_tagihan',
+                        role,
+                        rowIndex,
+                        namaBaru,
+                        tagihanBaru: nominalBaru,
+                        kodeVoucher: kodeVoucherBaru,
+                        voucherBaru: kodeVoucherBaru
+                    });
+                    if (json.status === 'success') {
+                        tutupModalEditNominal();
+                        await loadDataVoucher(false);
+                        showCustomWarning("Berhasil", "Data peserta, tagihan & voucher berhasil diperbarui.");
+                    } else {
+                        throw new Error(json.message || 'Gagal menyimpan perubahan.');
+                    }
+                } catch (err) {
+                    showCustomWarning("Gagal Simpan Data", err.message);
+                }
+            });
+        }
+
         function cekSesiLogin() {
             const loginTime = parseInt(localStorage.getItem('tepak_admin_login_time') || '0', 10);
             const role = localStorage.getItem('tepak_admin_role');
@@ -372,9 +767,9 @@
                 document.getElementById('statusOnline').classList.remove('hidden');
                 document.getElementById('labelSesiUser').innerText = `👑 ${nama} • Superadmin`;
                 if (typeof renderPillNavAdmin === 'function') {
-                    renderPillNavAdmin('pillNavUsers', 'users', role);
+                    renderPillNavAdmin('pillNavVoucher', 'voucher', role);
                 }
-                loadDataUsers(false);
+                loadDataVoucher(false);
                 if (wajibGanti) {
                     bukaModalGantiPass(true);
                 }
@@ -393,7 +788,7 @@
                 try {
                     const json = await postGasAdmin_({ action: 'login_admin', userId, password: pass });
                     if (json.status === 'success') {
-                        const role = normalizeRole_(json.role);
+                        const role = String(json.role || 'admin').trim().toLowerCase() === 'superadmin' ? 'superadmin' : 'admin';
                         const nama = json.nama || json.userId || userId;
                         localStorage.setItem('tepak_admin_user', json.userId || userId);
                         localStorage.setItem('tepak_admin_nama', nama);
@@ -421,7 +816,7 @@
             localStorage.removeItem('tepak_admin_role');
             localStorage.removeItem('tepak_admin_must_change_pass');
             localStorage.removeItem('tepak_admin_login_time');
-            const pillNav = document.getElementById('pillNavUsers');
+            const pillNav = document.getElementById('pillNavVoucher');
             if (pillNav) {
                 pillNav.classList.add('hidden');
                 pillNav.classList.remove('flex');
@@ -434,7 +829,7 @@
                 btn.innerText = '🚪 Keluar';
                 btn.disabled = false;
             }
-            if (pesanAlert) showCustomWarning("Berhasil Keluar", "Berhasil keluar dari panel kelola users.");
+            if (pesanAlert) showCustomWarning("Berhasil Keluar", "Berhasil keluar dari panel voucher.");
         }
 
         function bukaModalGantiPass(wajib = false) {
@@ -528,232 +923,279 @@
             });
         }
 
-        function renderUsersAdmin(usersList) {
-            cachedUsersList = Array.isArray(usersList) ? usersList : [];
-            const container = document.getElementById('containerUsersList');
-            if (!container) return;
-            if (cachedUsersList.length === 0) {
-                container.innerHTML = '<div class="text-center text-xs text-slate-400 py-6 bg-slate-50 rounded-2xl border">Belum ada user terdaftar.</div>';
-                return;
+        function renderDaftarPemakaiVoucherKartu(v, spentInfo) {
+            const list = (v.pemakaiVoucher || []).filter(p => isPesertaAktif_(p));
+            if (list.length === 0) {
+                return `<div class="text-[11px] text-slate-400 italic py-1.5 px-2.5 bg-slate-50 rounded-xl border border-slate-100">Belum ada peserta tercatat memakai voucher ini.</div>`;
             }
 
-            container.innerHTML = cachedUsersList.map(u => {
-                const isAktif = String(u.status).toLowerCase() === 'aktif';
-                const roleClean = normalizeRole_(u.role);
-                const statusBadge = isAktif
-                    ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">Aktif</span>'
-                    : '<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200">Nonaktif</span>';
-                const roleBadge = roleClean === 'superadmin'
-                    ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-purple-50 text-purple-700 border border-purple-200">superadmin</span>'
-                    : '<span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200">admin</span>';
+            const spentByRow = spentInfo?.spentByRowIndex || {};
+
+            return list.map(p => {
+                const badgeStatus = `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">${escapeHtml(p.status || 'Aktif')}</span>`;
+                const itemSpent = spentByRow[Number(p.rowIndex)] || 0;
+                const kodeBersih = bersihkanKodeVoucher_(v.kode);
 
                 return `
-          <div class="bg-white border border-slate-200 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2.5">
+          <div class="flex items-center justify-between gap-2 py-1.5 px-2.5 rounded-xl bg-slate-50 border border-slate-200/80 text-[11px]">
             <div class="min-w-0">
               <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="font-extrabold text-xs text-slate-900">${escapeHtml(u.nama)}</span>
-                <span class="text-[11px] font-mono text-slate-500">@${escapeHtml(u.userId)}</span>
-                ${roleBadge}
-                ${statusBadge}
+                <span class="font-bold text-slate-800 truncate">${escapeHtml(p.nama || '-')}</span>
+                ${badgeStatus}
+                <span class="text-[10px] font-mono font-bold text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded border border-blue-200">Spent: ${formatRp.format(itemSpent)}</span>
               </div>
-              <p class="text-[10px] text-slate-400 mt-0.5">${u.wajibGantiPass ? 'Wajib ganti password saat login' : 'Password sudah diperbarui'}</p>
+              <div class="text-[10px] text-slate-500 truncate">${escapeHtml(p.jadwalInfo || p.jadwalId || '-')}</div>
             </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" onclick="bukaModalEditRoleUser('${escapeHtml(u.userId)}')"
-                class="flex-1 sm:flex-initial text-[10px] font-bold px-2.5 py-1.5 rounded-lg border bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border-indigo-200 text-center transition">
-                ✏️ Role
-              </button>
-              <button type="button" onclick="bukaModalResetPassUser('${escapeHtml(u.userId)}', '${escapeHtml(u.nama)}')"
-                class="flex-1 sm:flex-initial text-[10px] font-bold px-2.5 py-1.5 rounded-lg border bg-amber-50 hover:bg-amber-100 text-amber-700 border-amber-200 text-center transition">
-                🔄 Reset Pass
-              </button>
-              <button type="button" onclick="toggleStatusUserAdmin('${escapeHtml(u.userId)}', '${isAktif ? 'Nonaktif' : 'Aktif'}', this)"
-                class="flex-1 sm:flex-initial text-[10px] font-bold px-2.5 py-1.5 rounded-lg border disabled:opacity-60 text-center transition ${isAktif ? 'bg-rose-50 hover:bg-rose-100 text-rose-700 border-rose-200' : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border-emerald-200'}">
-                ${isAktif ? 'Nonaktifkan' : 'Aktifkan'}
-              </button>
-            </div>
+            <button type="button"
+              onclick="hapusPemakaianVoucher('${escapeHtml(kodeBersih)}', ${p.rowIndex}, '${escapeHtml(p.nama || 'Peserta')}', this)"
+              class="shrink-0 bg-rose-50 hover:bg-rose-100 disabled:opacity-60 text-rose-700 border border-rose-200 font-bold text-[10px] px-2.5 py-1 rounded-lg transition">
+              Hapus
+            </button>
           </div>
         `;
             }).join('');
         }
 
-        async function loadDataUsers(showAlert = false, btn = null) {
-            const container = document.getElementById('containerUsersList');
-            await jalankanDenganProses(btn, '⏳ Memuat...', 'Sedang memuat daftar user...', async () => {
+        async function hapusPemakaianVoucher(kodeVoucher, rowIndex, namaPeserta, btn = null) {
+            const role = localStorage.getItem('tepak_admin_role') || 'superadmin';
+            const kodeBersih = bersihkanKodeVoucher_(kodeVoucher);
+            const p = (cachedDataAdmin.pemain || []).find(item => Number(item.rowIndex) === Number(rowIndex));
+            const j = p ? (cachedDataAdmin.jadwal || []).find(jd => String(jd.id) === String(p.jadwalId)) : null;
+            const htmNormal = j ? parseInt(j.htm || 0, 10) : parseInt(p?.tagihan || 0, 10);
+
+            showConfirmModal(
+                "Hapus Pemakaian Voucher",
+                `Hapus pemakaian voucher "${kodeBersih}" untuk ${namaPeserta}? Kuota terpakai akan berkurang 1 dan tagihan dikembalikan ke HTM normal (${formatRp.format(htmNormal)}).`,
+                "Ya, Hapus",
+                "bg-rose-600 hover:bg-rose-700",
+                async () => {
+                    await jalankanDenganProses(btn, '⏳ Menghapus...', `Sedang menghapus pemakaian voucher ${kodeBersih}...`, async () => {
+                        try {
+                            const json = await postGasAdmin_({
+                                action: 'hapus_pemakaian_voucher',
+                                role,
+                                kodeVoucher: kodeBersih,
+                                rowIndex: parseInt(rowIndex, 10),
+                                tagihanBaru: htmNormal,
+                                kembalikanTagihan: true
+                            });
+                            if (json.status === 'success') {
+                                await loadDataVoucher(false);
+                                showCustomWarning("Berhasil", `Pemakaian voucher "${kodeBersih}" untuk ${namaPeserta} berhasil dihapus.`);
+                            } else {
+                                throw new Error(json.message || 'Gagal menghapus pemakaian voucher.');
+                            }
+                        } catch (err) {
+                            showCustomWarning("Gagal Hapus Pemakaian Voucher", err.message);
+                        }
+                    });
+                }
+            );
+        }
+
+        async function sinkronKuotaVoucher(btn) {
+            const role = localStorage.getItem('tepak_admin_role') || 'superadmin';
+            showConfirmModal(
+                "Sinkronkan Kuota Voucher",
+                "Samakan nilai Terpakai di Master_Voucher dengan jumlah pemakaian aktif di Data_Mabar?",
+                "Ya, Sinkronkan",
+                "bg-blue-600 hover:bg-blue-700",
+                async () => {
+                    await jalankanDenganProses(btn, '⏳ Menyinkronkan...', 'Sedang menyinkronkan kuota voucher...', async () => {
+                        try {
+                            const json = await postGasAdmin_({
+                                action: 'sinkron_kuota_voucher',
+                                role
+                            });
+                            if (json.status === 'success') {
+                                await loadDataVoucher(false);
+                                showCustomWarning("Berhasil", json.message || "Kuota voucher berhasil disinkronkan.");
+                            } else {
+                                throw new Error(json.message || 'Gagal menyinkronkan kuota.');
+                            }
+                        } catch (err) {
+                            showCustomWarning("Gagal Sinkron Kuota", err.message);
+                        }
+                    });
+                }
+            );
+        }
+
+        async function loadDataVoucher(showAlert = false, btn = null) {
+            const divVoucherList = document.getElementById('containerVoucherAdminList');
+            await jalankanDenganProses(btn, '⏳ Memuat...', 'Sedang memuat data voucher...', async () => {
                 try {
                     const response = await fetch(getFreshGasUrl(), { cache: 'no-store' });
                     const data = await response.json();
-                    renderUsersAdmin(data.usersList || []);
+                    cachedDataAdmin = data;
+
+                    renderPenggunaVoucher();
+
+                    const voucherList = data.voucherList || [];
+                    if (voucherList.length === 0) {
+                        divVoucherList.innerHTML = '<div class="text-center text-xs text-slate-400 py-6 bg-slate-50 rounded-2xl border">Belum ada voucher terdaftar.</div>';
+                    } else {
+                        divVoucherList.innerHTML = voucherList.map(v => {
+                            const kodeBersih = bersihkanKodeVoucher_(v.kode);
+                            const penerimaInfo = v.penerima && String(v.penerima).trim() !== ''
+                                ? escapeHtml(v.penerima)
+                                : 'Semua peserta (bebas)';
+                            const pemakaiAktif = (v.pemakaiVoucher || []).filter(p => isPesertaAktif_(p));
+                            const jumlahPemakai = pemakaiAktif.length;
+                            const terpakaiAktifLabel = v.terpakaiAktif !== undefined ? ` (Aktif: ${v.terpakaiAktif})` : '';
+                            const spentInfo = getInfoSpentVoucher_(kodeBersih);
+                            const statusBadgeClass = v.status === 'Aktif'
+                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                : (v.status === 'Belum Berlaku'
+                                    ? 'bg-amber-50 text-amber-700 border-amber-200'
+                                    : 'bg-rose-50 text-rose-700 border-rose-200');
+
+                            return `
+              <div class="bg-white border border-slate-200 rounded-2xl p-3.5 sm:p-4 shadow-2xs space-y-3">
+                <div class="flex justify-between items-start gap-2">
+                  <div class="min-w-0">
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-md border ${statusBadgeClass}">${escapeHtml(v.status)}</span>
+                    <h4 class="font-extrabold text-sm text-slate-900 mt-1 font-mono tracking-wider break-all">${escapeHtml(kodeBersih)}</h4>
+                  </div>
+                  <button type="button" onclick="hapusVoucherAdmin('${escapeHtml(kodeBersih)}', this)" class="text-slate-400 hover:text-rose-600 disabled:opacity-50 text-xs p-1.5 shrink-0">🗑️</button>
+                </div>
+                <div class="bg-slate-50 rounded-xl p-2.5 text-xs space-y-1 border border-slate-100 text-slate-600">
+                  <div class="flex justify-between gap-2"><span>Diskon:</span><span class="font-bold text-slate-800">${v.tipe === 'persen' ? v.persen + '%' : 'Rp ' + Number(v.nilai).toLocaleString('id-ID')}</span></div>
+                  <div class="flex justify-between gap-2"><span>Terpakai / Kuota:</span><span class="font-bold text-slate-800">${v.terpakai} / ${v.kuota === 0 ? '∞' : v.kuota}<span class="text-[10px] font-semibold text-slate-500">${terpakaiAktifLabel}</span></span></div>
+                  <div class="flex justify-between gap-2"><span>Total Spent Voucher:</span><span class="font-mono font-extrabold text-blue-700">${formatRp.format(spentInfo.totalSpent)} <span class="text-[10px] font-sans font-semibold text-slate-500">(${spentInfo.jumlahAktif} pakai)</span></span></div>
+                  <div class="flex justify-between gap-2"><span>Masa Berlaku:</span><span class="font-bold text-rose-600 text-right">${escapeHtml(v.kadaluwarsa)}</span></div>
+                  <div class="flex justify-between gap-2 pt-1 border-t border-slate-200/60"><span>Hak Pakai:</span><span class="font-semibold text-slate-800 text-right break-words max-w-[65%]">${penerimaInfo}</span></div>
+                </div>
+                <div class="space-y-1.5 pt-1 border-t border-slate-100">
+                  <div class="flex items-center justify-between text-[11px]">
+                    <span class="font-bold text-slate-700">Daftar Pemakai (${jumlahPemakai}) • Spent: ${formatRp.format(spentInfo.totalSpent)}</span>
+                    <span class="text-[10px] text-slate-400">Hapus jika salah input / testing</span>
+                  </div>
+                  <div class="space-y-1.5 max-h-40 overflow-y-auto pr-0.5">
+                    ${renderDaftarPemakaiVoucherKartu({ ...v, pemakaiVoucher: pemakaiAktif }, spentInfo)}
+                  </div>
+                </div>
+                <button type="button" onclick="bukaModalKirimVoucher('${escapeHtml(kodeBersih)}', '${escapeHtml(v.kadaluwarsa)}')" class="w-full bg-blue-50 text-blue-700 hover:bg-blue-100 font-bold text-xs py-2 rounded-xl border border-blue-200 transition">✉️ Kirim Voucher ke Email</button>
+              </div>
+            `;
+                        }).join('');
+                    }
 
                     if (showAlert) {
-                        showCustomWarning("Berhasil Refresh", "Daftar akun user berhasil diperbarui.");
+                        showCustomWarning("Berhasil Refresh", "Data voucher berhasil diperbarui.");
                     }
                 } catch (e) {
-                    container.innerHTML = `<div class="text-center text-xs text-rose-500 py-4 bg-rose-50 rounded-2xl border">Gagal memuat daftar user: ${escapeHtml(e.message || '')}</div>`;
+                    divVoucherList.innerHTML = `<div class="text-center text-xs text-rose-500 py-4 bg-rose-50 rounded-2xl border">Gagal memuat data voucher: ${escapeHtml(e.message || '')}</div>`;
                     if (showAlert) {
-                        showCustomWarning("Gagal Memuat Data", "Terjadi kesalahan saat memuat daftar user: " + (e.message || 'Server error'));
+                        showCustomWarning("Gagal Memuat Data", "Terjadi kesalahan saat memuat data voucher: " + (e.message || 'Server error'));
                     }
                 }
             });
         }
 
-        function bukaModalEditRoleUser(userId) {
-            const u = cachedUsersList.find(item => String(item.userId) === String(userId));
-            if (!u) return;
-
-            const roleSaatIni = normalizeRole_(u.role);
-            document.getElementById('editRoleTargetUserId').value = u.userId;
-            document.getElementById('editRoleLamaValue').value = roleSaatIni;
-            document.getElementById('editRoleUserLabel').innerText = `Target akun: ${u.nama} (@${u.userId})`;
-            document.getElementById('editRoleSelect').value = roleSaatIni;
-            document.getElementById('modalEditRoleUser').classList.remove('hidden');
+        function bukaModalTambahVoucher() {
+            document.getElementById('addKodeVoucher').value = '';
+            document.getElementById('addTipeVoucher').value = 'nominal';
+            document.getElementById('addNilaiVoucher').value = '';
+            document.getElementById('addMulaiVoucher').value = '';
+            document.getElementById('addExpiredVoucher').value = '';
+            document.getElementById('addKuotaVoucher').value = '0';
+            document.getElementById('addPenerimaVoucher').value = '';
+            document.getElementById('modalTambahVoucher').classList.remove('hidden');
         }
 
-        function tutupModalEditRoleUser() {
-            document.getElementById('modalEditRoleUser').classList.add('hidden');
+        function tutupModalTambahVoucher() { document.getElementById('modalTambahVoucher').classList.add('hidden'); }
+
+        async function simpanVoucherBaru(btn) {
+            const kode = bersihkanKodeVoucher_(document.getElementById('addKodeVoucher').value);
+            const tipe = document.getElementById('addTipeVoucher').value;
+            const nilai = parseInt(document.getElementById('addNilaiVoucher').value || 0, 10);
+            const mulai = document.getElementById('addMulaiVoucher').value;
+            const kadaluwarsa = document.getElementById('addExpiredVoucher').value;
+            const kuota = parseInt(document.getElementById('addKuotaVoucher').value || 0, 10);
+            const penerima = document.getElementById('addPenerimaVoucher').value.trim();
+            const role = localStorage.getItem('tepak_admin_role') || 'superadmin';
+
+            if (!kode || !nilai) return showCustomWarning("Validasi Gagal", "Kode voucher dan nilai diskon wajib diisi!");
+
+            await jalankanDenganProses(btn, '⏳ Menyimpan...', `Sedang membuat voucher ${kode}...`, async () => {
+                try {
+                    const json = await postGasAdmin_({ action: 'add_voucher', role, kode, tipe, nilai, mulai, kadaluwarsa, kuota, penerima });
+                    if (json.status === 'success') {
+                        tutupModalTambahVoucher();
+                        await loadDataVoucher(false);
+                        showCustomWarning("Berhasil", "Voucher baru berhasil dibuat!");
+                    } else {
+                        throw new Error(json.message || 'Gagal membuat voucher.');
+                    }
+                } catch (err) {
+                    showCustomWarning("Gagal Buat Voucher", err.message);
+                }
+            });
         }
 
-        async function simpanRoleUser(btn) {
-            const userId = document.getElementById('editRoleTargetUserId').value;
-            const roleLama = normalizeRole_(document.getElementById('editRoleLamaValue').value);
-            const roleBaru = normalizeRole_(document.getElementById('editRoleSelect').value);
-            const roleCaller = localStorage.getItem('tepak_admin_role') || 'superadmin';
-            const activeUserId = (localStorage.getItem('tepak_admin_user') || '').toLowerCase();
-
-            if (!userId || !roleBaru) return;
-            if (roleBaru === roleLama) {
-                return showCustomWarning("Tidak Ada Perubahan", `Role akun @${userId} sudah "${roleBaru}".`);
-            }
-
-            const eksekusi = async () => {
-                await jalankanDenganProses(btn, '⏳ Menyimpan...', `Sedang mengubah role @${userId} menjadi ${roleBaru}...`, async () => {
+        async function hapusVoucherAdmin(kode, btn = null) {
+            const role = localStorage.getItem('tepak_admin_role') || 'superadmin';
+            const kodeBersih = bersihkanKodeVoucher_(kode);
+            showConfirmModal("Hapus Voucher", `Hapus voucher "${kodeBersih}" secara permanen?`, "Ya, Hapus", "bg-rose-600 hover:bg-rose-700", async () => {
+                await jalankanDenganProses(btn, '⏳...', `Sedang menghapus voucher ${kodeBersih}...`, async () => {
                     try {
-                        const json = await postGasAdmin_({
-                            action: 'update_admin_role',
-                            roleCaller,
-                            userId,
-                            roleBaru,
-                            newRole: roleBaru
-                        });
+                        const json = await postGasAdmin_({ action: 'delete_voucher', role, kode: kodeBersih });
                         if (json && json.status === 'success') {
-                            tutupModalEditRoleUser();
-                            if (String(userId).toLowerCase() === activeUserId) {
-                                localStorage.setItem('tepak_admin_role', roleBaru);
-                            }
-                            await loadDataUsers(false);
-                            showCustomWarning("Berhasil", `Role akun @${userId} berhasil diubah menjadi "${roleBaru}".`);
+                            await loadDataVoucher(false);
+                            showCustomWarning("Berhasil", `Voucher "${kodeBersih}" berhasil dihapus.`);
                         } else {
-                            throw new Error(json?.message || 'Gagal mengubah role user.');
+                            throw new Error(json?.message || "Gagal menghapus voucher.");
                         }
                     } catch (err) {
-                        showCustomWarning("Gagal Ubah Role", err.message);
+                        showCustomWarning("Gagal Hapus Voucher", err.message);
                     }
                 });
-            };
-
-            if (String(userId).toLowerCase() === activeUserId && roleBaru !== 'superadmin') {
-                tutupModalEditRoleUser();
-                showConfirmModal(
-                    "Turunkan Role Akun Sendiri?",
-                    `Kamu akan mengubah role akun sendiri (@${userId}) dari "superadmin" menjadi "${roleBaru}". Setelah ini kamu mungkin tidak lagi memiliki akses ke halaman Superadmin.`,
-                    "Ya, Ubah Role",
-                    "bg-amber-600 hover:bg-amber-700",
-                    eksekusi
-                );
-                return;
-            }
-
-            await eksekusi();
-        }
-
-        function bukaModalTambahUser() {
-            document.getElementById('addUserId').value = '';
-            document.getElementById('addUserNama').value = '';
-            document.getElementById('addUserPass').value = '';
-            document.getElementById('addUserRole').value = 'admin';
-            document.getElementById('modalTambahUser').classList.remove('hidden');
-        }
-
-        function tutupModalTambahUser() {
-            document.getElementById('modalTambahUser').classList.add('hidden');
-        }
-
-        async function simpanUserBaru(btn) {
-            const userId = document.getElementById('addUserId').value.trim().toLowerCase();
-            const nama = document.getElementById('addUserNama').value.trim();
-            const passwordAwal = document.getElementById('addUserPass').value;
-            const userRole = normalizeRole_(document.getElementById('addUserRole').value);
-            const roleCaller = localStorage.getItem('tepak_admin_role') || 'superadmin';
-
-            if (!userId || !passwordAwal) {
-                return showCustomWarning("Validasi Gagal", "User ID dan password awal wajib diisi!");
-            }
-
-            await jalankanDenganProses(btn, '⏳ Menyimpan...', `Sedang membuat user @${userId}...`, async () => {
-                try {
-                    const json = await postGasAdmin_({ action: 'add_admin_user', roleCaller, userId, nama, passwordAwal, userRole });
-                    if (json.status === 'success') {
-                        tutupModalTambahUser();
-                        await loadDataUsers(false);
-                        showCustomWarning("Berhasil", `Akun "${userId}" berhasil dibuat! User bisa langsung login lalu ganti password.`);
-                    } else {
-                        throw new Error(json.message || 'Gagal membuat user.');
-                    }
-                } catch (err) {
-                    showCustomWarning("Gagal Buat User", err.message);
-                }
             });
         }
 
-        function bukaModalResetPassUser(userId, nama) {
-            document.getElementById('resetPassTargetUserId').value = userId;
-            document.getElementById('resetPassUserLabel').innerText = `Target akun: ${nama} (@${userId})`;
-            document.getElementById('resetPassBaruInput').value = '';
-            document.getElementById('modalResetPassUser').classList.remove('hidden');
+        function bukaModalKirimVoucher(kode, kadaluwarsa) {
+            document.getElementById('inputKodeTarget').value = bersihkanKodeVoucher_(kode);
+            document.getElementById('inputExpiredTarget').value = kadaluwarsa;
+            document.getElementById('labelKodeVoucher').innerText = bersihkanKodeVoucher_(kode);
+            document.getElementById('labelKadaluwarsa').innerText = kadaluwarsa;
+            document.getElementById('inputListPenerima').value = '';
+            updateCounterPenerima();
+            document.getElementById('modalKirimVoucher').classList.remove('hidden');
         }
 
-        function tutupModalResetPassUser() {
-            document.getElementById('modalResetPassUser').classList.add('hidden');
+        function tutupModalKirimVoucher() { document.getElementById('modalKirimVoucher').classList.add('hidden'); }
+
+        function updateCounterPenerima() {
+            const lines = document.getElementById('inputListPenerima').value.split('\n').filter(l => l.trim().includes(','));
+            document.getElementById('counterPenerima').innerText = `${lines.length} penerima`;
         }
 
-        async function eksekusiResetPassUser(btn) {
-            const userId = document.getElementById('resetPassTargetUserId').value;
-            const passwordBaru = document.getElementById('resetPassBaruInput').value;
-            const roleCaller = localStorage.getItem('tepak_admin_role') || 'superadmin';
+        async function prosesKirimVoucherBulk(btn) {
+            const kode = bersihkanKodeVoucher_(document.getElementById('inputKodeTarget').value);
+            const kadaluwarsa = document.getElementById('inputExpiredTarget').value;
+            const lines = document.getElementById('inputListPenerima').value.split('\n').filter(l => l.trim() !== '');
+            const role = localStorage.getItem('tepak_admin_role') || 'superadmin';
 
-            if (!passwordBaru || passwordBaru.length < 6) {
-                return showCustomWarning("Validasi Gagal", "Password baru minimal 6 karakter!");
-            }
+            const daftarPenerima = lines.map(line => {
+                const parts = line.split(',');
+                return { nama: (parts[0] || '').trim(), email: (parts[1] || '').trim() };
+            }).filter(p => p.nama && p.email);
 
-            await jalankanDenganProses(btn, '⏳ Mereset...', `Sedang mereset password @${userId}...`, async () => {
+            if (daftarPenerima.length === 0) return showCustomWarning("Validasi Gagal", "Format penerima tidak valid. Gunakan: Nama, Email");
+
+            await jalankanDenganProses(btn, '⏳ Mengirim...', `Sedang mengirim voucher ${kode} ke ${daftarPenerima.length} penerima...`, async () => {
                 try {
-                    const json = await postGasAdmin_({ action: 'reset_admin_password', roleCaller, userId, passwordBaru });
+                    const json = await postGasAdmin_({ action: 'send_voucher_bulk', role, kode, kadaluwarsa, daftarPenerima });
                     if (json.status === 'success') {
-                        tutupModalResetPassUser();
-                        await loadDataUsers(false);
-                        showCustomWarning("Berhasil", `Password untuk @${userId} berhasil direset.`);
+                        tutupModalKirimVoucher();
+                        await loadDataVoucher(false);
+                        showCustomWarning("Berhasil", `Voucher berhasil dikirim ke ${daftarPenerima.length} penerima!`);
                     } else {
-                        throw new Error(json.message || 'Gagal mereset password.');
+                        throw new Error(json.message || 'Gagal mengirim voucher.');
                     }
                 } catch (err) {
-                    showCustomWarning("Gagal Reset Password", err.message);
-                }
-            });
-        }
-
-        async function toggleStatusUserAdmin(userId, statusBaru, btn = null) {
-            const roleCaller = localStorage.getItem('tepak_admin_role') || 'superadmin';
-            await jalankanDenganProses(btn, '⏳ Memproses...', `Sedang mengubah status @${userId}...`, async () => {
-                try {
-                    const json = await postGasAdmin_({ action: 'toggle_admin_user', roleCaller, userId, statusBaru });
-                    if (json && json.status === 'success') {
-                        await loadDataUsers(false);
-                        showCustomWarning("Berhasil", `Status akun @${userId} berhasil diubah menjadi ${statusBaru}.`);
-                    } else {
-                        throw new Error(json?.message || "Gagal mengubah status user.");
-                    }
-                } catch (err) {
-                    showCustomWarning("Gagal Ubah Status User", err.message);
+                    showCustomWarning("Gagal Kirim Voucher", err.message);
                 }
             });
         }
