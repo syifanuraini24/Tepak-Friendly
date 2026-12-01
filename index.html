@@ -205,6 +205,11 @@
             return jam;
         }
 
+        function formatRupiahRingkas(nominal) {
+            const angka = Math.max(0, parseInt(nominal || 0, 10) || 0);
+            return `Rp ${angka.toLocaleString('id-ID')}`;
+        }
+
         function escapeHtml(str) {
             return String(str || '')
                 .replace(/&/g, '&amp;')
@@ -284,7 +289,10 @@
 
                 listJadwal.forEach(j => {
                     const pemainJadwal = listPemain.filter(p => String(p.jadwalId) === String(j.id) && p.status && !p.status.includes('Dihapus'));
-                    const sisaSlot = parseInt(j.kuota) - pemainJadwal.length;
+                    const kuotaTotal = Math.max(0, parseInt(j.kuota || 0, 10) || 0);
+                    const terisiCount = pemainJadwal.length;
+                    const sisaSlot = kuotaTotal - terisiCount;
+                    const htmFormatted = formatRupiahRingkas(j.htm);
 
                     const displayTanggal = j.tanggal ? new Date(j.tanggal).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '-';
                     const jamBersih = formatJam(j.jam);
@@ -308,7 +316,7 @@
                     }
 
                     const infoLengkap = `${displayTanggal} | ${j.infoRaw}`;
-                    const countText = `${pemainJadwal.length}/${j.kuota}`;
+                    const countText = `${terisiCount}/${kuotaTotal}`;
                     const isOpen = openListIds.has(String(j.id));
 
                     let bannerHtml = '';
@@ -316,19 +324,31 @@
                         bannerHtml = `<div class="overflow-hidden rounded-xl border border-slate-100"><img src="${j.bannerUrl}" alt="Banner" class="w-full h-32 object-cover" onerror="this.parentElement.style.display='none'"></div>`;
                     }
 
+                    const kuotaChipClass = sisaSlot > 0
+                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                        : 'bg-rose-50 text-rose-700 border-rose-200';
+                    const kuotaChipText = sisaSlot > 0
+                        ? `🎟️ Sisa ${sisaSlot}/${kuotaTotal} slot`
+                        : `🎟️ Full (${terisiCount}/${kuotaTotal})`;
+
                     container.innerHTML += `
 <div class="border border-slate-200 rounded-2xl p-4 bg-white shadow-xs space-y-3">
 ${bannerHtml}
-<div class="flex justify-between items-start">
-<div>
+<div class="space-y-1.5">
+<div class="flex items-center justify-between gap-2">
 <span class="text-[10px] font-bold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-100">[${escapeHtml(j.id)}]</span>
-<h3 class="font-bold text-sm text-slate-900 mt-1">${escapeHtml(j.infoRaw)}</h3>
-<p class="text-[11px] text-slate-500 mt-0.5 font-medium">🗓️ ${displayTanggal}</p>
-<p class="text-[11px] text-slate-500">🕒 ${jamBersih} | HTM: Rp ${parseInt(j.htm || 0).toLocaleString('id-ID')}</p>
+<span class="text-[10px] font-bold px-2 py-0.5 rounded-md border ${kuotaChipClass}">${kuotaChipText}</span>
 </div>
-<span class="text-[10px] font-bold px-2.5 py-1 rounded-full ${sisaSlot > 0 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'}">
-${sisaSlot > 0 ? `Sisa: ${sisaSlot}` : 'Full'}
+<h3 class="font-bold text-sm text-slate-900">${escapeHtml(j.infoRaw)}</h3>
+<p class="text-[11px] text-slate-500 font-medium">🗓️ ${displayTanggal} • 🕒 ${jamBersih}</p>
+<div class="flex flex-wrap items-center gap-1.5 pt-0.5 text-[11px]">
+<span class="font-bold text-slate-800 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200/80">
+💰 HTM ${htmFormatted}
 </span>
+<span class="font-semibold text-slate-600 bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-200/70">
+👥 Kuota: <strong class="text-slate-800">${terisiCount}/${kuotaTotal}</strong>
+</span>
+</div>
 </div>
 
 <!-- Accordion Ringkas Tanpa Scrollbar Internal -->
@@ -343,7 +363,7 @@ ${listPemainHtml}
 </div>
 
 <div class="flex gap-2 pt-1">
-<button type="button" onclick="bukaModalDaftar('${escapeHtml(j.id)}', \`${infoLengkap}\`, ${j.htm})" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs py-2.5 rounded-xl transition shadow-xs">
+<button type="button" onclick="bukaModalDaftar('${escapeHtml(j.id)}', \`${infoLengkap}\`, ${j.htm}, ${sisaSlot}, ${kuotaTotal})" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs py-2.5 rounded-xl transition shadow-xs">
 + Daftar Mabar Ini
 </button>
 <button type="button" onclick="shareJadwal('${escapeHtml(j.id)}')" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold px-3.5 py-2.5 rounded-xl border border-emerald-200 transition" title="Bagikan Format Rekap WA">
@@ -382,7 +402,7 @@ ${listPemainHtml}
                 teksShare += `⏰ Jam: ${formatJam(jadwalItem.jam)}\n`;
             }
             if (jadwalItem.htm !== undefined && jadwalItem.htm !== '') {
-                teksShare += `💰 HTM: Rp ${parseInt(jadwalItem.htm).toLocaleString('id-ID')}\n`;
+                teksShare += `💰 HTM: ${formatRupiahRingkas(jadwalItem.htm)}\n`;
             }
             teksShare += `👥 Slot Terisi: ${pesertaJadwal.length}/${totalKuota}\n\n`;
 
@@ -409,10 +429,23 @@ ${listPemainHtml}
             }
         }
 
-        function bukaModalDaftar(id, info, htm) {
-            jadwalDipilihGlobal = { id, info, htm };
+        function bukaModalDaftar(id, info, htm, sisaSlot = null, kuotaTotal = null) {
+            let sisaVal = sisaSlot;
+            let kuotaVal = kuotaTotal;
+            if (sisaVal === null || kuotaVal === null) {
+                const jObj = (cachedIndexData.jadwal || []).find(item => String(item.id) === String(id));
+                const pesertaAktif = (cachedIndexData.pemain || []).filter(p => String(p.jadwalId) === String(id) && p.status && !p.status.includes('Dihapus'));
+                kuotaVal = Math.max(0, parseInt(jObj?.kuota || 0, 10) || 0);
+                sisaVal = kuotaVal - pesertaAktif.length;
+            }
+
+            jadwalDipilihGlobal = { id, info, htm, sisaSlot: sisaVal, kuotaTotal: kuotaVal };
             document.getElementById('modalJadwalTitle').innerText = `Daftar: ${info}`;
-            document.getElementById('modalJadwalSub').innerText = `HTM: Rp ${parseInt(htm || 0).toLocaleString('id-ID')} per orang`;
+            const kuotaLabel = sisaVal > 0
+                ? `<span class="text-emerald-700 font-bold">Sisa ${sisaVal}/${kuotaVal} slot</span>`
+                : `<span class="text-rose-600 font-bold">Kuota penuh (${kuotaVal}/${kuotaVal})</span>`;
+            document.getElementById('modalJadwalSub').innerHTML =
+                `💰 HTM: <strong class="text-slate-800">${formatRupiahRingkas(htm)}</strong> / orang • ${kuotaLabel}`;
             document.getElementById('namaPemain').value = '';
             document.getElementById('emailPemain').value = '';
             document.getElementById('modalDaftar').classList.remove('hidden');
