@@ -19,14 +19,13 @@
     <span id="prosesIndicatorText" class="truncate">Sedang memproses...</span>
   </div>
 
-  <div class="max-w-2xl mx-auto bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5 sm:p-5 space-y-4">
+  <div class="max-w-2xl mx-auto bg-white rounded-2xl shadow-sm border border-slate-200 p-3 sm:p-5 space-y-3.5">
 
     <!-- Header Superadmin -->
-    <div class="flex justify-between items-start sm:items-center gap-2 border-b border-slate-100 pb-3.5">
+    <div class="flex justify-between items-center gap-2 border-b border-slate-100 pb-3">
       <div class="min-w-0">
         <h1 class="text-sm sm:text-base font-extrabold text-slate-900 truncate">🛠️ Panel Superadmin Tepak Friendly</h1>
-        <p class="text-[11px] text-slate-500 leading-snug">Kelola jadwal, ACC, peserta, rekap dana, voucher &amp; user
-        </p>
+        <p class="text-[11px] text-slate-500 truncate">Jadwal, ACC, peserta, rekap dana, voucher &amp; user</p>
       </div>
       <div id="statusOnline"
         class="hidden flex items-center gap-1 bg-emerald-50 text-emerald-700 text-[10px] sm:text-[11px] font-bold px-2.5 py-1 rounded-full border border-emerald-200 shrink-0">
@@ -61,81 +60,82 @@
     </div>
 
     <!-- Panel Utama Superadmin -->
-    <div id="adminPanel" class="hidden space-y-4">
+    <div id="adminPanel" class="hidden space-y-3.5">
 
       <!-- Bar Sesi Ringkas -->
       <div
-        class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 bg-slate-50 px-3 py-2.5 rounded-xl border border-slate-200/80">
-        <span class="text-[11px] font-bold text-slate-600 truncate" id="labelSesiUser">Sesi Aktif Superadmin</span>
-        <div class="flex flex-wrap gap-1.5">
+        class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200/80">
+        <span class="text-[11px] font-bold text-slate-700 truncate" id="labelSesiUser">Sesi Aktif Superadmin</span>
+        <div class="grid grid-cols-3 sm:flex gap-1.5">
           <button type="button" onclick="bukaModalGantiPass()"
-            class="flex-1 sm:flex-initial bg-amber-50 hover:bg-amber-100 text-amber-800 text-[11px] font-bold px-2.5 py-1.5 rounded-lg border border-amber-200 transition text-center">
-            🔑 Ganti Pass
+            class="bg-amber-50 hover:bg-amber-100 text-amber-800 text-[11px] font-bold px-2 py-1.5 rounded-lg border border-amber-200 transition text-center">
+            🔑 Pass
           </button>
           <button type="button" onclick="loadDataAdmin(true, this)"
-            class="flex-1 sm:flex-initial bg-white hover:bg-slate-100 disabled:opacity-60 text-slate-700 text-[11px] font-bold px-2.5 py-1.5 rounded-lg border border-slate-200 transition shadow-2xs text-center">
+            class="bg-white hover:bg-slate-100 disabled:opacity-60 text-slate-700 text-[11px] font-bold px-2 py-1.5 rounded-lg border border-slate-200 transition text-center">
             🔄 Refresh
           </button>
           <button type="button" onclick="logout(true, this)"
-            class="flex-1 sm:flex-initial bg-rose-50 hover:bg-rose-100 disabled:opacity-60 text-rose-700 text-[11px] font-bold px-2.5 py-1.5 rounded-lg border border-rose-200 transition text-center">
+            class="bg-rose-50 hover:bg-rose-100 disabled:opacity-60 text-rose-700 text-[11px] font-bold px-2 py-1.5 rounded-lg border border-rose-200 transition text-center">
             🚪 Keluar
           </button>
         </div>
       </div>
 
-      <!-- Pill Bar Navigasi Multi-Page -->
-      <nav id="pillNavHub" class="hidden items-center gap-1.5 overflow-x-auto pb-1"></nav>
+      <!-- Pill Bar Navigasi Multi-Page (opsional dari admin-auth.js) -->
+      <nav id="pillNavHub" class="hidden items-center gap-1.5 overflow-x-auto pb-0.5"></nav>
 
-      <!-- Segmented Tab Utama -->
-      <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200/70">
+      <!-- Navigasi Tab Utama (1 baris ringkas di HP) -->
+      <div class="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200/70">
         <button type="button" onclick="switchTabMenu('jadwal')" id="btnTabJadwalMenu"
-          class="bg-slate-900 text-white font-bold text-[11px] sm:text-xs py-2.5 px-2 rounded-lg text-center transition flex items-center justify-center gap-1 shadow-xs">
-          <span>📅</span> Jadwal
+          class="bg-slate-900 text-white font-bold text-[11px] sm:text-xs py-2 px-2 rounded-lg text-center transition flex items-center justify-center gap-1 shadow-xs">
+          <span>📅</span> <span>Jadwal</span>
         </button>
         <button type="button" onclick="switchTabMenu('voucher')" id="btnTabVoucherMenu"
-          class="bg-transparent hover:bg-white/60 text-slate-600 font-bold text-[11px] sm:text-xs py-2.5 px-2 rounded-lg text-center transition flex items-center justify-center gap-1">
-          <span>🎁</span> Voucher
+          class="bg-transparent hover:bg-white/60 text-slate-600 font-bold text-[11px] sm:text-xs py-2 px-2 rounded-lg text-center transition flex items-center justify-center gap-1">
+          <span>🎁</span> <span>Voucher</span>
         </button>
         <button type="button" onclick="switchTabMenu('users')" id="btnTabUsersMenu"
-          class="bg-transparent hover:bg-white/60 text-slate-600 font-bold text-[11px] sm:text-xs py-2.5 px-2 rounded-lg text-center transition flex items-center justify-center gap-1">
-          <span>👥</span> Users
+          class="bg-transparent hover:bg-white/60 text-slate-600 font-bold text-[11px] sm:text-xs py-2 px-2 rounded-lg text-center transition flex items-center justify-center gap-1">
+          <span>👥</span> <span>Users</span>
         </button>
       </div>
 
       <!-- KONTEN TAB: JADWAL & REKAP DANA -->
-      <div id="wrapperTabJadwal" class="space-y-4">
+      <div id="wrapperTabJadwal" class="space-y-3.5">
 
         <!-- Ringkasan Dana -->
-        <div class="grid grid-cols-2 gap-2.5">
-          <div class="bg-blue-50/70 border border-blue-100 rounded-2xl p-3 text-center min-w-0">
-            <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wide block mb-0.5 truncate">Total Dana
-              Masuk (Lunas)</span>
-            <span class="text-xs sm:text-base font-extrabold text-blue-700 tracking-tight block truncate"
+        <div class="grid grid-cols-2 gap-2">
+          <div class="bg-blue-50/70 border border-blue-100 rounded-xl p-2.5 sm:p-3 text-center min-w-0">
+            <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wide block truncate">Dana Masuk
+              (Lunas)</span>
+            <span class="text-xs sm:text-base font-extrabold text-blue-700 tracking-tight block truncate mt-0.5"
               id="totalDanaLunas">Memuat...</span>
           </div>
-          <div class="bg-amber-50/70 border border-amber-100 rounded-2xl p-3 text-center min-w-0">
-            <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wide block mb-0.5 truncate">Potensi
+          <div class="bg-amber-50/70 border border-amber-100 rounded-xl p-2.5 sm:p-3 text-center min-w-0">
+            <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wide block truncate">Potensi
               Pending</span>
-            <span class="text-xs sm:text-base font-extrabold text-amber-600 tracking-tight block truncate"
+            <span class="text-xs sm:text-base font-extrabold text-amber-600 tracking-tight block truncate mt-0.5"
               id="totalDanaPending">Memuat...</span>
           </div>
         </div>
 
-        <!-- Sub-Tab Jadwal + Tombol Tambah Jadwal Cepat -->
+        <!-- Filter Aktif / Riwayat + Tombol Tambah Jadwal -->
         <div class="space-y-3">
-          <div
-            class="flex flex-wrap sm:flex-nowrap items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200/70">
-            <button type="button" onclick="gantiTabJadwal('aktif')" id="tabJadwalAktif"
-              class="flex-1 bg-white text-slate-900 font-bold text-[11px] sm:text-xs py-2 px-2 rounded-lg shadow-2xs transition">
-              🟢 Aktif <span id="badgeCountAktif" class="text-[10px] text-slate-400 font-semibold"></span>
-            </button>
-            <button type="button" onclick="gantiTabJadwal('nonaktif')" id="tabJadwalNonaktif"
-              class="flex-1 bg-transparent text-slate-500 font-bold text-[11px] sm:text-xs py-2 px-2 rounded-lg transition">
-              🔴 Riwayat <span id="badgeCountNonaktif" class="text-[10px] text-slate-400 font-semibold"></span>
-            </button>
+          <div class="flex items-center gap-1.5">
+            <div class="flex-1 grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200/70 min-w-0">
+              <button type="button" onclick="gantiTabJadwal('aktif')" id="tabJadwalAktif"
+                class="bg-white text-slate-900 font-bold text-[11px] py-1.5 px-2 rounded-lg shadow-2xs transition truncate">
+                🟢 Aktif <span id="badgeCountAktif" class="text-[10px] text-slate-400 font-semibold"></span>
+              </button>
+              <button type="button" onclick="gantiTabJadwal('nonaktif')" id="tabJadwalNonaktif"
+                class="bg-transparent text-slate-500 font-bold text-[11px] py-1.5 px-2 rounded-lg transition truncate">
+                🔴 Riwayat <span id="badgeCountNonaktif" class="text-[10px] text-slate-400 font-semibold"></span>
+              </button>
+            </div>
             <button type="button" onclick="bukaModalTambahJadwal()"
-              class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-bold text-[11px] sm:text-xs py-2 px-3 rounded-lg shadow-2xs transition shrink-0 flex items-center justify-center gap-1">
-              <span>➕</span> Jadwal
+              class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-[11px] py-2.5 px-3 rounded-xl shadow-2xs transition shrink-0 flex items-center justify-center gap-1">
+              <span>➕</span> <span>Jadwal</span>
             </button>
           </div>
 
@@ -151,29 +151,29 @@
       </div>
 
       <!-- KONTEN TAB: VOUCHER & PENGGUNA VOUCHER -->
-      <div id="wrapperTabVoucher" class="space-y-4 hidden">
+      <div id="wrapperTabVoucher" class="space-y-3.5 hidden">
         <div
-          class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+          class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200">
           <div>
-            <h3 class="font-extrabold text-sm text-slate-900">🎁 Manajemen &amp; Kirim Voucher</h3>
-            <p class="text-[11px] text-slate-500">Atur penerima yang berhak, pantau kuota &amp; spent, dan kirim
+            <h3 class="font-extrabold text-xs sm:text-sm text-slate-900">🎁 Manajemen &amp; Kirim Voucher</h3>
+            <p class="text-[10px] sm:text-[11px] text-slate-500">Atur penerima, pantau kuota &amp; spent, dan kirim
               voucher.</p>
           </div>
-          <div class="flex items-center gap-1.5 w-full sm:w-auto">
+          <div class="grid grid-cols-2 sm:flex items-center gap-1.5 w-full sm:w-auto">
             <button type="button" onclick="sinkronKuotaVoucher(this)"
-              class="flex-1 sm:flex-initial bg-white hover:bg-slate-100 disabled:opacity-60 text-slate-700 font-bold text-xs px-3 py-2 rounded-xl border border-slate-200 transition text-center"
+              class="bg-white hover:bg-slate-100 disabled:opacity-60 text-slate-700 font-bold text-[11px] sm:text-xs px-3 py-2 rounded-xl border border-slate-200 transition text-center"
               title="Samakan Terpakai dengan pemakaian aktif di Data_Mabar">
               🔄 Sinkron
             </button>
             <button type="button" onclick="bukaModalTambahVoucher()"
-              class="flex-1 sm:flex-initial bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-3 py-2 rounded-xl transition shadow-xs shrink-0 text-center">
-              ➕ Buat Voucher
+              class="bg-blue-600 hover:bg-blue-700 text-white font-bold text-[11px] sm:text-xs px-3 py-2 rounded-xl transition shadow-xs shrink-0 text-center">
+              ➕ Buat
             </button>
           </div>
         </div>
 
-        <!-- Rekap Pengguna Voucher (Dipindahkan ke Tab Voucher) -->
-        <div class="bg-blue-50/50 border border-blue-200/80 rounded-2xl p-3.5 space-y-2.5">
+        <!-- Rekap Pengguna Voucher -->
+        <div class="bg-blue-50/50 border border-blue-200/80 rounded-2xl p-3 space-y-2.5">
           <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2">
             <div class="min-w-0">
               <h3 class="text-xs font-extrabold text-slate-900 truncate">🎟️ Pengguna Voucher</h3>
@@ -210,15 +210,16 @@
       </div>
 
       <!-- KONTEN TAB: KELOLA USER -->
-      <div id="wrapperTabUsers" class="space-y-4 hidden">
+      <div id="wrapperTabUsers" class="space-y-3.5 hidden">
         <div
-          class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+          class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200">
           <div>
-            <h3 class="font-extrabold text-sm text-slate-900">👥 Kelola Akun Admin &amp; Superadmin</h3>
-            <p class="text-[11px] text-slate-500">Buat akun baru, atur status aktif, atau reset password awal.</p>
+            <h3 class="font-extrabold text-xs sm:text-sm text-slate-900">👥 Kelola Akun Admin &amp; Superadmin</h3>
+            <p class="text-[10px] sm:text-[11px] text-slate-500">Buat akun baru, atur status aktif, atau reset password.
+            </p>
           </div>
           <button type="button" onclick="bukaModalTambahUser()"
-            class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs px-3 py-2 rounded-xl transition shadow-xs shrink-0 text-center">
+            class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-bold text-[11px] sm:text-xs px-3 py-2 rounded-xl transition shadow-xs shrink-0 text-center">
             ➕ Tambah User
           </button>
         </div>
@@ -877,8 +878,8 @@
       const wrapVoucher = document.getElementById('wrapperTabVoucher');
       const wrapUsers = document.getElementById('wrapperTabUsers');
 
-      const activeCls = "bg-slate-900 text-white font-bold text-[11px] sm:text-xs py-2.5 px-2 rounded-lg text-center transition flex items-center justify-center gap-1 shadow-xs";
-      const idleCls = "bg-transparent hover:bg-white/60 text-slate-600 font-bold text-[11px] sm:text-xs py-2.5 px-2 rounded-lg text-center transition flex items-center justify-center gap-1";
+      const activeCls = "bg-slate-900 text-white font-bold text-[11px] sm:text-xs py-2 px-2 rounded-lg text-center transition flex items-center justify-center gap-1 shadow-xs";
+      const idleCls = "bg-transparent hover:bg-white/60 text-slate-600 font-bold text-[11px] sm:text-xs py-2 px-2 rounded-lg text-center transition flex items-center justify-center gap-1";
 
       btnJadwal.className = menu === 'jadwal' ? activeCls : idleCls;
       btnVoucher.className = menu === 'voucher' ? activeCls : idleCls;
@@ -897,13 +898,13 @@
       const divNonaktif = document.getElementById('containerJadwalNonaktif');
 
       if (tab === 'aktif') {
-        btnAktif.className = 'flex-1 bg-white text-slate-900 font-bold text-[11px] sm:text-xs py-2 px-2 rounded-lg shadow-2xs transition';
-        btnNonaktif.className = 'flex-1 bg-transparent text-slate-500 font-bold text-[11px] sm:text-xs py-2 px-2 rounded-lg transition';
+        btnAktif.className = 'bg-white text-slate-900 font-bold text-[11px] py-1.5 px-2 rounded-lg shadow-2xs transition truncate';
+        btnNonaktif.className = 'bg-transparent text-slate-500 font-bold text-[11px] py-1.5 px-2 rounded-lg transition truncate';
         divAktif.classList.remove('hidden');
         divNonaktif.classList.add('hidden');
       } else {
-        btnNonaktif.className = 'flex-1 bg-white text-slate-900 font-bold text-[11px] sm:text-xs py-2 px-2 rounded-lg shadow-2xs transition';
-        btnAktif.className = 'flex-1 bg-transparent text-slate-500 font-bold text-[11px] sm:text-xs py-2 px-2 rounded-lg transition';
+        btnNonaktif.className = 'bg-white text-slate-900 font-bold text-[11px] py-1.5 px-2 rounded-lg shadow-2xs transition truncate';
+        btnAktif.className = 'bg-transparent text-slate-500 font-bold text-[11px] py-1.5 px-2 rounded-lg transition truncate';
         divNonaktif.classList.remove('hidden');
         divAktif.classList.add('hidden');
       }
