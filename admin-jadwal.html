@@ -327,6 +327,27 @@
 
         document.addEventListener('DOMContentLoaded', () => { cekSesiLogin(); });
 
+        function getFreshGasUrl() {
+            const sep = GAS_URL.includes('?') ? '&' : '?';
+            return `${GAS_URL}${sep}_t=${Date.now()}`;
+        }
+
+        async function postGasJadwal_(payload) {
+            const res = await fetch(getFreshGasUrl(), {
+                method: 'POST',
+                cache: 'no-store',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(payload)
+            });
+            const text = await res.text();
+            try {
+                return JSON.parse(text);
+            } catch (err) {
+                console.error('Respons GAS bukan JSON valid:', text);
+                throw new Error('Respons server tidak valid.');
+            }
+        }
+
         function getAdminRole() {
             return localStorage.getItem('tepak_admin_role') || '';
         }
@@ -452,6 +473,19 @@
             return jam;
         }
 
+        function formatInputDate_(tgl) {
+            if (!tgl) return '';
+            const raw = String(tgl).trim();
+            if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw;
+            try {
+                const d = new Date(raw);
+                if (!isNaN(d.getTime())) {
+                    return d.toISOString().split('T')[0];
+                }
+            } catch (e) { }
+            return '';
+        }
+
         function escapeHtml(str) {
             return String(str || '')
                 .replace(/&/g, '&amp;')
@@ -492,11 +526,7 @@
 
             await jalankanProses(btn, '⏳ Memproses...', 'Sedang memverifikasi akun...', async () => {
                 try {
-                    const res = await fetch(GAS_URL, {
-                        method: 'POST',
-                        body: JSON.stringify({ action: 'login_admin', userId: userId, password: pass })
-                    });
-                    const json = await res.json();
+                    const json = await postGasJadwal_({ action: 'login_admin', userId: userId, password: pass });
                     if (json.status === 'success') {
                         const role = json.role || 'jadwal';
                         const nama = json.nama || json.userId || userId;
@@ -511,7 +541,7 @@
                         showCustomWarning("Login Gagal", json.message || "User ID atau password salah!");
                     }
                 } catch (err) {
-                    showCustomWarning("Koneksi Error", "Terjadi kesalahan server.");
+                    showCustomWarning("Koneksi Error", err.message || "Terjadi kesalahan server.");
                 }
             });
         }
@@ -562,16 +592,12 @@
 
             await jalankanProses(btn, '⏳ Menyimpan...', 'Sedang memperbarui password...', async () => {
                 try {
-                    const res = await fetch(GAS_URL, {
-                        method: 'POST',
-                        body: JSON.stringify({
-                            action: 'change_password',
-                            userId: userId,
-                            passwordLama: passwordLama,
-                            passwordBaru: passwordBaru
-                        })
+                    const json = await postGasJadwal_({
+                        action: 'change_password',
+                        userId: userId,
+                        passwordLama: passwordLama,
+                        passwordBaru: passwordBaru
                     });
-                    const json = await res.json();
                     if (json.status === 'success') {
                         localStorage.setItem('tepak_admin_must_change_pass', 'false');
                         tutupModalGantiPass();
@@ -708,7 +734,7 @@
 
             await jalankanProses(btn, '⏳ Memuat...', 'Sedang memuat data jadwal...', async () => {
                 try {
-                    const response = await fetch(GAS_URL);
+                    const response = await fetch(getFreshGasUrl(), { cache: 'no-store' });
                     const data = await response.json();
                     cachedDataAdmin = data;
 
@@ -757,7 +783,7 @@
 
                         const displayTanggal = j.tanggal ? new Date(j.tanggal).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '-';
                         const jamBersih = formatJam(j.jam);
-                        let bannerPreviewHtml = (j.bannerUrl && j.bannerUrl.trim() !== '') ? `<div class="mb-2"><img src="${j.bannerUrl}" class="w-full h-28 object-cover rounded-xl border"></div>` : '';
+                        let bannerPreviewHtml = (j.bannerUrl && j.bannerUrl.trim() !== '') ? `<div class="mb-2"><img src="${escapeHtml(j.bannerUrl)}" class="w-full h-28 object-cover rounded-xl border"></div>` : '';
                         const pembuat = j.dibuatOleh || j.pembuat || '';
                         const badgePembuat = pembuat
                             ? `<span class="text-[10px] bg-slate-100 text-slate-600 font-semibold px-2 py-0.5 rounded-md border">✍️ ${escapeHtml(pembuat)}</span>`
@@ -805,6 +831,7 @@
                     if (countNonaktif === 0) divNonaktif.innerHTML = '<div class="text-center text-xs text-slate-400 py-4">Belum ada riwayat jadwal.</div>';
                     terapkanAksesRole();
                 } catch (error) {
+                    console.error('Gagal loadDataAdmin:', error);
                     divAktif.innerHTML = '<div class="text-center text-rose-600 text-xs py-4">Gagal memuat data jadwal.</div>';
                 }
             });
@@ -844,6 +871,7 @@
             const kuota = parseInt(document.getElementById('addJadwalKuota').value) || 12;
             const bannerInput = document.getElementById('addJadwalBanner');
             const dibuatOleh = localStorage.getItem('tepak_admin_nama') || localStorage.getItem('tepak_admin_user') || 'Admin';
+            const role = getAdminRole() || 'admin';
 
             if (!id || !tanggal || !info || !jam) {
                 return showCustomWarning("Validasi", "ID Jadwal, Tanggal, Lokasi/GOR, dan Jam Main wajib diisi!");
@@ -858,16 +886,13 @@
                         bannerName = bannerInput.files[0].name;
                     }
 
-                    const res = await fetch(GAS_URL, {
-                        method: 'POST',
-                        body: JSON.stringify({
-                            action: 'add_jadwal',
-                            id, tanggal, info, jam, htm, kuota,
-                            dibuatOleh,
-                            bannerBase64, bannerName
-                        })
+                    const json = await postGasJadwal_({
+                        action: 'add_jadwal',
+                        role,
+                        id, tanggal, info, infoRaw: info, jam, htm, kuota,
+                        dibuatOleh,
+                        bannerBase64, bannerName
                     });
-                    const json = await res.json();
                     if (json.status === 'success') {
                         tutupModalTambahJadwal();
                         gantiTabJadwal('aktif');
@@ -877,6 +902,7 @@
                         throw new Error(json.message || 'Gagal menambah jadwal.');
                     }
                 } catch (err) {
+                    console.error('Gagal simpanJadwalBaru:', err);
                     showCustomWarning("Gagal", err.message);
                 }
             });
@@ -888,7 +914,7 @@
 
             document.getElementById('editJadwalId').value = j.id;
             document.getElementById('editJadwalLabelId').innerText = j.id;
-            document.getElementById('editJadwalTanggal').value = j.tanggal || '';
+            document.getElementById('editJadwalTanggal').value = formatInputDate_(j.tanggal);
             document.getElementById('editJadwalInfo').value = j.infoRaw || '';
             document.getElementById('editJadwalJam').value = formatJam(j.jam);
             document.getElementById('editJadwalHtm').value = j.htm || 0;
@@ -911,6 +937,7 @@
             const kuota = parseInt(document.getElementById('editJadwalKuota').value) || 12;
             const hapusBanner = document.getElementById('editJadwalHapusBanner').checked;
             const bannerInput = document.getElementById('editJadwalBanner');
+            const role = getAdminRole() || 'admin';
 
             if (!tanggal || !info || !jam) {
                 return showCustomWarning("Validasi", "Tanggal, Lokasi/GOR, dan Jam Main wajib diisi!");
@@ -925,15 +952,12 @@
                         bannerName = bannerInput.files[0].name;
                     }
 
-                    const res = await fetch(GAS_URL, {
-                        method: 'POST',
-                        body: JSON.stringify({
-                            action: 'edit_jadwal',
-                            id, tanggal, info, jam, htm, kuota,
-                            hapusBanner, bannerBase64, bannerName
-                        })
+                    const json = await postGasJadwal_({
+                        action: 'edit_jadwal',
+                        role,
+                        id, jadwalId: id, tanggal, info, infoRaw: info, jam, htm, kuota,
+                        hapusBanner, bannerBase64, bannerName
                     });
-                    const json = await res.json();
                     if (json.status === 'success') {
                         tutupModalEditJadwal();
                         await loadDataAdmin();
@@ -942,18 +966,27 @@
                         throw new Error(json.message || 'Gagal mengedit jadwal.');
                     }
                 } catch (err) {
+                    console.error('Gagal simpanEditJadwal:', err);
                     showCustomWarning("Gagal", err.message);
                 }
             });
         }
 
         function hapusJadwalMaster(jadwalId) {
+            const role = getAdminRole() || 'admin';
             showConfirmModal("Hapus Jadwal", `Yakin ingin menghapus jadwal "${jadwalId}"?`, "Ya, Hapus", "bg-rose-600 hover:bg-rose-700", async () => {
                 mulaiProses('Sedang menghapus jadwal...');
                 try {
-                    await fetch(GAS_URL, { method: 'POST', body: JSON.stringify({ action: 'delete_jadwal', id: jadwalId }) });
-                    await loadDataAdmin();
-                    showCustomWarning("Berhasil", "Jadwal berhasil dihapus.");
+                    const json = await postGasJadwal_({ action: 'delete_jadwal', role, id: jadwalId });
+                    if (json.status === 'success') {
+                        await loadDataAdmin();
+                        showCustomWarning("Berhasil", "Jadwal berhasil dihapus.");
+                    } else {
+                        throw new Error(json.message || 'Gagal menghapus jadwal.');
+                    }
+                } catch (err) {
+                    console.error('Gagal hapusJadwalMaster:', err);
+                    showCustomWarning("Gagal", err.message);
                 } finally {
                     selesaiProses();
                 }
@@ -961,12 +994,20 @@
         }
 
         async function hapusPemain(rowIndex) {
+            const role = getAdminRole() || 'admin';
             showConfirmModal("Hapus Peserta", "Yakin ingin menghapus peserta ini dari daftar?", "Ya, Hapus", "bg-rose-600 hover:bg-rose-700", async () => {
                 mulaiProses('Sedang menghapus peserta...');
                 try {
-                    await fetch(GAS_URL, { method: 'POST', body: JSON.stringify({ action: 'delete_row', rowIndex: rowIndex }) });
-                    await loadDataAdmin();
-                    showCustomWarning("Berhasil", "Peserta berhasil dihapus dari daftar.");
+                    const json = await postGasJadwal_({ action: 'delete_row', role, rowIndex: parseInt(rowIndex, 10) });
+                    if (json.status === 'success') {
+                        await loadDataAdmin();
+                        showCustomWarning("Berhasil", "Peserta berhasil dihapus dari daftar.");
+                    } else {
+                        throw new Error(json.message || 'Gagal menghapus peserta.');
+                    }
+                } catch (err) {
+                    console.error('Gagal hapusPemain:', err);
+                    showCustomWarning("Gagal", err.message);
                 } finally {
                     selesaiProses();
                 }
@@ -1014,9 +1055,19 @@
         }
 
         async function toggleStatusJadwal(jadwalId, statusBaru, btn) {
+            const role = getAdminRole() || 'admin';
             await jalankanProses(btn, '⏳...', 'Sedang mengubah status jadwal...', async () => {
-                await fetch(GAS_URL, { method: 'POST', body: JSON.stringify({ action: 'toggle_status_jadwal', jadwalId, statusBaru }) });
-                await loadDataAdmin();
+                try {
+                    const json = await postGasJadwal_({ action: 'toggle_status_jadwal', role, jadwalId, id: jadwalId, statusBaru });
+                    if (json.status === 'success') {
+                        await loadDataAdmin();
+                    } else {
+                        throw new Error(json.message || 'Gagal mengubah status jadwal.');
+                    }
+                } catch (err) {
+                    console.error('Gagal toggleStatusJadwal:', err);
+                    showCustomWarning("Gagal", err.message);
+                }
             });
         }
     </script>
