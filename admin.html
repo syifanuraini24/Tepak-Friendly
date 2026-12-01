@@ -157,7 +157,8 @@
           <div>
             <h3 class="font-extrabold text-xs sm:text-sm text-slate-900">🎁 Manajemen &amp; Kirim Voucher</h3>
             <p class="text-[10px] sm:text-[11px] text-slate-500">Atur penerima, pantau kuota &amp; spent, dan kirim
-              voucher.</p>
+              voucher.
+            </p>
           </div>
           <div class="grid grid-cols-2 sm:flex items-center gap-1.5 w-full sm:w-auto">
             <button type="button" onclick="sinkronKuotaVoucher(this)"
@@ -1042,6 +1043,11 @@
         document.getElementById('labelSesiUser').innerText = `👑 ${nama} • Superadmin`;
         if (typeof renderPillNavAdmin === 'function') {
           renderPillNavAdmin('pillNavHub', 'hub', role);
+        }
+        const pillNav = document.getElementById('pillNavHub');
+        if (pillNav) {
+          pillNav.classList.add('hidden');
+          pillNav.classList.remove('flex');
         }
         loadDataAdmin(false);
         if (wajibGanti) {
@@ -2449,7 +2455,8 @@
       const infoRaw = document.getElementById('editJadwalInfo').value.trim();
       const jam = document.getElementById('editJadwalJam').value.trim();
       const htm = parseInt(document.getElementById('editJadwalHtm').value || 0, 10);
-      const kuota = parseInt(document.getElementById('editJadwalKuota').value || 12, 10);
+      const rawKuota = parseInt(document.getElementById('editJadwalKuota').value, 10);
+      const kuota = isNaN(rawKuota) || rawKuota < 1 ? 12 : rawKuota;
       const fileBanner = document.getElementById('editJadwalBanner').files[0];
       const hapusBanner = document.getElementById('editJadwalHapusBanner').checked;
       const role = localStorage.getItem('tepak_admin_role') || 'superadmin';
@@ -2467,21 +2474,26 @@
             action: 'edit_jadwal',
             role: role,
             id: id,
+            jadwalId: id,
             tanggal: tanggal,
             infoRaw: infoRaw,
             jam: jam,
             htm: htm,
+            htmBaru: htm,
             kuota: kuota,
+            kuotaBaru: kuota,
+            kapasitas: kuota,
             bannerBase64: bannerBase64,
             bannerName: bannerName,
             hapusBanner: hapusBanner
           });
-          if (json.status === 'success') {
+          if (json && json.status === 'success') {
             tutupModalEditJadwal();
+            await new Promise(resolve => setTimeout(resolve, 350));
             await loadDataAdmin(false);
-            showCustomWarning("Berhasil", "Detail jadwal berhasil diperbarui.");
+            showCustomWarning("Berhasil", `Detail jadwal berhasil diperbarui (Kuota: ${kuota}).`);
           } else {
-            throw new Error(json.message || 'Gagal mengedit jadwal.');
+            throw new Error((json && json.message) || 'Gagal mengedit jadwal.');
           }
         } catch (err) {
           showCustomWarning("Gagal Edit Jadwal", err.message);
