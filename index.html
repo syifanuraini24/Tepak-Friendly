@@ -1,128 +1,250 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="scroll-smooth">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title id="pageTitle">Tepak Friendly - Jadwal & Pendaftaran Mabar</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title id="pageTitle">Tepak Friendly — Jadwal & Pendaftaran Mabar</title>
+    <meta name="description"
+        content="Komunitas badminton Tepak Friendly di Bandung. Main bareng (mabar), teman baru, friendly match, dan agenda komunitas seru." />
+
+    <link rel="icon" type="image/png" href="logo.png" />
+
+    <!-- Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+        rel="stylesheet" />
+
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="icon" type="image/png" href="logo.png">
-    <script src="config.js"></script>
-    <script src="telegram.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        forest: {
+                            900: '#14241C',
+                            800: '#203A2C',
+                            700: '#1B4332',
+                        },
+                        sage: {
+                            200: '#D9E9D9',
+                            100: '#EDF5ED',
+                        },
+                        cream: {
+                            50: '#F5F5F0',
+                        },
+                        charcoal: {
+                            900: '#222222',
+                            500: '#5C635E',
+                        }
+                    },
+                    fontFamily: {
+                        display: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        sans: ['"Inter"', 'sans-serif'],
+                    }
+                }
+            }
+        };
+    </script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Config & Telegram v1 -->
+    <script src="config.js" onerror="window.__NO_CONFIG__=true"></script>
+    <script src="telegram.js" onerror="window.__NO_TELEGRAM__=true"></script>
+
     <style>
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
+        body {
+            background-color: #F5F5F0;
+            color: #222222;
+            overflow-x: hidden;
+            padding-bottom: calc(82px + env(safe-area-inset-bottom));
         }
 
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
+        @media (min-width: 768px) {
+            body {
+                padding-bottom: 24px;
+            }
+        }
+
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
         }
     </style>
 </head>
 
-<body class="bg-slate-100 min-h-screen font-sans text-slate-800 antialiased pb-32">
+<body class="antialiased selection:bg-sage-200 selection:text-forest-900">
 
-    <!-- Header Minimalis -->
-    <header class="bg-white/85 backdrop-blur-md sticky top-0 z-30 border-b border-slate-200 px-4 py-3 shadow-2xs">
-        <div class="max-w-md mx-auto flex justify-between items-center">
-            <div class="flex items-center gap-2.5">
+    <!-- A. HEADER / NAVIGATION -->
+    <header class="sticky top-0 z-30 h-14 bg-cream-50/95 backdrop-blur border-b border-forest-900/10">
+        <div class="max-w-5xl mx-auto h-full px-4 flex items-center justify-between gap-3">
+            <a href="#home" class="flex items-center gap-2.5 min-w-0">
                 <img src="logo.png" alt="Logo Tepak Friendly"
-                    class="w-8 h-8 object-contain rounded-lg shadow-xs border border-slate-100 bg-white">
-                <div>
-                    <h1 class="text-xs font-extrabold tracking-tight text-slate-900 leading-tight">Tepak Friendly</h1>
-                    <p class="text-[9px] text-slate-500 font-medium">Jadwal & Mabar Badminton</p>
-                </div>
+                    class="w-8 h-8 rounded-full object-cover bg-forest-900 shrink-0"
+                    onerror="this.style.display='none'" />
+                <span class="font-display font-bold text-base sm:text-lg tracking-tight text-forest-900 truncate">
+                    Tepak Friendly
+                </span>
+            </a>
+
+            <div class="flex items-center gap-3">
+                <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-charcoal-500">
+                    <a href="#home" class="hover:text-forest-900 transition">Home</a>
+                    <a href="#mabar" class="hover:text-forest-900 transition">Mabar</a>
+                    <a href="jualan.html" class="hover:text-forest-900 transition">Jajanan</a>
+                </nav>
+
+                <span
+                    class="inline-flex items-center gap-1.5 bg-sage-100 text-forest-700 text-[11px] font-bold px-2.5 py-1 rounded-full border border-forest-900/15">
+                    <span class="w-2 h-2 rounded-full bg-forest-700 animate-pulse"></span>
+                    Live Sync
+                </span>
             </div>
-            <span
-                class="inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-700 text-[10px] font-bold px-2.5 py-1 rounded-full border border-emerald-200">
-                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                Live Sync
-            </span>
         </div>
     </header>
 
-    <main class="max-w-md mx-auto px-4 mt-4 space-y-4">
-        <!-- JADWAL MABAR CONTAINER -->
-        <div class="space-y-3">
-            <h2 class="font-bold text-xs text-slate-900 uppercase tracking-wide px-1">Pilih Jadwal Mabar</h2>
-            <div id="containerJadwal" class="space-y-3.5">
-                <div
-                    class="text-center text-slate-400 text-xs py-8 bg-white rounded-2xl border border-slate-200 shadow-2xs">
-                    Memuat jadwal...</div>
+    <!-- B. HERO SECTION -->
+    <section id="home" class="bg-forest-900 text-white">
+        <div class="max-w-5xl mx-auto px-4 py-8 sm:py-11">
+            <div
+                class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-forest-800 text-sage-200 text-[11px] font-semibold tracking-wider uppercase mb-3">
+                <span>PLAY • CONNECT • REPEAT</span>
+            </div>
+
+            <h1 class="font-display font-extrabold text-2xl sm:text-4xl leading-tight tracking-tight max-w-2xl">
+                Main bareng, bangun pertemanan, nikmati setiap rally di Bandung.
+            </h1>
+
+            <p class="mt-2.5 text-sm sm:text-base text-sage-200/90 max-w-xl leading-relaxed">
+                Pilih jadwal mabar terdekat, pantau kuota peserta secara langsung, dan amankan slot bermainmu.
+            </p>
+
+            <div class="mt-5 flex flex-wrap items-center gap-3">
+                <a href="#mabar"
+                    class="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl bg-sage-200 text-forest-900 font-display font-bold text-xs sm:text-sm tracking-wide hover:bg-white transition active:scale-[0.99]">
+                    <span>PILIH JADWAL MABAR</span>
+                    <i data-lucide="arrow-down" class="w-4 h-4"></i>
+                </a>
+                <a href="jualan.html"
+                    class="inline-flex items-center justify-center gap-2 h-11 px-4 rounded-xl bg-forest-800 text-sage-200 font-display font-semibold text-xs sm:text-sm hover:bg-forest-700 transition">
+                    <span>Lapak Jajanan</span>
+                    <i data-lucide="utensils" class="w-4 h-4"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- C. JADWAL MABAR CONTAINER -->
+    <main id="mabar" class="max-w-5xl mx-auto px-4 py-7 sm:py-9 space-y-4">
+        <div class="flex items-end justify-between gap-3">
+            <div>
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-forest-700">Jadwal Aktif</p>
+                <h2 class="font-display font-bold text-xl sm:text-2xl text-forest-900">Pilih Jadwal Mabar</h2>
+            </div>
+            <span id="session-count-badge" class="text-xs font-medium text-charcoal-500 tabular-nums">Memuat...</span>
+        </div>
+
+        <div id="containerJadwal" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div
+                class="col-span-full text-center text-charcoal-500 text-xs py-8 bg-white rounded-2xl border border-forest-900/10">
+                Memuat jadwal...
             </div>
         </div>
     </main>
 
     <!-- MODAL PENDAFTARAN MABAR -->
-    <div id="modalDaftar" style="background-color: rgba(15, 23, 42, 0.72);"
-        class="fixed inset-0 w-screen h-screen flex items-center justify-center z-[9999] hidden p-4">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-5 max-h-[90vh] overflow-y-auto space-y-3">
-            <h3 id="modalJadwalTitle" class="font-bold text-sm text-slate-900 mb-1">Daftar Mabar</h3>
-            <p class="text-[11px] text-slate-500 mb-3" id="modalJadwalSub">-</p>
+    <div id="modalDaftar"
+        class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/65 p-0 sm:p-4" role="dialog"
+        aria-modal="true" aria-labelledby="modalJadwalTitle">
+        <div
+            class="w-full sm:max-w-sm bg-white rounded-t-3xl sm:rounded-2xl shadow-2xl p-5 max-h-[90vh] overflow-y-auto space-y-3.5">
+            <div class="flex items-start justify-between gap-2">
+                <div>
+                    <h3 id="modalJadwalTitle" class="font-display font-bold text-base text-forest-900">Daftar Mabar</h3>
+                    <p class="text-xs text-charcoal-500 mt-0.5" id="modalJadwalSub">-</p>
+                </div>
+                <button type="button" onclick="tutupModalDaftar()" aria-label="Tutup modal pendaftaran"
+                    class="w-8 h-8 rounded-full bg-cream-50 flex items-center justify-center text-charcoal-900 shrink-0">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
 
             <div class="space-y-3">
                 <div>
-                    <label class="block text-[11px] font-bold text-slate-700 mb-1">
-                        Nama Depan Resmi <span class="text-rose-600">*</span>
+                    <label for="namaPemain" class="block text-xs font-bold text-forest-900 mb-1">
+                        Nama Depan Resmi <span class="text-red-600">*</span>
                     </label>
                     <textarea id="namaPemain" rows="2"
                         placeholder="Wajib nama awalan resmi (Cth: Syifa Nuraini, Budi Santoso)"
-                        class="w-full p-2.5 border border-slate-200 rounded-xl text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition"></textarea>
-                    <p class="text-[10px] text-slate-500 mt-1 leading-tight">
+                        class="w-full p-2.5 border border-forest-900/20 rounded-xl text-xs bg-cream-50/60 focus:bg-white focus:outline-none focus:border-forest-900 transition"></textarea>
+                    <p class="text-[11px] text-charcoal-500 mt-1 leading-relaxed">
                         Gunakan <strong>nama awalan resmi</strong> (hindari panggilan/singkatan) agar pendataan akurat.
                         Pisahkan dengan koma jika mendaftarkan lebih dari 1 orang.
                     </p>
                 </div>
+
                 <div>
-                    <label class="block text-[11px] font-bold text-slate-700 mb-1">
-                        Email Aktif (Wajib untuk E-Ticket) <span class="text-rose-600">*</span>
+                    <label for="emailPemain" class="block text-xs font-bold text-forest-900 mb-1">
+                        Email Aktif (Wajib untuk E-Ticket) <span class="text-red-600">*</span>
                     </label>
                     <input type="email" id="emailPemain" required placeholder="Contoh: syifa@gmail.com"
-                        class="w-full p-2.5 border border-slate-200 rounded-xl text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+                        class="w-full p-2.5 h-11 border border-forest-900/20 rounded-xl text-xs bg-cream-50/60 focus:bg-white focus:outline-none focus:border-forest-900 transition" />
                 </div>
             </div>
 
-            <div class="flex gap-2 mt-4">
+            <div class="flex gap-2 pt-1">
                 <button type="button" onclick="tutupModalDaftar()"
-                    class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs py-2.5 rounded-xl transition">Batal</button>
+                    class="flex-1 h-11 bg-cream-50 hover:bg-sage-100 text-charcoal-900 font-bold text-xs rounded-xl border border-forest-900/15 transition">
+                    Batal
+                </button>
                 <button type="button" onclick="kirimDaftarMabar()" id="btnKirimDaftar"
-                    class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs py-2.5 rounded-xl shadow-xs transition">Daftar
-                    Sekarang</button>
+                    class="flex-1 h-11 bg-forest-900 hover:bg-forest-800 text-white font-display font-bold text-xs rounded-xl transition">
+                    Daftar Sekarang
+                </button>
             </div>
         </div>
     </div>
 
-    <!-- MODAL INVOICE PEMBAYARAN MABAR (Dilengkapi Input Voucher) -->
-    <div id="modalInvoice" style="background-color: rgba(15, 23, 42, 0.72);"
-        class="fixed inset-0 w-screen h-screen flex items-center justify-center z-[9999] hidden p-4">
+    <!-- MODAL INVOICE PEMBAYARAN MABAR (Dilengkapi Input Voucher & QRIS) -->
+    <div id="modalInvoice"
+        class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/65 p-0 sm:p-4" role="dialog"
+        aria-modal="true" aria-labelledby="invJudwalMabar">
         <div
-            class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-5 text-center space-y-3 max-h-[90vh] overflow-y-auto">
+            class="w-full sm:max-w-sm bg-white rounded-t-3xl sm:rounded-2xl shadow-2xl p-5 text-center space-y-3.5 max-h-[90vh] overflow-y-auto">
             <div
-                class="inline-block bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider">
-                Pendaftaran Berhasil</div>
-            <h3 class="font-extrabold text-slate-900 text-base" id="invJudwalMabar">Jadwal Mabar</h3>
+                class="inline-block bg-sage-200 text-forest-700 text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider">
+                Pendaftaran Berhasil
+            </div>
+            <h3 class="font-display font-extrabold text-forest-900 text-base" id="invJudwalMabar">Jadwal Mabar</h3>
 
-            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-left text-xs space-y-2">
-                <div class="flex justify-between items-center"><span class="text-slate-500">Total Tagihan (+Kode
-                        Unik):</span>
+            <div class="bg-cream-50 p-3.5 rounded-xl border border-forest-900/10 text-left text-xs space-y-2.5">
+                <div class="flex justify-between items-center gap-2">
+                    <span class="text-charcoal-500">Total Tagihan (+Kode Unik):</span>
                     <div class="flex items-center gap-1.5">
-                        <strong id="invTotalTagihan" class="text-blue-600 text-sm font-extrabold">Rp 0</strong>
+                        <strong id="invTotalTagihan" class="text-forest-900 text-sm font-extrabold tabular-nums">Rp
+                            0</strong>
                         <button type="button" onclick="salinTagihanUnik()"
-                            class="bg-blue-600 hover:bg-blue-700 text-white text-[10px] font-bold px-2 py-1 rounded-md transition shadow-2xs">📋
-                            Salin</button>
+                            class="bg-forest-900 hover:bg-forest-800 text-white text-[10px] font-bold px-2.5 py-1 rounded-lg transition inline-flex items-center gap-1">
+                            <i data-lucide="copy" class="w-3 h-3"></i>
+                            <span>Salin</span>
+                        </button>
                     </div>
                 </div>
 
                 <!-- KOTAK INPUT VOUCHER DI INVOICE -->
-                <div class="pt-2 border-t border-slate-200">
-                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Punya Kode Voucher?</label>
+                <div class="pt-2.5 border-t border-forest-900/10">
+                    <label for="inputVoucher" class="block text-[11px] font-bold text-forest-900 mb-1">Punya Kode
+                        Voucher?</label>
                     <div class="flex gap-1.5">
                         <input type="text" id="inputVoucher" placeholder="Cth: TEPAKHEMAT"
                             oninput="this.value = this.value.toUpperCase()"
-                            class="w-full p-2 border border-slate-200 rounded-lg text-xs uppercase bg-white focus:outline-none transition font-bold tracking-wider">
+                            class="w-full h-10 px-2.5 border border-forest-900/20 rounded-lg text-xs uppercase bg-white focus:outline-none focus:border-forest-900 transition font-bold tracking-wider" />
                         <button type="button" id="btnPakaiVoucher" onclick="terapkanVoucher()"
-                            class="bg-slate-800 hover:bg-slate-900 text-white text-[11px] font-bold px-3 py-2 rounded-lg transition">
+                            class="bg-forest-900 hover:bg-forest-800 text-white text-[11px] font-bold px-3.5 h-10 rounded-lg transition shrink-0">
                             Pakai
                         </button>
                     </div>
@@ -130,54 +252,63 @@
                 </div>
             </div>
 
-            <p class="text-[11px] text-slate-500">Scan QRIS di bawah atau unduh gambarnya untuk pembayaran.</p>
+            <p class="text-xs text-charcoal-500">Scan QRIS di bawah atau unduh gambarnya untuk pembayaran.</p>
 
             <!-- AREA QRIS + TOMBOL UNDUH -->
-            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 inline-block w-full space-y-2.5">
+            <div class="bg-cream-50 p-3 rounded-xl border border-forest-900/10 w-full space-y-2.5">
                 <img id="imgQris" src="qris.png" alt="QRIS"
-                    class="mx-auto w-56 h-56 object-contain rounded-lg bg-white p-1 border shadow-xs">
+                    class="mx-auto w-52 h-52 object-contain rounded-xl bg-white p-1.5 border border-forest-900/10"
+                    onerror="this.style.display='none'" />
 
                 <a href="qris.png" download="QRIS-TepakFriendly.png"
-                    class="w-full flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2.5 rounded-xl transition shadow-2xs">
-                    📥 Unduh QRIS
+                    class="w-full h-10 flex items-center justify-center gap-1.5 bg-forest-700 hover:bg-forest-800 text-white text-xs font-bold rounded-xl transition">
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                    <span>Unduh QRIS</span>
                 </a>
             </div>
 
             <button type="button" onclick="tutupModalInvoice()"
-                class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs py-3 rounded-xl transition shadow-sm">Tutup
-                & Selesai</button>
+                class="w-full h-11 bg-forest-900 hover:bg-forest-800 text-white font-display font-bold text-xs rounded-xl transition">
+                Tutup &amp; Selesai
+            </button>
         </div>
     </div>
 
     <!-- MODAL CUSTOM NOTIFIKASI -->
-    <div id="customModal" style="background-color: rgba(15, 23, 42, 0.72);"
-        class="fixed inset-0 w-screen h-screen flex items-center justify-center z-[9999] hidden p-4">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-5 space-y-3 text-center">
-            <h3 id="modalTitle" class="font-bold text-sm text-slate-900">Notifikasi</h3>
-            <p id="modalDesc" class="text-xs text-slate-600">-</p>
+    <div id="customModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 p-4" role="dialog"
+        aria-modal="true" aria-labelledby="modalTitle">
+        <div
+            class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-5 space-y-3 text-center border border-forest-900/10">
+            <h3 id="modalTitle" class="font-display font-bold text-sm text-forest-900">Notifikasi</h3>
+            <p id="modalDesc" class="text-xs text-charcoal-500 leading-relaxed">-</p>
             <button type="button" onclick="tutupCustomModal()"
-                class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs py-2.5 rounded-xl transition">OK</button>
+                class="w-full h-10 bg-forest-900 hover:bg-forest-800 text-white font-display font-bold text-xs rounded-xl transition">
+                OK
+            </button>
         </div>
     </div>
 
-    <!-- FLOATING BOTTOM NAVIGATION BAR -->
-    <div class="fixed bottom-4 left-4 right-4 max-w-md mx-auto z-30">
-        <div class="bg-slate-900/95 backdrop-blur-md p-2 rounded-2xl shadow-xl border border-slate-800 flex gap-2">
+    <!-- FLOATING BOTTOM NAVIGATION BAR (Mobile) -->
+    <div class="md:hidden fixed bottom-3 left-4 right-4 max-w-md mx-auto z-30 pb-[env(safe-area-inset-bottom)]">
+        <div class="bg-forest-900/95 backdrop-blur-md p-1.5 rounded-2xl shadow-xl border border-white/10 flex gap-1.5">
             <a href="index.html"
-                class="flex-1 flex items-center justify-center gap-2 py-3 bg-blue-600 text-white rounded-xl text-xs font-bold transition shadow-sm">
-                <span>🏸</span>
+                class="flex-1 flex items-center justify-center gap-2 py-2.5 bg-sage-200 text-forest-900 rounded-xl text-xs font-display font-bold transition">
+                <i data-lucide="trophy" class="w-4 h-4"></i>
                 <span>Mabar</span>
             </a>
             <a href="jualan.html"
-                class="flex-1 flex items-center justify-center gap-2 py-3 bg-transparent hover:bg-slate-800 text-slate-400 hover:text-white rounded-xl text-xs font-bold transition">
-                <span>🍔</span>
+                class="flex-1 flex items-center justify-center gap-2 py-2.5 bg-transparent hover:bg-forest-800 text-sage-200 hover:text-white rounded-xl text-xs font-display font-semibold transition">
+                <i data-lucide="utensils" class="w-4 h-4"></i>
                 <span>Jajanan</span>
             </a>
         </div>
     </div>
 
     <script>
-        const GAS_URL = CONFIG.GAS_URL;
+        const GAS_URL = (typeof CONFIG !== 'undefined' && CONFIG.GAS_URL)
+            ? CONFIG.GAS_URL
+            : (typeof API_URL !== 'undefined' ? API_URL : '');
+
         let jadwalDipilihGlobal = null;
         let rawTotalTagihanVal = 0;
         let htmDasarVoucher = 0;
@@ -222,10 +353,16 @@
         function showCustomMsg(title, desc) {
             document.getElementById('modalTitle').innerText = title;
             document.getElementById('modalDesc').innerText = desc;
-            document.getElementById('customModal').classList.remove('hidden');
+            const el = document.getElementById('customModal');
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+            lucide.createIcons();
         }
+
         function tutupCustomModal() {
-            document.getElementById('customModal').classList.add('hidden');
+            const el = document.getElementById('customModal');
+            el.classList.add('hidden');
+            el.classList.remove('flex');
         }
 
         function syncToggleUi(id, isOpen) {
@@ -260,12 +397,22 @@
         async function loadDataIndex() {
             if (isFetchingIndex) return;
             isFetchingIndex = true;
+
+            const badge = document.getElementById('session-count-badge');
+            const container = document.getElementById('containerJadwal');
+
+            if (!GAS_URL) {
+                container.innerHTML = '<div class="col-span-full text-center text-xs text-red-600 py-8 bg-white rounded-2xl border border-red-200">Konfigurasi GAS_URL belum ditemukan pada config.js.</div>';
+                if (badge) badge.textContent = '0 sesi';
+                isFetchingIndex = false;
+                return;
+            }
+
             try {
                 const response = await fetch(getFreshGasUrl(), { cache: 'no-store' });
                 const data = await response.json();
                 cachedIndexData = data || { jadwal: [], pemain: [] };
 
-                const container = document.getElementById('containerJadwal');
                 container.innerHTML = '';
 
                 const listJadwal = (data.jadwal || []).filter(j => {
@@ -283,9 +430,12 @@
                 const listPemain = data.pemain || [];
 
                 if (listJadwal.length === 0) {
-                    container.innerHTML = '<div class="text-center text-xs text-slate-400 py-8 bg-white rounded-2xl border border-slate-200">Belum ada jadwal mabar aktif tersedia.</div>';
+                    container.innerHTML = '<div class="col-span-full text-center text-xs text-charcoal-500 py-8 bg-white rounded-2xl border border-forest-900/10">Belum ada jadwal mabar aktif tersedia.</div>';
+                    if (badge) badge.textContent = '0 sesi';
                     return;
                 }
+
+                if (badge) badge.textContent = `${listJadwal.length} sesi aktif`;
 
                 listJadwal.forEach(j => {
                     const pemainJadwal = listPemain.filter(p => String(p.jadwalId) === String(j.id) && p.status && !p.status.includes('Dihapus'));
@@ -294,23 +444,25 @@
                     const sisaSlot = kuotaTotal - terisiCount;
                     const htmFormatted = formatRupiahRingkas(j.htm);
 
-                    const displayTanggal = j.tanggal ? new Date(j.tanggal).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '-';
+                    const displayTanggal = j.tanggal
+                        ? new Date(j.tanggal).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+                        : '-';
                     const jamBersih = formatJam(j.jam);
 
                     let listPemainHtml = '';
                     if (pemainJadwal.length === 0) {
-                        listPemainHtml = '<div class="text-[11px] text-slate-400 italic py-2 text-center">Belum ada pemain terdaftar.</div>';
+                        listPemainHtml = '<div class="text-[11px] text-charcoal-500 italic py-2 text-center">Belum ada pemain terdaftar.</div>';
                     } else {
                         pemainJadwal.forEach((p, idx) => {
                             const statusText = String(p.status || '').trim();
-                            const badge = statusText.toLowerCase().includes('lunas')
-                                ? '<span class="text-[9px] bg-emerald-50 text-emerald-700 font-bold px-1.5 py-0.5 rounded border border-emerald-100">Lunas 🟢</span>'
-                                : '<span class="text-[9px] bg-amber-50 text-amber-700 font-bold px-1.5 py-0.5 rounded border border-amber-100">Pending 🟡</span>';
+                            const badgeStatus = statusText.toLowerCase().includes('lunas')
+                                ? '<span class="text-[10px] bg-sage-100 text-forest-700 font-bold px-2 py-0.5 rounded-md border border-forest-900/15">Lunas</span>'
+                                : '<span class="text-[10px] bg-amber-50 text-amber-800 font-bold px-2 py-0.5 rounded-md border border-amber-200">Pending</span>';
 
                             listPemainHtml += `
-<li class="py-1.5 px-2.5 rounded-lg bg-slate-50/80 border border-slate-100 flex justify-between items-center text-xs">
-<span class="font-bold text-slate-800">${idx + 1}. ${escapeHtml(p.nama)}</span>
-<div>${badge}</div>
+<li class="py-1.5 px-2.5 rounded-lg bg-cream-50/80 border border-forest-900/10 flex justify-between items-center text-xs">
+  <span class="font-semibold text-charcoal-900">${idx + 1}. ${escapeHtml(p.nama)}</span>
+  <div>${badgeStatus}</div>
 </li>`;
                         });
                     }
@@ -321,57 +473,65 @@
 
                     let bannerHtml = '';
                     if (j.bannerUrl && j.bannerUrl.trim() !== '') {
-                        bannerHtml = `<div class="overflow-hidden rounded-xl border border-slate-100"><img src="${j.bannerUrl}" alt="Banner" class="w-full h-32 object-cover" onerror="this.parentElement.style.display='none'"></div>`;
+                        bannerHtml = `<div class="overflow-hidden rounded-xl border border-forest-900/10 bg-forest-900"><img src="${escapeHtml(j.bannerUrl)}" alt="Banner" class="w-full h-36 object-cover" onerror="this.parentElement.style.display='none'"></div>`;
                     }
 
                     const kuotaChipClass = sisaSlot > 0
-                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                        : 'bg-rose-50 text-rose-700 border-rose-200';
+                        ? 'bg-sage-200 text-forest-700 border-forest-900/15'
+                        : 'bg-red-100 text-red-700 border-red-200';
                     const kuotaChipText = sisaSlot > 0
-                        ? `🎟️ Sisa ${sisaSlot}/${kuotaTotal} slot`
-                        : `🎟️ Full (${terisiCount}/${kuotaTotal})`;
+                        ? `Sisa ${sisaSlot}/${kuotaTotal} slot`
+                        : `Full (${terisiCount}/${kuotaTotal})`;
 
                     container.innerHTML += `
-<div class="border border-slate-200 rounded-2xl p-4 bg-white shadow-xs space-y-3">
-${bannerHtml}
-<div class="space-y-1.5">
-<div class="flex items-center justify-between gap-2">
-<span class="text-[10px] font-bold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-100">[${escapeHtml(j.id)}]</span>
-<span class="text-[10px] font-bold px-2 py-0.5 rounded-md border ${kuotaChipClass}">${kuotaChipText}</span>
-</div>
-<h3 class="font-bold text-sm text-slate-900">${escapeHtml(j.infoRaw)}</h3>
-<p class="text-[11px] text-slate-500 font-medium">🗓️ ${displayTanggal} • 🕒 ${jamBersih}</p>
-<div class="flex flex-wrap items-center gap-1.5 pt-0.5 text-[11px]">
-<span class="font-bold text-slate-800 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200/80">
-💰 HTM ${htmFormatted}
-</span>
-<span class="font-semibold text-slate-600 bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-200/70">
-👥 Kuota: <strong class="text-slate-800">${terisiCount}/${kuotaTotal}</strong>
-</span>
-</div>
-</div>
+<article class="border border-forest-900/10 rounded-2xl p-4 sm:p-5 bg-white flex flex-col justify-between space-y-3.5">
+  <div class="space-y-2.5">
+    ${bannerHtml}
+    <div class="flex items-center justify-between gap-2">
+      <span class="text-[10px] font-bold uppercase tracking-wider text-forest-900 bg-cream-50 px-2.5 py-0.5 rounded-full border border-forest-900/15">[${escapeHtml(j.id)}]</span>
+      <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border tabular-nums ${kuotaChipClass}">${kuotaChipText}</span>
+    </div>
 
-<!-- Accordion Ringkas Tanpa Scrollbar Internal -->
-<div class="bg-slate-50 rounded-xl border border-slate-200/80 overflow-hidden">
-<button type="button" onclick="toggleDaftarPemain('${escapeHtml(j.id)}')" class="w-full px-3 py-2 text-[11px] font-bold text-slate-700 flex justify-between items-center hover:bg-slate-100 transition">
-<span class="flex items-center gap-1.5">👥 <span id="btnToggleText-${escapeHtml(j.id)}" data-count="${countText}">${isOpen ? `Sembunyikan Anggota (${countText})` : `Lihat Anggota (${countText})`}</span></span>
-<span id="arrow-${escapeHtml(j.id)}" class="text-xs text-slate-400">${isOpen ? '▲' : '▼'}</span>
-</button>
-<ul id="listPemain-${escapeHtml(j.id)}" class="divide-y divide-slate-100 p-2 space-y-1 bg-white ${isOpen ? '' : 'hidden'} border-t border-slate-100">
-${listPemainHtml}
-</ul>
-</div>
+    <h3 class="font-display font-bold text-base sm:text-lg text-forest-900 leading-snug">${escapeHtml(j.infoRaw)}</h3>
+    <p class="text-xs text-charcoal-500 font-medium tabular-nums">${escapeHtml(displayTanggal)} • ${escapeHtml(jamBersih)}</p>
 
-<div class="flex gap-2 pt-1">
-<button type="button" onclick="bukaModalDaftar('${escapeHtml(j.id)}', \`${infoLengkap}\`, ${j.htm}, ${sisaSlot}, ${kuotaTotal})" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs py-2.5 rounded-xl transition shadow-xs">
-+ Daftar Mabar Ini
-</button>
-<button type="button" onclick="shareJadwal('${escapeHtml(j.id)}')" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold px-3.5 py-2.5 rounded-xl border border-emerald-200 transition" title="Bagikan Format Rekap WA">
-🔗
-</button>
-</div>
-</div>`;
+    <div class="flex flex-wrap items-center gap-2 pt-0.5 text-xs">
+      <span class="font-display font-bold text-forest-900 bg-sage-100 px-2.5 py-1 rounded-lg border border-forest-900/10 tabular-nums">
+        HTM ${htmFormatted}
+      </span>
+      <span class="font-medium text-charcoal-500 bg-cream-50 px-2.5 py-1 rounded-lg border border-forest-900/10 tabular-nums">
+        Kuota: <strong class="text-charcoal-900">${terisiCount}/${kuotaTotal}</strong>
+      </span>
+    </div>
+  </div>
+
+  <div class="space-y-3">
+    <div class="bg-cream-50 rounded-xl border border-forest-900/10 overflow-hidden">
+      <button type="button" onclick="toggleDaftarPemain('${escapeHtml(j.id)}')" class="w-full px-3 py-2.5 text-xs font-bold text-forest-900 flex justify-between items-center hover:bg-sage-100/70 transition">
+        <span class="flex items-center gap-1.5 tabular-nums">
+          <i data-lucide="users" class="w-3.5 h-3.5 text-forest-700"></i>
+          <span id="btnToggleText-${escapeHtml(j.id)}" data-count="${countText}">${isOpen ? `Sembunyikan Anggota (${countText})` : `Lihat Anggota (${countText})`}</span>
+        </span>
+        <span id="arrow-${escapeHtml(j.id)}" class="text-xs text-charcoal-500">${isOpen ? '▲' : '▼'}</span>
+      </button>
+      <ul id="listPemain-${escapeHtml(j.id)}" class="p-2 space-y-1.5 bg-white ${isOpen ? '' : 'hidden'} border-t border-forest-900/10">
+        ${listPemainHtml}
+      </ul>
+    </div>
+
+    <div class="flex gap-2">
+      <button type="button" onclick="bukaModalDaftar('${escapeHtml(j.id)}', \`${infoLengkap}\`, ${j.htm}, ${sisaSlot}, ${kuotaTotal})" class="flex-1 h-11 bg-forest-900 hover:bg-forest-800 text-white font-display font-bold text-xs rounded-xl transition active:scale-[0.99]">
+        + Daftar Mabar Ini
+      </button>
+      <button type="button" onclick="shareJadwal('${escapeHtml(j.id)}')" class="h-11 bg-sage-200 hover:bg-sage-100 text-forest-900 text-xs font-bold px-3.5 rounded-xl border border-forest-900/15 transition inline-flex items-center justify-center" title="Bagikan Format Rekap WA">
+        <i data-lucide="share-2" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </div>
+</article>`;
                 });
+
+                lucide.createIcons();
             } catch (e) {
                 console.error("Error loadDataIndex:", e);
             } finally {
@@ -442,16 +602,24 @@ ${listPemainHtml}
             jadwalDipilihGlobal = { id, info, htm, sisaSlot: sisaVal, kuotaTotal: kuotaVal };
             document.getElementById('modalJadwalTitle').innerText = `Daftar: ${info}`;
             const kuotaLabel = sisaVal > 0
-                ? `<span class="text-emerald-700 font-bold">Sisa ${sisaVal}/${kuotaVal} slot</span>`
-                : `<span class="text-rose-600 font-bold">Kuota penuh (${kuotaVal}/${kuotaVal})</span>`;
+                ? `<span class="text-forest-700 font-bold">Sisa ${sisaVal}/${kuotaVal} slot</span>`
+                : `<span class="text-red-600 font-bold">Kuota penuh (${kuotaVal}/${kuotaVal})</span>`;
             document.getElementById('modalJadwalSub').innerHTML =
-                `💰 HTM: <strong class="text-slate-800">${formatRupiahRingkas(htm)}</strong> / orang • ${kuotaLabel}`;
+                `HTM: <strong class="text-forest-900">${formatRupiahRingkas(htm)}</strong> / orang • ${kuotaLabel}`;
             document.getElementById('namaPemain').value = '';
             document.getElementById('emailPemain').value = '';
-            document.getElementById('modalDaftar').classList.remove('hidden');
+
+            const modal = document.getElementById('modalDaftar');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
         }
 
-        function tutupModalDaftar() { document.getElementById('modalDaftar').classList.add('hidden'); }
+        function tutupModalDaftar() {
+            const modal = document.getElementById('modalDaftar');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
 
         async function kirimDaftarMabar() {
             const rawNama = document.getElementById('namaPemain').value;
@@ -551,7 +719,11 @@ ${listPemainHtml}
 
                 document.getElementById('invJudwalMabar').innerText = jadwalDipilihGlobal.info;
                 document.getElementById('invTotalTagihan').innerText = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(rawTotalTagihanVal);
-                document.getElementById('modalInvoice').classList.remove('hidden');
+
+                const invModal = document.getElementById('modalInvoice');
+                invModal.classList.remove('hidden');
+                invModal.classList.add('flex');
+                lucide.createIcons();
 
             } catch (e) {
                 console.error("Error kirimDaftarMabar:", e);
@@ -598,14 +770,14 @@ ${listPemainHtml}
             const btnPakai = document.getElementById('btnPakaiVoucher');
 
             if (!kode) {
-                notif.innerText = "⚠️ Masukkan kode voucher.";
-                notif.className = "text-[10px] mt-1 font-medium text-amber-600";
+                notif.innerText = "Masukkan kode voucher.";
+                notif.className = "text-[10px] mt-1 font-medium text-amber-700";
                 return;
             }
 
             if (kodeVoucherTerpakai) {
-                notif.innerText = `⚠️ Voucher ${kodeVoucherTerpakai} sudah digunakan untuk transaksi ini.`;
-                notif.className = "text-[10px] mt-1 font-medium text-amber-600";
+                notif.innerText = `Voucher ${kodeVoucherTerpakai} sudah digunakan untuk transaksi ini.`;
+                notif.className = "text-[10px] mt-1 font-medium text-amber-700";
                 return;
             }
 
@@ -628,16 +800,16 @@ ${listPemainHtml}
                 }).format(rawTotalTagihanVal);
 
                 const diskonTxt = syncRes.diskon ? ` (Diskon Rp ${Number(syncRes.diskon).toLocaleString('id-ID')})` : '';
-                notif.innerText = `✅ Voucher ${kodeVoucherTerpakai} berhasil!${diskonTxt}`;
-                notif.className = "text-[10px] mt-1 font-medium text-emerald-600";
+                notif.innerText = `Voucher ${kodeVoucherTerpakai} berhasil!${diskonTxt}`;
+                notif.className = "text-[10px] mt-1 font-semibold text-forest-700";
 
                 inputEl.disabled = true;
                 if (btnPakai) btnPakai.disabled = true;
             } catch (e) {
                 console.error("Gagal terapkan voucher:", e);
                 kodeVoucherTerpakai = '';
-                notif.innerText = `❌ ${e.message || 'Kode voucher tidak valid.'}`;
-                notif.className = "text-[10px] mt-1 font-medium text-rose-600";
+                notif.innerText = `${e.message || 'Kode voucher tidak valid.'}`;
+                notif.className = "text-[10px] mt-1 font-medium text-red-600";
                 if (btnPakai) {
                     btnPakai.innerText = oldBtnText;
                     btnPakai.disabled = false;
@@ -646,11 +818,15 @@ ${listPemainHtml}
         }
 
         function tutupModalInvoice() {
-            document.getElementById('modalInvoice').classList.add('hidden');
+            const invModal = document.getElementById('modalInvoice');
+            invModal.classList.add('hidden');
+            invModal.classList.remove('flex');
             loadDataIndex();
         }
 
         document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+
             loadDataIndex().then(() => {
                 const urlParams = new URLSearchParams(window.location.search);
                 const targetJadwalId = urlParams.get('jadwal');
@@ -658,7 +834,9 @@ ${listPemainHtml}
                 if (targetJadwalId) {
                     const jadwalDitemukan = (cachedIndexData.jadwal || []).find(j => String(j.id) === String(targetJadwalId));
                     if (jadwalDitemukan) {
-                        const displayTgl = jadwalDitemukan.tanggal ? new Date(jadwalDitemukan.tanggal).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '';
+                        const displayTgl = jadwalDitemukan.tanggal
+                            ? new Date(jadwalDitemukan.tanggal).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+                            : '';
                         const infoLengkap = `${displayTgl} | ${jadwalDitemukan.infoRaw}`;
 
                         bukaModalDaftar(jadwalDitemukan.id, infoLengkap, jadwalDitemukan.htm);
