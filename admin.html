@@ -109,14 +109,24 @@
           <div class="bg-blue-50/70 border border-blue-100 rounded-xl p-2.5 sm:p-3 text-center min-w-0">
             <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wide block truncate">Dana Masuk
               (Lunas)</span>
-            <span class="text-xs sm:text-base font-extrabold text-blue-700 tracking-tight block truncate mt-0.5"
-              id="totalDanaLunas">Memuat...</span>
+            <div class="flex items-center justify-center gap-1 mt-0.5 min-w-0">
+              <span class="text-xs sm:text-base font-extrabold text-blue-700 tracking-tight truncate"
+                id="totalDanaLunas">Rp ••••••</span>
+              <button type="button" id="btnToggleDanaLunas" onclick="toggleDanaVisibility('lunas')"
+                class="text-[11px] text-slate-400 hover:text-blue-700 p-0.5 rounded shrink-0 transition"
+                title="Tampilkan / Sembunyikan Dana Masuk">🙈</button>
+            </div>
           </div>
           <div class="bg-amber-50/70 border border-amber-100 rounded-xl p-2.5 sm:p-3 text-center min-w-0">
             <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wide block truncate">Potensi
               Pending</span>
-            <span class="text-xs sm:text-base font-extrabold text-amber-600 tracking-tight block truncate mt-0.5"
-              id="totalDanaPending">Memuat...</span>
+            <div class="flex items-center justify-center gap-1 mt-0.5 min-w-0">
+              <span class="text-xs sm:text-base font-extrabold text-amber-600 tracking-tight truncate"
+                id="totalDanaPending">Rp ••••••</span>
+              <button type="button" id="btnToggleDanaPending" onclick="toggleDanaVisibility('pending')"
+                class="text-[11px] text-slate-400 hover:text-amber-700 p-0.5 rounded shrink-0 transition"
+                title="Tampilkan / Sembunyikan Potensi Pending">🙈</button>
+            </div>
           </div>
         </div>
 
@@ -805,8 +815,44 @@
     let penggunaVoucherData = [];
     let prosesCounter = 0;
     const expandedJadwalIds = new Set();
+    const danaVisibilityState = { lunas: false, pending: false };
+    const cachedDanaTotals = { lunas: 0, pending: 0 };
 
-    document.addEventListener('DOMContentLoaded', () => { cekSesiLogin(); });
+    document.addEventListener('DOMContentLoaded', () => {
+      renderRingkasanDana_();
+      cekSesiLogin();
+    });
+
+    function renderRingkasanDana_() {
+      const elLunas = document.getElementById('totalDanaLunas');
+      const elPending = document.getElementById('totalDanaPending');
+      const btnLunas = document.getElementById('btnToggleDanaLunas');
+      const btnPending = document.getElementById('btnToggleDanaPending');
+
+      if (elLunas) {
+        elLunas.innerText = danaVisibilityState.lunas
+          ? formatRp.format(cachedDanaTotals.lunas)
+          : 'Rp ••••••';
+      }
+      if (btnLunas) {
+        btnLunas.innerText = danaVisibilityState.lunas ? '👁️' : '🙈';
+      }
+
+      if (elPending) {
+        elPending.innerText = danaVisibilityState.pending
+          ? formatRp.format(cachedDanaTotals.pending)
+          : 'Rp ••••••';
+      }
+      if (btnPending) {
+        btnPending.innerText = danaVisibilityState.pending ? '👁️' : '🙈';
+      }
+    }
+
+    function toggleDanaVisibility(jenis) {
+      if (jenis !== 'lunas' && jenis !== 'pending') return;
+      danaVisibilityState[jenis] = !danaVisibilityState[jenis];
+      renderRingkasanDana_();
+    }
 
     function toggleAnggotaJadwal(jadwalId) {
       const key = String(jadwalId || '');
@@ -1624,8 +1670,7 @@
       const divNonaktif = document.getElementById('containerJadwalNonaktif');
       const divVoucherList = document.getElementById('containerVoucherAdminList');
 
-      document.getElementById('totalDanaLunas').innerText = 'Memuat...';
-      document.getElementById('totalDanaPending').innerText = 'Memuat...';
+      renderRingkasanDana_();
 
       const teksAsli = btn ? btn.innerText : '';
       if (btn) {
@@ -1650,8 +1695,9 @@
           if (item.status && item.status.includes('Lunas')) totalLunasNum += nominal;
           else if (item.status && (item.status.includes('Menunggu') || item.status.includes('Pending'))) totalPendingNum += nominal;
         });
-        document.getElementById('totalDanaLunas').innerText = formatRp.format(totalLunasNum);
-        document.getElementById('totalDanaPending').innerText = formatRp.format(totalPendingNum);
+        cachedDanaTotals.lunas = totalLunasNum;
+        cachedDanaTotals.pending = totalPendingNum;
+        renderRingkasanDana_();
 
         renderPenggunaVoucher();
         renderUsersAdmin(data.usersList || []);
@@ -1720,7 +1766,6 @@
 
         jadwalList.forEach(j => {
           const pesertaJadwalRaw = pemainList.filter(p => String(p.jadwalId) === String(j.id) && isPesertaAktif_(p));
-          // Urutkan pemain yang perlu ACC di paling atas, lalu sisanya sesuai urutan semula
           const pesertaJadwal = [...pesertaJadwalRaw].sort((a, b) => {
             const rankA = isPesertaPerluAcc_(a) ? 0 : 1;
             const rankB = isPesertaPerluAcc_(b) ? 0 : 1;
