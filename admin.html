@@ -1749,8 +1749,7 @@
 
           const jumlahPerluAcc = pesertaJadwal.filter(p => isPesertaPerluAcc_(p)).length;
           const jadwalKey = String(j.id || '');
-          const isOpen = expandedJadwalIds.has(jadwalKey) || jumlahPerluAcc > 0;
-          if (isOpen) expandedJadwalIds.add(jadwalKey);
+          const isOpen = expandedJadwalIds.has(jadwalKey);
 
           const isNonaktif = j.status && j.status.toString().toLowerCase().includes('nonaktif');
           const isMenungguAcc = String(j.statusAcc || 'Disetujui').toLowerCase() === 'menunggu acc';
